@@ -21,7 +21,54 @@
   if (parts.sectors && lanes > 8) out.push('Sector timing works up to 8 lanes: every fast pin of the Mega is in use then.');
   return out;
  }
- function layout(lanesIn, parts = {}) {
+ // ── The Uno R3 and Nano V3 (guide v1.42, "Smaller board"): the same wiring on other pins. Layout A: everything of parts 1 and 2
+ // on one or two lanes (sector sensors on D4–D7 only without the start light). Layout B: up to eight lanes with the track call,
+ // the yellow flag and the flag lights; lane calls, the start light and sectors need a Mega there. D0/D1 carry USB, D13 stays spare.
+ const BOARDS = {mega: {name: 'Arduino Mega 2560', title: 'MEGA 2560', max: 16}, uno: {name: 'Arduino Uno R3', title: 'UNO R3', max: 8}, nano: {name: 'Arduino Nano V3', title: 'NANO V3', max: 8}};
+ const FINISH_B = ['A0', 'A1', 'A2', 'A3', 'A4', 'A5', 'D8', 'D9'];
+ const small = board => board === 'uno' || board === 'nano';
+ // why an extra cannot be fitted on this board and number of lanes ('' = it can); `parts` is what is ticked
+ function unavailable(lanes, board, parts = {}) {
+  const why = {};
+  if (!small(board)) { if (lanes > 8) why.sectors = 'Up to 8 lanes: with more, every fast pin of the Mega is in use.'; return why; }
+  if (lanes > 2) {
+   why.sectors = why.laneCalls = why.startLight = 'From 3 lanes this needs a Mega.';
+  } else if (parts.startLight) why.sectors = 'Not with the start light on an Uno or Nano: they share D4–D7.';
+  return why;
+ }
+ // the parts that are actually fitted: the ticked ones that this board and number of lanes can take
+ function fitted(lanes, board, parts = {}) {
+  const why = unavailable(lanes, board, parts), out = {};
+  PART_KEYS.forEach(k => { out[k] = !!parts[k] && !why[k]; });
+  return out;
+ }
+ function smallLayout(lanes, parts) {
+  const A = lanes <= 2, out = {}, set = (pin, role, arg = 0) => { out[pin] = {role, arg, flags: 0}; };
+  for (let n = 1; n <= lanes; n++) {
+   set(A ? 'A' + (n - 1) : FINISH_B[n - 1], 'finish', n);
+   if (A && parts.laneCalls) set('A' + (n + 1), 'lanecall', n);
+   if (A && parts.sectors && !parts.startLight) { set('D' + (2 + n * 2), 'sector1', n); set('D' + (3 + n * 2), 'sector2', n); }
+  }
+  if (parts.central) set('D2', 'central');
+  if (parts.yellow) set('D3', 'yellow');
+  if (parts.central || (A && parts.laneCalls)) set(A ? 'A4' : 'D6', 'power');
+  if (parts.yellow) set(A ? 'A5' : 'D7', 'full');
+  if (A && parts.startLight) { set('D4', 'greens'); set('D5', 'yellows'); for (let r = 1; r <= 5; r++) set('D' + (5 + r), 'red', r); }
+  if (parts.flags) { set('D11', 'flagred'); set('D12', 'flagyellow'); }
+  return out;
+ }
+ // where the guide draws a choice on an Uno or Nano (else '')
+ function smallGuideStep(lanes, parts) {
+  const key = PART_KEYS.map(k => (parts[k] ? 1 : 0)).join('');
+  if (lanes === 2) {
+   const a = {'000000': '1', '001000': '2', '101000': '2B', '001100': '3', '101100': '3B', '011100': '4', '011110': '6', '011111': '8'}[key];
+   return a ? `Uno/Nano step ${a} (layout A)` : '';
+  }
+  if (lanes === 8) return {'000000': 'Uno/Nano layout B, timing only', '001100': 'Uno/Nano layout B, race control', '001101': 'Uno/Nano layout B, flag lights'}[key] || '';
+  return '';
+ }
+ function layout(lanesIn, parts = {}, board = 'mega') {
+  if (small(board)) return smallLayout(Math.max(1, Math.min(8, Math.floor(Number(lanesIn)) || 2)), parts);
   const lanes = Math.max(1, Math.min(MAX_LANES, Math.floor(Number(lanesIn)) || 2)),
    v = variantOf(lanes, parts),
    out = {},
@@ -104,10 +151,12 @@
   };
   return {v, groups, relA, relB, relays, pairs, usb, adapters, perGroup, lights: !!(parts.startLight || parts.flags)};
  }
- function shoppingList(lanes, parts, alt = {}) {
+ function shoppingList(lanes, parts, alt = {}, board = 'mega') {
   const P = plan(lanes, parts), g = P.groups, rows = [];
   const add = (qty, what, note = '') => qty && rows.push({qty, what, note});
-  add(1, 'Arduino Mega 2560 and a USB A-to-B cable', 'Runs the SlotForge Mega sketch, from SlotForge Timing.');
+  if (board === 'uno') { add(1, 'Arduino Uno R3, or a clone', 'Runs the SlotForge Uno sketch, from SlotForge Timing.'); add(1, 'Screw terminal shield for the Uno', 'Pre-soldered: every pin on a screw. No soldering.'); add(1, 'USB-B cable', 'Data and power from the PC.'); }
+  else if (board === 'nano') { add(1, 'Arduino Nano V3, or a clone, pins soldered', 'Runs the SlotForge Nano sketch, from SlotForge Timing. Not a Nano Every, 33 or ESP32: those run on 3.3 V.'); add(1, 'Nano screw terminal board', 'The Nano plugs in; every pin on a screw.'); add(1, 'USB cable: mini-USB or USB-C', 'Check your board.'); }
+  else add(1, 'Arduino Mega 2560 and a USB A-to-B cable', 'Runs the SlotForge Mega sketch, from SlotForge Timing.');
   add(P.pairs, 'IR break-beam pair (emitter and receiver)', (parts.sectors ? 'Three per lane: start/finish and the end of sectors 1 and 2.' : 'One per lane, at the start/finish line.') + (alt.slot ? ' Mounted across the slot, under the track: no bridge.' : ' Emitter in a bridge above, receiver in the track.'));
   add(P.pairs, '4.7 kΩ resistor', 'A pull-up on every receiver, white to red: no false laps.');
   if (parts.laneCalls) add(lanes, 'Momentary push button, 1 NO', 'The lane call at each driver station.');
@@ -131,7 +180,7 @@
   if (P.lights) add(1, '12 V adapter, 2 A', 'For the lights only.');
   if (P.adapters) add(P.adapters, 'Regulated 5 V adapter, 2 A, with a screw-terminal jack', P.adapters === 2 ? 'One per group: sensors, buttons and relay coils.' : 'Sensors, buttons and relay coils: more than USB can give.');
   add('a few', 'Lever connectors (5-way)', 'Every 5 V and GND joint. No soldering.');
-  if (lanes >= 6 || P.v !== 'standard') add(1, 'Screw terminal shield for the Mega', 'Optional: keeps the Mega end tidy.');
+  if (!small(board) && (lanes >= 6 || P.v !== 'standard')) add(1, 'Screw terminal shield for the Mega', 'Optional: keeps the Mega end tidy.');
   return rows;
  }
 
@@ -143,9 +192,9 @@
  const W = 1300, MX0 = 676, MX1 = 776, MTOP = 70, RED_BUS = 602, BLUE_BUS = 616, FEED_X = 250, NEG_X = 264, RX0 = 800, RX1 = 1284;
  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 
- function draw(lanes, parts, theme = 'dark', alt = {}) {
+ function draw(lanes, parts, theme = 'dark', alt = {}, board = 'mega') {
   C = theme === 'light' ? LIGHT : DARK;
-  const P = plan(lanes, parts), lay = layout(lanes, parts), pinOf = {};
+  const P = plan(lanes, parts), lay = layout(lanes, parts, board), pinOf = {};
   Object.entries(lay).forEach(([pin, p]) => { pinOf[p.role + (p.arg ? ':' + p.arg : '')] = pin; });
   const s = [], top = [], pinsL = [], pinsR = [];
   const path = (pts, color, w = 2, dash = '', extra = '') => s.push(`<path d="M${pts.map(p => p.join(' ')).join('L')}" fill="none" stroke="${color}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-linejoin="round" stroke-linecap="${dash ? 'butt' : 'round'}"${extra}/>`);
@@ -516,7 +565,7 @@
   [[MX0 + 8, MTOP + 8], [MX1 - 8, MTOP + 8], [MX0 + 8, MTOP + megaH - 8], [MX1 - 8, MTOP + megaH - 8]].forEach(([x, y]) => s.push(`<circle cx="${x}" cy="${y}" r="3" fill="none" stroke="#d4a017"/>`));
   const mc = (MX0 + MX1) / 2;
   s.push(`<text x="${mc}" y="${MTOP + 20}" font-family="${SANS}" font-size="8.5" fill="${C.megaSub}" text-anchor="middle" letter-spacing="3">ARDUINO</text>`);
-  s.push(`<text x="${mc}" y="${MTOP + 42}" font-family="${FONT}" font-size="21" font-weight="700" font-style="italic" fill="#fff" text-anchor="middle">MEGA 2560</text>`);
+  s.push(`<text x="${mc}" y="${MTOP + 42}" font-family="${FONT}" font-size="21" font-weight="700" font-style="italic" fill="#fff" text-anchor="middle">${BOARDS[board].title}</text>`);
   pinsL.forEach(({pin, y}) => { s.push(`<rect x="${MX0 - 4}" y="${y - 4}" width="8" height="8" rx="1" fill="${C.pin}"/>`); text(MX0 + 8, y + 4, pin, {size: 11, color: '#fff', weight: 700}); });
   pinsR.forEach(({pin, y}) => { s.push(`<rect x="${MX1 - 4}" y="${y - 4}" width="8" height="8" rx="1" fill="${C.pin}"/>`); text(MX1 - 8, y + 4, pin, {size: 11, color: '#fff', weight: 700, anchor: 'end'}); });
 
@@ -529,10 +578,10 @@
    return `<path d="M${x} 20h20" stroke="${c}" stroke-width="${c === C.track && !d ? 5 : 2.4}"${d ? ` stroke-dasharray="${d}"` : ''}/><text x="${x + 25}" y="23.5" font-family="${SANS}" font-size="9" fill="${C.muted}">${esc(t)}</text>`;
   }).join('') + `<circle cx="${lx + 4}" cy="20" r="3.2" fill="${C.muted}"/><text x="${lx + 12}" y="23.5" font-family="${SANS}" font-size="9" fill="${C.muted}">= joined</text>`;
   const H = bottom + 24;
-  return {svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc('Wiring diagram: ' + layoutName(lanes, parts))}"><rect width="${W}" height="${H}" fill="${C.bg}"/>${leg}${top.join('')}${s.join('')}</svg>`, width: W, height: H, pins: pinsL.length + pinsR.length};
+  return {svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc('Wiring diagram: ' + BOARDS[board].name + ', ' + layoutName(lanes, parts))}"><rect width="${W}" height="${H}" fill="${C.bg}"/>${leg}${top.join('')}${s.join('')}</svg>`, width: W, height: H, pins: pinsL.length + pinsR.length};
  }
 
- const api = {MAX_LANES, PART_KEYS, variantOf, problemsOf, layout, layoutName, guideStep, roleLabel, plan, shoppingList, draw};
+ const api = {MAX_LANES, PART_KEYS, BOARDS, variantOf, problemsOf, unavailable, fitted, layout, layoutName, guideStep, smallGuideStep, roleLabel, plan, shoppingList, draw};
  root.MegaWiring = api;
  if (typeof module !== 'undefined') module.exports = api;
 
@@ -542,12 +591,13 @@
  const app = $('#mega-wiring');
  if (!app) return;
  const ALT_KEYS = ['mosfet', 'dial', 'slot'];
- const state = {lanes: 2, parts: {sectors: false, laneCalls: true, central: true, yellow: true, startLight: false, flags: false}, alt: {mosfet: false, dial: false, slot: false}};
- // the choice lives in the address, so a link opens the same diagram: #lanes=4&parts=central,yellow
+ const state = {lanes: 2, board: 'mega', parts: {sectors: false, laneCalls: true, central: true, yellow: true, startLight: false, flags: false}, alt: {mosfet: false, dial: false, slot: false}};
+ // the choice lives in the address, so a link opens the same diagram: #lanes=4&board=uno&parts=central,yellow
  function readHash() {
   const q = new URLSearchParams(location.hash.slice(1));
   const n = Number(q.get('lanes'));
   if (n >= 1 && n <= MAX_LANES) state.lanes = n;
+  state.board = BOARDS[q.get('board')] ? q.get('board') : 'mega';
   if (q.has('parts')) {
    const on = new Set(q.get('parts').split(',').filter(Boolean));
    PART_KEYS.forEach(k => { state.parts[k] = on.has(k); });
@@ -558,50 +608,68 @@
  function writeHash() {
   const on = PART_KEYS.filter(k => state.parts[k]).join(',');
   const alt = ALT_KEYS.filter(k => state.alt[k]).join(',');
-  history.replaceState(null, '', `#lanes=${state.lanes}&parts=${on}${alt ? '&alt=' + alt : ''}`);
+  history.replaceState(null, '', `#lanes=${state.lanes}${state.board !== 'mega' ? '&board=' + state.board : ''}&parts=${on}${alt ? '&alt=' + alt : ''}`);
  }
- const fmtPins = lay => Object.keys(lay).length;
  const theme = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
- const altOn = () => ({mosfet: state.alt.mosfet && !!(state.parts.startLight || state.parts.flags), dial: state.alt.dial && !!state.parts.yellow, slot: state.alt.slot});
- const drawDiagram = () => { $('#mw-diagram').innerHTML = draw(state.lanes, state.parts, theme(), altOn()).svg; };
+ // what is drawn: the ticked parts this board can take, and the alternatives that apply to them
+ const now = () => {
+  const parts = fitted(state.lanes, state.board, state.parts);
+  return {lanes: state.lanes, board: state.board, parts, alt: {mosfet: state.alt.mosfet && !!(parts.startLight || parts.flags), dial: state.alt.dial && !!parts.yellow, slot: state.alt.slot}};
+ };
+ const drawNow = () => { const c = now(); return draw(c.lanes, c.parts, theme(), c.alt, c.board); };
+ const drawDiagram = () => { $('#mw-diagram').innerHTML = drawNow().svg; };
+ const boardWord = b => (b === 'mega' ? 'Mega' : b === 'uno' ? 'Uno' : 'Nano');
  function render() {
-  const {lanes, parts} = state;
-  if (lanes > 8) parts.sectors = false;
+  if (state.lanes > BOARDS[state.board].max) state.board = 'mega';
+  const {lanes, board, parts, alt} = now(), why = unavailable(lanes, board, state.parts), B = boardWord(board);
   app.querySelectorAll('[data-lanes]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.lanes) === lanes)));
-  app.querySelectorAll('[data-part]').forEach(i => {
-   i.checked = !!parts[i.dataset.part];
-   if (i.dataset.part === 'sectors') {
-    i.disabled = lanes > 8;
-    i.closest('label').classList.toggle('is-disabled', lanes > 8);
-   }
+  app.querySelectorAll('[data-board]').forEach(b => {
+   const k = b.dataset.board, off = lanes > BOARDS[k].max;
+   b.setAttribute('aria-pressed', String(k === board)); b.disabled = off;
   });
-  $('#mw-sector-note').hidden = lanes <= 8;
+  $('#mw-board-note').hidden = lanes <= 8;
+  app.querySelectorAll('[data-part]').forEach(i => {
+   const k = i.dataset.part, off = !!why[k];
+   i.checked = !!parts[k]; i.disabled = off;
+   const label = i.closest('label');
+   label.classList.toggle('is-disabled', off);
+   label.querySelector('.mw-why').textContent = why[k] || '';
+  });
   app.querySelectorAll('[data-alt]').forEach(i => {
    const k = i.dataset.alt, off = (k === 'mosfet' && !(parts.startLight || parts.flags)) || (k === 'dial' && !parts.yellow);
-   i.checked = !!state.alt[k]; i.disabled = off;
+   i.checked = !!state.alt[k] && !off; i.disabled = off;
    i.closest('label').classList.toggle('is-disabled', off);
   });
-  const lay = layout(lanes, parts), P = plan(lanes, parts), step = guideStep(lanes, parts);
-  $('#mw-name').textContent = layoutName(lanes, parts);
-  $('#mw-step').textContent = step ? `This is step ${step} in the Slotcar Timing Setup Guide.` : 'Not drawn in the Slotcar Timing Setup Guide: its pins follow the guide’s rules.';
-  const facts = [`${fmtPins(lay)} Mega pins + USB`, `${P.pairs} IR ${P.pairs === 1 ? 'pair' : 'pairs'}`];
+  const lay = layout(lanes, parts, board), P = plan(lanes, parts);
+  const step = small(board) ? smallGuideStep(lanes, parts) : guideStep(lanes, parts);
+  $('#mw-name').textContent = `${layoutName(lanes, parts)} · ${BOARDS[board].name.replace('Arduino ', '')}`;
+  $('#mw-step').textContent = step ? `This is ${small(board) ? step : 'step ' + step} in the Slotcar Timing Setup Guide.` : 'Not drawn in the Slotcar Timing Setup Guide: its pins follow the guide’s rules.';
+  const facts = [`${Object.keys(lay).length} ${B} pins + USB`, `${P.pairs} IR ${P.pairs === 1 ? 'pair' : 'pairs'}`];
+  if (small(board)) facts.push(lanes <= 2 ? 'Layout A' : 'Layout B');
   if (P.groups === 2) facts.push('2 track groups');
   $('#mw-facts').innerHTML = facts.map(f => `<li>${esc(f)}</li>`).join('');
   const power = $('#mw-power');
   if (P.adapters === 2) power.innerHTML = '<strong>Two 5 V adapters.</strong> More than eight lanes need more than USB can give, so the track splits into two groups: each has its own 5 V adapter, lab supply, relays and buck converter. The Mega stays on USB for data.';
-  else if (P.adapters === 1) power.innerHTML = `<strong>Add a 5 V adapter.</strong> The sensors${P.relays ? ' and relay coils' : ''} need about ${P.usb - 80} mA: more than the Mega’s USB port can give. The adapter powers them; the Mega stays on USB for data.`;
-  else if (P.usb > 400) power.innerHTML = `<strong>USB, but close.</strong> About ${P.usb} mA from the PC’s USB port, near its 500 mA. Measure it with a USB power meter; if the Mega resets, add a 5 V adapter.`;
+  else if (P.adapters === 1) power.innerHTML = `<strong>Add a 5 V adapter.</strong> The sensors${P.relays ? ' and relay coils' : ''} need about ${P.usb - 80} mA: more than the ${B}’s USB port can give. The adapter powers them; the ${B} stays on USB for data.`;
+  else if (P.usb > 400) power.innerHTML = `<strong>USB, but close.</strong> About ${P.usb} mA from the PC’s USB port, near its 500 mA. Measure it with a USB power meter; if the ${B} resets, add a 5 V adapter.`;
   else power.innerHTML = `<strong>USB is enough.</strong> About ${P.usb} mA from the PC’s USB port, well inside its 500 mA.`;
   drawDiagram();
+  $('#mw-pins-title').textContent = `${B} pin`;
   $('#mw-pins').innerHTML = Object.entries(lay).sort(([a], [b]) => sortPin(a) - sortPin(b)).map(([pin, p]) => `<tr><th scope="row" class="mono">${pin}</th><td>${esc(roleLabel(p))}</td></tr>`).join('');
-  $('#mw-parts').innerHTML = shoppingList(lanes, parts, altOn()).map(r => `<tr><td class="mono">${esc(r.qty)}</td><td><strong>${esc(r.what)}</strong>${r.note ? `<small>${esc(r.note)}</small>` : ''}</td></tr>`).join('');
-  $('#mw-app-name').textContent = layoutName(lanes, parts);
+  $('#mw-parts').innerHTML = shoppingList(lanes, parts, alt, board).map(r => `<tr><td class="mono">${esc(r.qty)}</td><td><strong>${esc(r.what)}</strong>${r.note ? `<small>${esc(r.note)}</small>` : ''}</td></tr>`).join('');
+  const sf = `SlotForge ${B}`;
+  $('#mw-app-steps').innerHTML = (board === 'mega'
+   ? [`Open <strong>App Settings › Timing Hardware › SlotForge Mega</strong>, download the sketch and upload it to the Mega with the Arduino IDE.`, `Under <strong>Start from the guide</strong>, choose the same lanes and parts (<strong>${esc(layoutName(lanes, parts))}</strong>), then <strong>Use this layout</strong>. Every pin is filled in.`, `Check each sensor, button, lamp and relay with <strong>Find a wire</strong> and <strong>Test</strong>, then <strong>Save to the Mega</strong>.`]
+   : [`Open <strong>App Settings › Timing Hardware › ${sf}</strong>, download the sketch and upload it to the ${B} with the Arduino IDE.`, `Give each pin the job in <strong>Pin by pin</strong> above.`, `Test each sensor, button, lamp and relay, then <strong>Save to the board</strong>.`]
+  ).map((t, i) => `<li><span class="step-n mono">0${i + 1}</span><div><p>${t}</p></div></li>`).join('');
   writeHash();
  }
  const sortPin = p => (p[0] === 'A' ? 100 : 0) + Number(p.slice(1));
  app.addEventListener('click', e => {
   const b = e.target.closest('[data-lanes]');
   if (b) { state.lanes = Number(b.dataset.lanes); render(); }
+  const d = e.target.closest('[data-board]');
+  if (d && !d.disabled) { state.board = d.dataset.board; render(); }
  });
  app.addEventListener('change', e => {
   const i = e.target.closest('[data-part]');
@@ -617,15 +685,15 @@
   $('#mw-frame').classList.toggle('is-zoomed', on);
  });
  $('#mw-download').addEventListener('click', () => {
-  const blob = new Blob([draw(state.lanes, state.parts, theme(), altOn()).svg], {type: 'image/svg+xml'});
+  const blob = new Blob([drawNow().svg], {type: 'image/svg+xml'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `SlotForge Mega wiring - ${layoutName(state.lanes, state.parts)}.svg`;
+  a.download = `SlotForge ${boardWord(state.board)} wiring - ${layoutName(state.lanes, now().parts)}.svg`;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
  });
  $('#mw-open').addEventListener('click', () => {
-  const blob = new Blob([draw(state.lanes, state.parts, theme(), altOn()).svg], {type: 'image/svg+xml'});
+  const blob = new Blob([drawNow().svg], {type: 'image/svg+xml'});
   window.open(URL.createObjectURL(blob), '_blank', 'noopener');
  });
  window.addEventListener('hashchange', () => { readHash(); render(); });

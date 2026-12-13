@@ -42,5 +42,18 @@ assert.match(await fs.readFile(path.join(dist,'circuit/online/app/local-workspac
  for(let l=1;l<=16;l++)for(let m=0;m<64;m++){const p={};W.PART_KEYS.forEach((k,i)=>{p[k]=!!(m>>i&1);});
   assert.match(W.draw(l,p).svg,/^<svg /,`wiring ${l} ${m}`);assert.match(W.draw(l,p,'light').svg,/^<svg /);assert.match(W.draw(l,p,'dark',{mosfet:true,dial:true,slot:true}).svg,/^<svg /);checks++;
   if(T)assert.equal(JSON.stringify(W.layout(l,p)),JSON.stringify(T.layout(l,p)),`Mega pins differ from Timing: ${l} lanes, ${JSON.stringify(p)}`);}
- if(!T)console.log('(SlotForge Timing not found next to the website: Mega pins not compared with the app.)');}
+ if(!T)console.log('(SlotForge Timing not found next to the website: Mega pins not compared with the app.)');
+ // Uno and Nano: the guide's layouts A and B (v1.42), its pin counts, and never D0, D1, D13, A6 or A7
+ const ALL={laneCalls:true,central:true,yellow:true,startLight:true,flags:true};
+ const pins=(l,p)=>Object.keys(W.layout(l,W.fitted(l,'uno',p),'uno')).sort().join(' ');
+ assert.equal(pins(2,ALL),'A0 A1 A2 A3 A4 A5 D10 D11 D12 D2 D3 D4 D5 D6 D7 D8 D9','layout A, step 8: 17 pins');
+ assert.equal(pins(2,{sectors:true,central:true,yellow:true}),'A0 A1 A4 A5 D2 D3 D4 D5 D6 D7','layout A, step 3B');
+ assert.equal(pins(8,{central:true,yellow:true,flags:true}),'A0 A1 A2 A3 A4 A5 D11 D12 D2 D3 D6 D7 D8 D9','layout B with flag lights: 14 pins');
+ assert.equal(pins(8,{...ALL,sectors:true}),'A0 A1 A2 A3 A4 A5 D11 D12 D2 D3 D6 D7 D8 D9','layout B leaves out what needs a Mega');
+ for(const b of ['uno','nano'])for(let l=1;l<=8;l++)for(let m=0;m<64;m++){const p={};W.PART_KEYS.forEach((k,i)=>{p[k]=!!(m>>i&1);});
+  const f=W.fitted(l,b,p),lay=W.layout(l,f,b);
+  for(const pin of Object.keys(lay))assert(!['D0','D1','D13','A6','A7'].includes(pin),`${b} ${l} lanes uses ${pin}`);
+  const want=l*(1+(f.laneCalls?1:0)+(f.sectors?2:0))+(f.central?1:0)+(f.yellow?1:0)*2+((f.central||f.laneCalls)?1:0)+(f.startLight?7:0)+(f.flags?2:0);
+  assert.equal(Object.keys(lay).length,want,`${b} ${l} lanes ${m}: two jobs on one pin`);
+  assert.match(W.draw(l,f,'dark',{},b).svg,/^<svg /);checks++;}}
 console.log(`Passed: ${pages.length} website pages, ${checks} local references, ${Object.keys(data.apps).length} feature sets and verified release URLs, gallery assets, Circuit entry assets and browser-mode adapter.`);
