@@ -33,6 +33,8 @@
     return type + (arch ? ' · ' + arch : '');
   }
 
+  // The same markup as scripts/build.mjs downloads(): the file rows are styled by .file in design.css.
+  const DOWN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
   function apply(name, rel) {
     for (const el of document.querySelectorAll(`[data-live-app="${name}"]`)) {
       const what = el.dataset.live;
@@ -44,7 +46,7 @@
         const files = rel.assets.filter(a => platformOf(a.name) === el.dataset.platformPanel);
         el.querySelector('[data-live-files]').hidden = !files.length;
         el.querySelector('[data-live-missing]').hidden = !!files.length;
-        el.querySelector('.download-files').innerHTML = files.map(a => `<a class="download-file" href="${esc(a.url)}"><span><strong>${esc(label(a.name))}</strong><small>${esc(a.name)}</small></span><span class="file-size">${Math.round(a.size / 1048576)} MB ↓</span></a>`).join('');
+        el.querySelector('.download-files').innerHTML = files.map(a => `<a class="file" href="${esc(a.url)}"><span class="file-text"><strong>${esc(label(a.name))}</strong><small class="mono">${esc(a.name)}</small></span><span class="file-size mono">${Math.round(a.size / 1048576)} MB ${DOWN}</span></a>`).join('');
       }
     }
   }

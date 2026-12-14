@@ -12,12 +12,16 @@
     "Widget Builder": "Build your own race-screen widgets from text, values and pictures, with a live preview of the race screen."
   },
   "Grid": {
-    "The race": "A ten-car club race on the oXigen dongle: race state, flags, track power, the order with driver levels, and the race screen as the audience sees it.",
-    "Home": "Home before a club night: every car with its driver, controller, car and driver level, and the start button.",
-    "Results": "The saved race with each driver’s controller incidents and trigger use.",
-    "oXigen dongle": "The oXigen dongle connected and counting laps under App Settings → Timing Hardware.",
-    "Car control": "A race setup’s Car control: damage, failures and an empty tank set the car’s top speed.",
-    "Help": "Help with the first-race guide and topics by task."
+    "Live race": "A ten-car race on the oXigen dongle, with the race screen at full size: race clock, laps left, start lights and the leaderboard. Race Control sits above it: flags, track power and every car.",
+    "Start a race": "Home before a club night: every car with its driver, its oXigen controller and its driver level. When all ten cars are ready, start the race.",
+    "Second screen": "Before the race, the second screen shows Home for the audience: the next race and the grid of ten cars. Press Start race and it switches to race timing by itself.",
+    "Car control": "Car control in a race setup: damage, failures and an empty tank lower the car’s real top speed on oXigen, and Balance of Power and the weather can too.",
+    "Final check": "The Race Director’s final check: review every lap, adjust or disqualify, then finalise the result. Grid also brings the cars into the pit lane.",
+    "Results": "The saved race, with every driver’s controller incidents, trigger use and lane changes.",
+    "oXigen dongle": "The oXigen dongle connected and counting laps. Each device page also has a virtual dongle or Control Unit to try Grid without a track.",
+    "Fuel": "Set the tank, the fuel used per lap and the refuelling speed, and see straight away how many laps a full tank lasts.",
+    "Weather": "Plan when the rain comes and goes, see the forecast at a glance, and set what the wrong tyres cost.",
+    "Widget Builder": "Build your own race-screen widgets from text, values and pictures, with a live preview of the race screen."
   },
   "Paddock": {
     "Showroom": "Your favourite cars, presented the way they deserve.",

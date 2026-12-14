@@ -67,8 +67,8 @@
         "RACE SYSTEMS",
         "YOUR RACE DISPLAY"
       ],
-      "light": "2026-12-14/race-light.png",
-      "dark": "2026-12-14/race-dark.png"
+      "light": "2026-12-14/live-race-light.png",
+      "dark": "2026-12-14/live-race-dark.png"
     },
     "Paddock": {
       "category": "COLLECTION & WORKSHOP",
@@ -948,18 +948,39 @@
     ],
     "Grid": [
       {
-        "label": "The race",
+        "label": "Live race",
         "source": "provided",
         "capturedAt": "2026-12-14",
-        "light": "2026-12-14/race-light.png",
-        "dark": "2026-12-14/race-dark.png"
+        "light": "2026-12-14/live-race-light.png",
+        "dark": "2026-12-14/live-race-dark.png"
       },
       {
-        "label": "Home",
+        "label": "Start a race",
         "source": "provided",
         "capturedAt": "2026-12-14",
         "light": "2026-12-14/home-light.png",
         "dark": "2026-12-14/home-dark.png"
+      },
+      {
+        "label": "Second screen",
+        "source": "provided",
+        "capturedAt": "2026-12-14",
+        "light": "2026-12-14/second-screen-light.png",
+        "dark": "2026-12-14/second-screen-dark.png"
+      },
+      {
+        "label": "Car control",
+        "source": "provided",
+        "capturedAt": "2026-12-14",
+        "light": "2026-12-14/car-control-light.png",
+        "dark": "2026-12-14/car-control-dark.png"
+      },
+      {
+        "label": "Final check",
+        "source": "provided",
+        "capturedAt": "2026-12-14",
+        "light": "2026-12-14/final-check-light.png",
+        "dark": "2026-12-14/final-check-dark.png"
       },
       {
         "label": "Results",
@@ -976,18 +997,25 @@
         "dark": "2026-12-14/oxigen-dark.png"
       },
       {
-        "label": "Car control",
+        "label": "Fuel",
         "source": "provided",
         "capturedAt": "2026-12-14",
-        "light": "2026-12-14/race-setup-light.png",
-        "dark": "2026-12-14/race-setup-dark.png"
+        "light": "2026-12-14/fuel-light.png",
+        "dark": "2026-12-14/fuel-dark.png"
       },
       {
-        "label": "Help",
+        "label": "Weather",
         "source": "provided",
         "capturedAt": "2026-12-14",
-        "light": "2026-12-14/help-light.png",
-        "dark": "2026-12-14/help-dark.png"
+        "light": "2026-12-14/weather-light.png",
+        "dark": "2026-12-14/weather-dark.png"
+      },
+      {
+        "label": "Widget Builder",
+        "source": "provided",
+        "capturedAt": "2026-12-14",
+        "light": "2026-12-14/widget-builder-light.png",
+        "dark": "2026-12-14/widget-builder-dark.png"
       }
     ]
   },

@@ -44,6 +44,49 @@
         }
       ]
     },
+    "Grid": {
+      "tag": "v1.0.0",
+      "publishedAt": "2026-12-14T10:08:01Z",
+      "url": "https://github.com/theDutchmanJames/SlotForgeGrid/releases/tag/v1.0.0",
+      "body": "The first release of **SlotForge Grid**, the race manager for digital slotcar tracks: Slot.it oXigen and Carrera Digital 124/132, up to 39 cars.\n\n## What's new\n\n- **oXigen and Carrera:** laps, pit lane, deslots, trigger and calls straight from the dongle or the Control Unit.\n- **Car control:** damage, failures, an empty tank, weather and penalties slow the car on the track itself.\n- **Up to 39 cars:** pairing on Home, the car table and race screens for a full grid.\n- **Race systems built around the hardware:** deslots feed damage, penalties and an automatic Safety Car.\n- **Driver levels and rookie protection:** Kid, Rookie, Club and Pro, with speed earned by clean laps.\n- **One car library** with SlotForge Timing and Paddock on the same computer.\n\n## Downloads\n\n| Your computer | Choose this download |\n| --- | --- |\n| Windows · Intel/AMD 64-bit | **Portable-x64.exe** to try the app, or **Setup-x64.exe** to install it. |\n| macOS | The **mac** DMG or ZIP, when listed below. The app is ad-hoc signed: use **System Settings → Privacy & Security → Open Anyway** on first launch. |\n| Linux · Debian/Ubuntu | **.deb** |\n| Linux · other distributions | **.AppImage**, with permission to execute enabled. |\n\nWindows downloads are unsigned. Each download has a SHA-256 checksum in **SHA256SUMS-desktop.txt**.\n\n## Details\n\nEverything in this release is in the [changelog](https://github.com/theDutchmanJames/SlotForgeGrid/blob/main/CHANGELOG.md). Grid was forked from SlotForge Timing 2.7.0.\n",
+      "assets": [
+        {
+          "name": "SHA256SUMS-desktop.txt",
+          "url": "https://github.com/theDutchmanJames/SlotForgeGrid/releases/download/v1.0.0/SHA256SUMS-desktop.txt",
+          "size": 621
+        },
+        {
+          "name": "SlotForgeGrid-1.0.0-linux-amd64.deb",
+          "url": "https://github.com/theDutchmanJames/SlotForgeGrid/releases/download/v1.0.0/SlotForgeGrid-1.0.0-linux-amd64.deb",
+          "size": 111175280
+        },
+        {
+          "name": "SlotForgeGrid-1.0.0-linux-x86_64.AppImage",
+          "url": "https://github.com/theDutchmanJames/SlotForgeGrid/releases/download/v1.0.0/SlotForgeGrid-1.0.0-linux-x86_64.AppImage",
+          "size": 137322771
+        },
+        {
+          "name": "SlotForgeGrid-1.0.0-mac-universal.dmg",
+          "url": "https://github.com/theDutchmanJames/SlotForgeGrid/releases/download/v1.0.0/SlotForgeGrid-1.0.0-mac-universal.dmg",
+          "size": 235946876
+        },
+        {
+          "name": "SlotForgeGrid-1.0.0-mac-universal.zip",
+          "url": "https://github.com/theDutchmanJames/SlotForgeGrid/releases/download/v1.0.0/SlotForgeGrid-1.0.0-mac-universal.zip",
+          "size": 228932959
+        },
+        {
+          "name": "SlotForgeGrid-1.0.0-Portable-x64.exe",
+          "url": "https://github.com/theDutchmanJames/SlotForgeGrid/releases/download/v1.0.0/SlotForgeGrid-1.0.0-Portable-x64.exe",
+          "size": 119751281
+        },
+        {
+          "name": "SlotForgeGrid-1.0.0-Setup-x64.exe",
+          "url": "https://github.com/theDutchmanJames/SlotForgeGrid/releases/download/v1.0.0/SlotForgeGrid-1.0.0-Setup-x64.exe",
+          "size": 131261670
+        }
+      ]
+    },
     "Paddock": {
       "tag": "v1.10.4",
       "publishedAt": "2026-12-13T12:49:43Z",
