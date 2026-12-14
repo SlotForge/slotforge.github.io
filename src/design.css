@@ -158,7 +158,34 @@ button{font:inherit;color:inherit}
 .groups{display:grid;grid-template-columns:repeat(4,1fr);gap:48px 20px}
 .group{display:flex;flex-direction:column;gap:16px;min-width:0}
 .group-2{grid-column:span 2}.group-3{grid-column:span 3}
-@media (min-width:1101px){.group-1 .group-label{flex-direction:column;gap:4px}.group-1 .group-label p{white-space:normal}}
+.group-wide{grid-column:1/-1}.group-wide .group-cards{--n:2}.group-wide .app-card-shot{aspect-ratio:2/1}
+/* Race night: analogue versus digital. Analogue is warm metal, braids and speed; digital is cool light, scanlines and data. */
+.group-wide .group-cards{position:relative}
+.group-wide .group-cards::after{content:'VS';position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-8deg);z-index:2;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#f0642d 0 50%,#0fb8d4 50% 100%);color:#fff;border:5px solid var(--bg);box-shadow:-6px 4px 22px -4px rgb(240 100 45 / .6),6px -4px 22px -4px rgb(15 184 212 / .6);font-family:var(--display);font-style:italic;font-weight:800;font-size:1.6rem;letter-spacing:.02em;text-shadow:0 1px 3px rgb(0 0 0 / .35);pointer-events:none}
+.group-wide .app-card-shot{position:relative}
+.app-card-tag{position:absolute;inset:auto 0 0 0;display:flex;flex-direction:column;gap:8px;padding:64px 24px 18px;color:#fff;overflow:hidden}
+.tag-word{line-height:.95}
+.tag-line{font-size:.8125rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+/* analogue */
+.tag-analogue{background:repeating-linear-gradient(112deg,rgb(255 255 255 / .05) 0 2px,transparent 2px 18px),linear-gradient(to bottom,transparent,rgb(58 16 8 / .6) 40%,rgb(40 10 4 / .94))}
+.tag-analogue .tag-word{font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:3rem;letter-spacing:.01em;background:linear-gradient(180deg,#fff 10%,#ffe0b0 55%,#e8913f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px rgb(0 0 0 / .55))}
+.tag-analogue .tag-line{color:#f6c28b;display:flex;align-items:center;gap:12px}
+.tag-analogue .tag-line::before{content:'';flex:none;width:72px;height:10px;background:linear-gradient(#d98a3a,#f3c27a) top/100% 2px no-repeat,linear-gradient(#d98a3a,#f3c27a) bottom/100% 2px no-repeat,linear-gradient(rgb(0 0 0 / .55),rgb(0 0 0 / .55)) center/100% 2px no-repeat;transition:width .35s ease-out}
+.app-card:hover .tag-analogue .tag-line::before{width:120px}
+.app-card:hover .tag-analogue{animation:sf-speed .6s linear infinite}
+@keyframes sf-speed{to{background-position:-36px 0,0 0}}
+/* digital */
+.tag-digital{align-items:flex-end;text-align:right;background:repeating-linear-gradient(0deg,rgb(80 230 255 / .07) 0 1px,transparent 1px 3px),linear-gradient(to bottom,transparent,rgb(4 34 46 / .6) 40%,rgb(2 22 32 / .95))}
+.tag-digital .tag-word{font-family:var(--mono);font-weight:700;text-transform:uppercase;font-size:2.4rem;letter-spacing:.14em;color:#8ff7ff;text-shadow:0 0 6px rgb(0 229 255 / .9),0 0 22px rgb(0 200 255 / .55)}
+.tag-digital .tag-word::after{content:'_';animation:sf-blink 1s steps(1) infinite}
+.tag-digital .tag-line{font-family:var(--mono);font-weight:500;color:#7fdcec;display:flex;align-items:center;gap:12px}
+.tag-digital .tag-line::after{content:'';flex:none;width:72px;height:8px;background:repeating-linear-gradient(90deg,#33e6ff 0 6px,transparent 6px 9px) left/70% 100% no-repeat,repeating-linear-gradient(90deg,rgb(51 230 255 / .25) 0 6px,transparent 6px 9px);box-shadow:0 0 10px rgb(0 229 255 / .45);transition:background-size .35s ease-out}
+.app-card:hover .tag-digital .tag-line::after{background-size:100% 100%,auto}
+.app-card:hover .tag-digital .tag-word{animation:sf-glitch .45s steps(2) 1}
+@keyframes sf-blink{50%{opacity:0}}
+@keyframes sf-glitch{0%{text-shadow:-3px 0 rgb(255 60 90 / .8),3px 0 rgb(0 229 255 / .9);transform:translateX(2px)}50%{text-shadow:3px 0 rgb(255 60 90 / .8),-3px 0 rgb(0 229 255 / .9);transform:translateX(-2px)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.tag-digital .tag-word::after,.app-card:hover .tag-analogue,.app-card:hover .tag-digital .tag-word{animation:none}}
+@media (min-width:1101px){.group-1 .group-label{flex-direction:column;gap:4px}.group-1 .group-label p{white-space:normal}.group:not(.group-wide) .group-label{min-height:62px;align-items:flex-end}.group.group-1 .group-label{align-items:flex-start;justify-content:flex-end}}
 .group-label{display:flex;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .group-label h3{font-family:var(--display);font-style:italic;font-weight:700;text-transform:uppercase;font-size:1.375rem;line-height:1;letter-spacing:-.005em;flex:none}
 .group-label p{color:var(--ink-3);font-size:.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -448,7 +475,7 @@ dialog::backdrop{background:rgb(15 18 22 / .8);backdrop-filter:blur(4px)}
 /* ── Tablet ───────────────────────────────────────────────────────────── */
 @media (max-width:1100px){
  .apps-menu-inner{grid-template-columns:repeat(3,1fr)}
- .groups{grid-template-columns:1fr 1fr}.group-3{grid-column:span 2}.group-1{grid-column:span 1}
+ .groups{grid-template-columns:1fr 1fr}.group-3,.group-wide{grid-column:span 2}.group-1{grid-column:span 1}
  .spot,.spot-flip{grid-template-columns:1fr;gap:32px}
  .spot-flip .spot-media{order:0}
  .online,.duo,.app-hero-grid,.share,.parts,.download,.help,.about-grid,.community{grid-template-columns:1fr;gap:40px}
@@ -491,7 +518,7 @@ dialog::backdrop{background:rgb(15 18 22 / .8);backdrop-filter:blur(4px)}
  .hero-lede{font-size:1.0625rem}
  .hero .btn-lg{width:100%}
  .hero-facts{flex-direction:column;gap:10px}
- .groups{grid-template-columns:1fr;gap:32px}.group-2,.group-3{grid-column:auto}.group-cards{grid-template-columns:1fr;gap:8px}.group-label{flex-direction:column;gap:4px}.group-label p{white-space:normal}
+ .groups{grid-template-columns:1fr;gap:32px}.group-wide .group-cards::after{display:none}.group-2,.group-3,.group-wide{grid-column:auto}.group-cards,.group-wide .group-cards{grid-template-columns:1fr;gap:8px}.group-label{flex-direction:column;gap:4px}.group-label p{white-space:normal}
  /* Compact app rows on phones: no screenshots, one line each. */
  .app-card-shot{display:none}
  .app-card{border-radius:var(--r-lg)}

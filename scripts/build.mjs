@@ -33,6 +33,13 @@ const GROUPS = [
 ];
 const ORDER = GROUPS.flatMap(g => g.apps);
 const groupOf = name => GROUPS.find(g => g.apps.includes(name));
+// The homepage index puts Timing and Grid in the spotlight, two cards wide, and gives Paddock its own Garage label so every row of four is full.
+const HOME_BLOCKS = [
+ {id: 'race', label: 'Race night', line: 'Analogue or digital? Pick the app for your track.', apps: ['Timing', 'Grid'], wide: true, cover: {Grid: 'Start a race'}, tag: {Timing: ['Analogue', 'Every lane, every lap'], Grid: ['Digital', 'Up to 39 cars under control']}},
+ {id: 'garage', label: 'Garage', line: 'Keep every car.', apps: ['Paddock']},
+ ...['track', 'paint', 'print', 'analysis'].map(id => GROUPS.find(g => g.id === id))
+];
+if (HOME_BLOCKS.flatMap(b => b.apps).sort().join() !== [...ORDER].sort().join()) throw new Error('HOME_BLOCKS must list every app once');
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 const SITE = 'https://thedutchmanjames.github.io/';
@@ -83,8 +90,8 @@ function homepage() {
  const p = './';
  const hero = `<section class="hero"><img class="hero-photo" src="assets/restyle/hero-track.jpg" alt="Two slotcars side by side through a curve on a home track" width="2000" height="1500" fetchpriority="high"><div class="hero-shade"></div><div class="wrap hero-body"><p class="kicker kicker-light">Free apps for slotcar racers &amp; builders</p><h1 class="display hero-title">${MARK.replace('class="t-mark"','class="t-mark hero-mark"').replace('viewBox="207.5 9 87.5 90" width="30" height="31"','viewBox="220.2 10.63 62.08 86.87" width="62" height="87"')}More from <em>every lap.</em></h1><p class="hero-lede">Lap timing and race management for your analogue or digital track, plus tools to design and 3D print the track, the bodies and the chassis, and to give every car its look.</p><div class="actions"><a class="btn btn-primary btn-lg" href="#apps">Find your app ${svg(I.down, 18)}</a><a class="btn btn-ghost btn-lg" href="circuit/online/app/index.html">Try Circuit in your browser ${svg(I.out, 18)}</a></div><ul class="hero-facts" aria-label="At a glance"><li>${svg(I.check, 18)}Free, every feature</li><li>${svg(I.user, 18)}No account needed</li><li>${svg(I.screen, 18)}Windows, macOS &amp; Linux</li></ul></div></section>`;
 
- const card = n => `<a class="app-card" href="${slug(n)}/"><span class="app-card-shot">${picture(n, galleries[n][0], p)}</span><span class="app-card-body"><img class="app-icon" src="${icon(n, p)}" alt="" width="44" height="44"><span class="app-card-text"><span class="app-card-name">${n}</span><span class="app-card-short">${esc(apps[n].short)}</span></span><span class="app-card-go">${svg(I.right, 18)}</span></span></a>`;
- const index = `<section class="section" id="apps" aria-labelledby="apps-title"><div class="wrap"><div class="section-head"><p class="kicker">The apps</p><h2 class="display h2" id="apps-title">Ten apps. One workshop.</h2><p class="section-lede">Pick the one for the job you have in mind. They’re all free, and they work even better together.</p></div><div class="groups">${GROUPS.map(g => `<div class="group group-${g.apps.length}" id="group-${g.id}"><div class="group-label"><h3>${esc(g.label)}</h3><p>${esc(g.line)}</p></div><div class="group-cards">${g.apps.map(card).join('')}</div></div>`).join('')}</div></div></section>`;
+ const card = (n, cover, tag) => `<a class="app-card" href="${slug(n)}/"><span class="app-card-shot">${picture(n, galleries[n].find(x => x.label === cover) || galleries[n][0], p)}${tag ? `<span class="app-card-tag tag-${tag[0].toLowerCase()}"><span class="tag-word">${esc(tag[0])}</span><span class="tag-line">${esc(tag[1])}</span></span>` : ''}</span><span class="app-card-body"><img class="app-icon" src="${icon(n, p)}" alt="" width="44" height="44"><span class="app-card-text"><span class="app-card-name">${n}</span><span class="app-card-short">${esc(apps[n].short)}</span></span><span class="app-card-go">${svg(I.right, 18)}</span></span></a>`;
+ const index = `<section class="section" id="apps" aria-labelledby="apps-title"><div class="wrap"><div class="section-head"><p class="kicker">The apps</p><h2 class="display h2" id="apps-title">Ten apps. One workshop.</h2><p class="section-lede">Pick the one for the job you have in mind. They’re all free, and they work even better together.</p></div><div class="groups">${HOME_BLOCKS.map(g => `<div class="group group-${g.wide ? 'wide' : g.apps.length}" id="group-${g.id}"><div class="group-label"><h3>${esc(g.label)}</h3><p>${esc(g.line)}</p></div><div class="group-cards">${g.apps.map(n => card(n, g.cover?.[n], g.tag?.[n])).join('')}</div></div>`).join('')}</div></div></section>`;
 
  const spot = (n, pic, flip) => {
   const s = data.showcase.find(x => x.app === n);
