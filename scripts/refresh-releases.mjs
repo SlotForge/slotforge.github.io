@@ -11,9 +11,14 @@ const headers={'User-Agent':'slotforge-website','Accept':'application/vnd.github
 const get=async url=>{const r=await fetch(url,{headers});if(!r.ok)throw Error(`${r.status} ${r.statusText}: ${url}`);return r.json();};
 const asset=a=>({name:a.name,url:a.browser_download_url,size:a.size});
 const apps={};
-for(const name of Object.keys(current.apps)){
+// Every app in apps.json; an app without a release yet is left out (its page says the first release is on its way).
+const names=Object.keys(JSON.parse(await fs.readFile(path.join(root,'content/apps.json'),'utf8')).apps);
+for(const name of names){
  const repo=`theDutchmanJames/SlotForge${name}`;
- const r=await get(`https://api.github.com/repos/${repo}/releases/latest`);
+ const res=await fetch(`https://api.github.com/repos/${repo}/releases/latest`,{headers});
+ if(res.status===404&&name!=='Paddock'){console.log(`${name.padEnd(10)} no release yet`);continue;}
+ if(!res.ok)throw Error(`${res.status} ${res.statusText}: ${repo}`);
+ const r=await res.json();
  apps[name]={tag:r.tag_name,publishedAt:r.published_at,url:r.html_url,body:r.body??'',assets:r.assets.map(asset)};
  if(name==='Paddock'){
   const parts=new Map();

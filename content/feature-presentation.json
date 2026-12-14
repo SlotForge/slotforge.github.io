@@ -115,6 +115,38 @@
       "intro": "Exchange your creations, extend Timing and keep your work safe."
     }
   ],
+  "Grid": [
+    {
+      "label": "Race formats",
+      "icon": "timer",
+      "intro": "From practice laps to a 39-car championship."
+    },
+    {
+      "label": "Car control",
+      "icon": "car",
+      "intro": "Grid talks to the cars, not just the lap counter."
+    },
+    {
+      "label": "Race systems",
+      "icon": "gauge",
+      "intro": "Strategy the cars feel on the track."
+    },
+    {
+      "label": "Flags & incidents",
+      "icon": "track",
+      "intro": "Every call, deslot and lane change, per car."
+    },
+    {
+      "label": "Race screens",
+      "icon": "screen",
+      "intro": "Built for a full grid of cars."
+    },
+    {
+      "label": "Cars & history",
+      "icon": "layers",
+      "intro": "Your club’s drivers, cars and races, kept together."
+    }
+  ],
   "Telemetry": [
     {
       "label": "Handling & balance",

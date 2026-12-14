@@ -11,6 +11,14 @@
     "Weather": "Plan when the rain comes and goes, see the forecast at a glance, and set what the wrong tyres cost.",
     "Widget Builder": "Build your own race-screen widgets from text, values and pictures, with a live preview of the race screen."
   },
+  "Grid": {
+    "The race": "A ten-car club race on the oXigen dongle: race state, flags, track power, the order with driver levels, and the race screen as the audience sees it.",
+    "Home": "Home before a club night: every car with its driver, controller, car and driver level, and the start button.",
+    "Results": "The saved race with each driver’s controller incidents and trigger use.",
+    "oXigen dongle": "The oXigen dongle connected and counting laps under App Settings → Timing Hardware.",
+    "Car control": "A race setup’s Car control: damage, failures and an empty tank set the car’s top speed.",
+    "Help": "Help with the first-race guide and topics by task."
+  },
   "Paddock": {
     "Showroom": "Your favourite cars, presented the way they deserve.",
     "Car collection": "Every car in one place, with photos, specifications and quick filters.",

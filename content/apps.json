@@ -37,6 +37,39 @@
       "light": "2026-11-27/live-race-light.png",
       "dark": "2026-11-27/live-race-dark.png"
     },
+    "Grid": {
+      "category": "DIGITAL RACE MANAGEMENT",
+      "summary": "Race management for digital slotcar tracks: Slot.it oXigen and Carrera Digital 124/132, with up to 39 cars.",
+      "short": "Race your digital track: oXigen and Carrera Digital.",
+      "sha": "d0a7187d2e4adec1b69736ba805036a4dc9f35c4",
+      "icon": "build/icon.png",
+      "features": [
+        [
+          "Full grid, full control",
+          "Start, slow and stop the cars from Grid. Follow the pit lane and every deslot, with up to 39 cars on track."
+        ],
+        [
+          "Race systems on the track itself",
+          "Fuel, tyres, weather, damage and penalties slow the car itself, not only on the screen."
+        ],
+        [
+          "Your race display",
+          "The SlotForge screen designer, Race Control and Live Race on a second screen, TV or phone."
+        ]
+      ],
+      "highlightIcons": [
+        "car",
+        "gauge",
+        "screen"
+      ],
+      "highlightLabels": [
+        "CAR CONTROL",
+        "RACE SYSTEMS",
+        "YOUR RACE DISPLAY"
+      ],
+      "light": "2026-12-14/race-light.png",
+      "dark": "2026-12-14/race-dark.png"
+    },
     "Paddock": {
       "category": "COLLECTION & WORKSHOP",
       "summary": "A home for your slotcar collection, photographs, parts, setups and maintenance.",
@@ -911,6 +944,50 @@
         "capturedAt": "2026-11-27",
         "light": "2026-11-27/final-check-light.png",
         "dark": "2026-11-27/final-check-dark.png"
+      }
+    ],
+    "Grid": [
+      {
+        "label": "The race",
+        "source": "provided",
+        "capturedAt": "2026-12-14",
+        "light": "2026-12-14/race-light.png",
+        "dark": "2026-12-14/race-dark.png"
+      },
+      {
+        "label": "Home",
+        "source": "provided",
+        "capturedAt": "2026-12-14",
+        "light": "2026-12-14/home-light.png",
+        "dark": "2026-12-14/home-dark.png"
+      },
+      {
+        "label": "Results",
+        "source": "provided",
+        "capturedAt": "2026-12-14",
+        "light": "2026-12-14/results-light.png",
+        "dark": "2026-12-14/results-dark.png"
+      },
+      {
+        "label": "oXigen dongle",
+        "source": "provided",
+        "capturedAt": "2026-12-14",
+        "light": "2026-12-14/oxigen-light.png",
+        "dark": "2026-12-14/oxigen-dark.png"
+      },
+      {
+        "label": "Car control",
+        "source": "provided",
+        "capturedAt": "2026-12-14",
+        "light": "2026-12-14/race-setup-light.png",
+        "dark": "2026-12-14/race-setup-dark.png"
+      },
+      {
+        "label": "Help",
+        "source": "provided",
+        "capturedAt": "2026-12-14",
+        "light": "2026-12-14/help-light.png",
+        "dark": "2026-12-14/help-dark.png"
       }
     ]
   },
@@ -2609,6 +2686,182 @@
           ]
         ]
       ]
+    ],
+    "Grid": [
+      [
+        "Race formats for digital tracks",
+        [
+          [
+            "Practice, qualifying & races",
+            "Free Practice, Qualifying, Qualy Shootout, Races, Solo and Time Token Sessions, ending by time, laps or distance."
+          ],
+          [
+            "Up to 39 cars",
+            "Every row on Home is a car with the controller or car address that drives it. A heat says who races, not in which lane."
+          ],
+          [
+            "Heats, finals & Swap Seats",
+            "Plan heats by the number of cars that race at once, then add finals, Swap Seats, teams with driver swaps and Multi-Class."
+          ],
+          [
+            "Endurance & championships",
+            "Run team endurance races with driver swaps, and link rounds into a championship with points and tie-breaks."
+          ],
+          [
+            "From qualifying to the grid",
+            "Take the starting grid from qualifying straight onto Home."
+          ],
+          [
+            "Director’s Final Check",
+            "Invalidate laps, disqualify, adjust and finalise the classification before the result is saved."
+          ]
+        ]
+      ],
+      [
+        "Car control, ghost & pace car",
+        [
+          [
+            "Pair a controller",
+            "Press Pair on Home, then a button on the oXigen controller, or choose the Carrera address. Grid flags a shared, missing or unseen controller."
+          ],
+          [
+            "Car control on oXigen",
+            "Damage, failures, an empty tank, Balance of Power, weather, tyres and penalties set a car’s top speed, brakes and pit-lane speed. Race Control shows why."
+          ],
+          [
+            "Driver levels",
+            "Kid, Rookie, Club and Pro cap each car’s speed. Rookie protection lets a new driver earn speed with clean laps."
+          ],
+          [
+            "Ghost car",
+            "Beat the Ghost, Pacer or Smart ghost, never classified. A controller nobody holds on oXigen, ghost car 7 on Carrera."
+          ],
+          [
+            "Pace car on Carrera",
+            "A yellow flag sends the pace car out of the pit lane."
+          ],
+          [
+            "Program a Carrera car",
+            "Set speed, brake and tank for a car from the Garage."
+          ]
+        ]
+      ],
+      [
+        "Race systems on the track",
+        [
+          [
+            "Deslots",
+            "Deslots reported by the cars become damage points and penalties. Several cars off together bring out an automatic Safety Car."
+          ],
+          [
+            "Fuel that follows the trigger",
+            "Flat out uses more. The pit lane refuels, and an empty tank slows the car."
+          ],
+          [
+            "Weather & tyres",
+            "Rain and worn tyres lower the grip, and with car control the cars really go slower in the wet."
+          ],
+          [
+            "Failures",
+            "A failure slows or stops the car itself until it is repaired in the pit lane."
+          ],
+          [
+            "Penalties you serve",
+            "A penalty becomes a slow-down or a drive-through that the car has to serve."
+          ],
+          [
+            "Balance of Power & Push & Save",
+            "Even out the field per car or per class, and add push-to-pass and resource systems."
+          ]
+        ]
+      ],
+      [
+        "Flags, calls & incidents",
+        [
+          [
+            "The Track Call",
+            "An oXigen controller’s call button reaches Race Control and names the car. On a Carrera track, calls go through the flags."
+          ],
+          [
+            "Race state on the cars",
+            "Start runs the cars, a pause or red flag stops them, a yellow flag slows them and the end of the race stops them."
+          ],
+          [
+            "Controller incidents",
+            "Deslots, resets, link drops, battery warnings, missed laps, pit-lane visits and calls, saved with every result."
+          ],
+          [
+            "Trigger use & lane changes",
+            "How much of the lap each driver spent flat out, how often they lifted and how often they changed lanes."
+          ],
+          [
+            "Sector times on Carrera",
+            "Sector times from the Check Lanes: best sectors and the theoretical best lap."
+          ],
+          [
+            "The Position Tower",
+            "The Carrera Position Tower and lap display show the race’s positions and the leader’s lap."
+          ]
+        ]
+      ],
+      [
+        "Race screens for a full grid",
+        [
+          [
+            "Screens for 39 cars",
+            "Race screens, the Leaderboard, Race Over, results and Live Race, each car shown by its number in its colour."
+          ],
+          [
+            "The car table",
+            "A filter strip for large fields: by state, class, driver or number."
+          ],
+          [
+            "Device fields",
+            "Controller, link and battery, pit, trigger, speed limit and the Control Unit’s fuel on the Leaderboard."
+          ],
+          [
+            "The screen designer",
+            "Layouts, Widget Builder, leaderboards, charts, image sets, themes, audio sets and commentary."
+          ],
+          [
+            "Second screens & phones",
+            "Show the race on a second monitor or TV, or follow it on phones and tablets on your network."
+          ],
+          [
+            "Race Director pages",
+            "The Race Director and Tokens pages are protected by a password you set."
+          ]
+        ]
+      ],
+      [
+        "Drivers, cars & history",
+        [
+          [
+            "Database",
+            "Manage your drivers, slotcars, tracks and teams in one place."
+          ],
+          [
+            "Results & records",
+            "Every race with its personal bests and track records, and a PDF race report."
+          ],
+          [
+            "Statistics",
+            "Follow each driver and car over time, with their deslots, trigger use and incidents."
+          ],
+          [
+            "One car library with Paddock",
+            "Grid, Timing and Paddock on one computer share one car library, and Grid’s races appear in each car’s Paddock history."
+          ],
+          [
+            "Content Packs & plugins",
+            "Share layouts, designs and themes, and extend Grid with widgets, pages, tools and race rules."
+          ],
+          [
+            "Try it without a track",
+            "Each device page has a virtual dongle or Control Unit, so you can try everything with simulated cars."
+          ]
+        ]
+      ]
     ]
   },
   "appDetails": {
@@ -2628,6 +2881,12 @@
       "first": "Add drivers, cars and a track, then choose a race setup. Use a supported simulation option to explore without hardware.",
       "storage": "Keep the app’s saved race data and settings backed up using its documented export and backup workflows. Share individual layouts and sets without exchanging the entire database.",
       "featureNote": "Race Systems are simulations; available combinations depend on the session format. Physical power and light control depend on the connected interface and relays."
+    },
+    "Grid": {
+      "title": "Full grid. Full control.",
+      "first": "Add drivers, cars and a track, pair the controllers, then choose a race setup. The virtual oXigen dongle or Control Unit lets you try it all without a track.",
+      "storage": "Keep the app’s race data and settings backed up with its backup and export tools. Share layouts and sets on their own without exchanging the whole database.",
+      "featureNote": "Car control (slowing the car itself) works with oXigen; on Carrera, Grid programs speed, brake and tank and drives the pace car. Grid has been tested with its virtual dongle and Control Unit and with recorded device data."
     },
     "Telemetry": {
       "title": "Understand your next change.",
@@ -2670,6 +2929,11 @@
       "app": "Timing",
       "title": "Race night, your rules.",
       "text": "From a few practice laps to a club championship: run your races, shape the strategy and build your own timing screens."
+    },
+    {
+      "app": "Grid",
+      "title": "Full grid. Full control.",
+      "text": "Race management for digital tracks: Grid starts, slows and stops the cars, follows the pit lane and every deslot, and races up to 39 cars."
     },
     {
       "app": "Paddock",
@@ -2729,6 +2993,30 @@
         [
           "Export and send",
           "Export individual designs or create a Content Pack, then send the file to another Timing user."
+        ],
+        [
+          "Make it their own",
+          "Individual imports add copies. Content Packs can add editable copies to the normal editors."
+        ]
+      ],
+      "note": "Use individual exports for sharing designs. A complete backup is for moving or restoring an installation and includes its database and settings."
+    },
+    "Grid": {
+      "title": "Your race-day ideas can travel.",
+      "text": "Share your race screens, widgets, sounds and artwork with another racer or club.",
+      "formats": [
+        "Layouts & widgets",
+        "Audio & Image Sets",
+        "Content Packs"
+      ],
+      "steps": [
+        [
+          "Choose your creations",
+          "In App Settings → Import and Export, select designs and any related items they need."
+        ],
+        [
+          "Export and send",
+          "Export individual designs or create a Content Pack, then send the file to another Grid or Timing user."
         ],
         [
           "Make it their own",
