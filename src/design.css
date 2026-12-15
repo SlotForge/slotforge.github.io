@@ -690,3 +690,4 @@ dialog::backdrop{background:rgb(15 18 22 / .8);backdrop-filter:blur(4px)}
 @media (max-width:760px){.mw-steps{grid-template-columns:1fr}.mw-tables{grid-template-columns:1fr}.mw-toolbar{justify-content:stretch}.mw-toolbar .btn{flex:1}.mw-frame{max-height:70vh}}
 
 :root[data-theme=light] .mw-frame{background:#fafaf9}
+.sf-name{font-weight:700;color:var(--ink)}.sf-name span{color:var(--accent)}
