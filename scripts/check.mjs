@@ -56,4 +56,15 @@ assert.match(await fs.readFile(path.join(dist,'circuit/online/app/local-workspac
   const want=l*(1+(f.laneCalls?1:0)+(f.sectors?2:0))+(f.central?1:0)+(f.yellow?1:0)*2+((f.central||f.laneCalls)?1:0)+(f.startLight?7:0)+(f.flags?2:0);
   assert.equal(Object.keys(lay).length,want,`${b} ${l} lanes ${m}: two jobs on one pin`);
   assert.match(W.draw(l,f,'dark',{},b).svg,/^<svg /);checks++;}}
-console.log(`Passed: ${pages.length} website pages, ${checks} local references, ${Object.keys(data.apps).length} feature sets and verified release URLs, gallery assets, Circuit entry assets and browser-mode adapter.`);
+// llms.txt: every link on this site resolves, and every app's Markdown page has all of its features and only verified downloads.
+{const SITE='https://thedutchmanjames.github.io/',llms=await fs.readFile(path.join(dist,'llms.txt'),'utf8');
+ assert.match(llms,/^# SlotForge\n\n> /,'llms.txt starts with a title and a summary');
+ for(const n of Object.keys(data.apps)){const md=await fs.readFile(path.join(dist,n.toLowerCase(),'index.md'),'utf8');
+  assert(llms.includes(`${SITE}${n.toLowerCase()}/index.md`),`llms.txt: no link to ${n}`);
+  assert.match(md,new RegExp(`^# SlotForge ${n}\n`),`${n}/index.md title`);
+  for(const [,features] of data.featureGroups[n])for(const [title] of features)assert(md.includes(`**${title}**`),`${n}/index.md: missing feature ${title}`);
+  for(const [,url] of md.matchAll(/\]\((https:\/\/github\.com\/[^)]+\/releases\/download\/[^)]+)\)/g))assert([...releases.apps[n].assets,...(releases.apps[n].partsLists??[])].some(a=>a.url===url),`${n}/index.md: unverified download ${url}`);
+  assert((await fs.readFile(path.join(dist,n.toLowerCase(),'index.html'),'utf8')).includes(`type="text/markdown" href="${SITE}${n.toLowerCase()}/index.md"`),`${n}: no Markdown link in the page head`);}
+ for(const file of ['llms.txt','llms-full.txt',...Object.keys(data.apps).map(n=>n.toLowerCase()+'/index.md')]){const text=await fs.readFile(path.join(dist,file),'utf8');
+  for(const [,url] of text.matchAll(/https:\/\/thedutchmanjames\.github\.io\/([^)\s,]*)/g)){const rel=url.replace(/[.:]$/,'');const dest=path.join(dist,rel||'.');const st=await fs.stat(dest).catch(()=>null);assert(st,`${file}: missing ${SITE}${rel}`);if(st.isDirectory())await fs.access(path.join(dest,'index.html'));checks++;}}}
+console.log(`Passed: ${pages.length} website pages, ${checks} local references, ${Object.keys(data.apps).length} feature sets and verified release URLs, gallery assets, Circuit entry assets, browser-mode adapter and llms.txt.`);

@@ -39,14 +39,14 @@
     },
     "Grid": {
       "category": "DIGITAL RACE MANAGEMENT",
-      "summary": "Race management for digital slotcar tracks: Slot.it oXigen and Carrera Digital 124/132, with up to 39 cars.",
+      "summary": "Race management for digital slotcar tracks: Slot.it oXigen with up to 20 cars on a track, and Carrera Digital 124/132 with 6 cars plus the ghost car and pace car.",
       "short": "Race your digital track: oXigen and Carrera Digital.",
       "sha": "d0a7187d2e4adec1b69736ba805036a4dc9f35c4",
       "icon": "build/icon.png",
       "features": [
         [
           "Full grid, full control",
-          "Start, slow and stop the cars from Grid. Follow the pit lane and every deslot, with up to 39 cars on track."
+          "Start, slow and stop the cars from Grid. Follow the pit lane and every deslot: up to 20 cars on oXigen, 6 on Carrera Digital."
         ],
         [
           "Race systems on the track itself",
@@ -2724,8 +2724,8 @@
             "Free Practice, Qualifying, Qualy Shootout, Races, Solo and Time Token Sessions, ending by time, laps or distance."
           ],
           [
-            "Up to 39 cars",
-            "Every row on Home is a car with the controller or car address that drives it. A heat says who races, not in which lane."
+            "Up to 20 cars on oXigen",
+            "Up to 20 cars on an oXigen track, with controller IDs 1–39, or 6 plus the ghost car and pace car on Carrera Digital. Every row on Home is a car with the controller or car address that drives it. A heat says who races, not in which lane."
           ],
           [
             "Heats, finals & Swap Seats",
@@ -2836,8 +2836,8 @@
         "Race screens for a full grid",
         [
           [
-            "Screens for 39 cars",
-            "Race screens, the Leaderboard, Race Over, results and Live Race, each car shown by its number in its colour."
+            "Screens for a full grid",
+            "Built for a full grid: race screens, the Leaderboard, Race Over, results and Live Race, each car shown by its number in its colour."
           ],
           [
             "The car table",
@@ -2961,7 +2961,7 @@
     {
       "app": "Grid",
       "title": "Full grid. Full control.",
-      "text": "Race management for digital tracks: Grid starts, slows and stops the cars, follows the pit lane and every deslot, and races up to 39 cars."
+      "text": "Race management for digital tracks: Grid starts, slows and stops the cars, follows the pit lane and every deslot, with up to 20 cars on an oXigen track."
     },
     {
       "app": "Paddock",
