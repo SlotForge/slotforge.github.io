@@ -9,6 +9,7 @@ let checks=0;
 for(const file of pages){
  const text=await fs.readFile(path.join(dist,file),'utf8');
  assert.match(text,/<title>[^<]+<\/title>/);assert.match(text,/<meta name="description"/);assert.match(text,/<html lang="en"/);
+ for(const [,j] of text.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)){const d=[].concat(JSON.parse(j));for(const x of d)assert.equal(x['@context'],'https://schema.org',`${file}: structured data`);}
  const ids=[...text.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length,`Duplicate ids in ${file}`);
  for(const [,value] of text.matchAll(/(?:href|src)="([^"]+)"/g)){
   if(/^(?:https?:|data:|mailto:)/.test(value))continue;

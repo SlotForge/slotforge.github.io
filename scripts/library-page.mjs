@@ -55,5 +55,5 @@ ${form}
 <noscript><p class="lib-failed">The library needs JavaScript. You can also ${external(LIBRARY_REPO+'/tree/main/items','browse it on GitHub ↗','sf-inline')}.</p></noscript>
 <ol class="lib-steps"><li><strong>Fill in the form</strong>Name, type, scale, app version, a picture, your files and, if you printed it, your print notes. ${canSubmit?'No account needed.':'You need a free GitHub account.'}</li><li><strong>It is reviewed</strong>Every item is checked before it appears, so the library stays safe to download from.</li><li><strong>It appears here</strong>With you as its maker, a link to the original design it is based on, and the licence you chose.</li></ol>
 </section><script defer src="../assets/library.js?v=${assetVersion}"></script>`;
- return shell({name:'library',prefix:'../',page:'library/',title:'Community library — SlotForge',description:'Tracks, chassis, bodies, buildings, liveries and race-screen packs shared by SlotForge users, with previews, scale, required app version and printed-and-tested notes.',content});
+ return shell({name:'library',prefix:'../',page:'library/',title:'Community library: slot car tracks, bodies & chassis — SlotForge',description:'Tracks, chassis, bodies, buildings, liveries and race-screen packs shared by SlotForge users, with previews, scale, required app version and printed-and-tested notes.',content});
 }
