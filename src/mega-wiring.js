@@ -258,7 +258,7 @@
     path([[404, base + 120], [278, base + 120], [278, K.y + 14], [K.x - 4, K.y + 14]], C.track, 5);
     dot(404, base + 120, C.track);
     path([[K.x + 100, K.y + 14], [410, K.y + 14], [410, B.y + 36], [B.x - 4, B.y + 36]], C.track, 4, '6 4');
-    path([[B.x - 4, B.y + 56], [398, B.y + 56], [398, base + powerH - 8], [FEED_X, base + powerH - 8]], C.track, 5);
+    path([[B.x - 4, B.y + 56], [410, B.y + 56], [410, base + powerH - 8], [FEED_X, base + powerH - 8]], C.track, 5);
     feedTop = base + powerH - 8;
     path([[K.x - 4, K.y + 40], [NEG_X, K.y + 40]], C.neg, 4); dot(NEG_X, K.y + 40, C.neg);
     path([[K.x + 100, K.y + 40], [K.x + 108, K.y + 40], [K.x + 108, K.y + 62], [NEG_X, K.y + 62]], C.neg, 4); dot(NEG_X, K.y + 62, C.neg);
@@ -309,7 +309,7 @@
     term(190, rt + 12, 'Power', 'right'); term(190, rt + 25, 'Track', 'right'); term(190, rt + 38, 'Brake', 'right');
     path([[FEED_X, rt + 12], [194, rt + 12]], C.track, 4); dot(FEED_X, rt + 12, C.track); lastPower = rt + 12;
     path([[194, rt + 25], [282, rt + 25], [282, rt + 19], [300, rt + 19]], C.ctrl, 3);
-    path([[194, rt + 38], [NEG_X, rt + 38]], C.neg, 3.5); dot(NEG_X, rt + 38, C.neg); lastBrake = rt + 38;
+    path([[194, rt + 38], [290, rt + 38]], C.neg, 3.5); dot(NEG_X, rt + 38, C.neg); lastBrake = rt + 38;
     path([[300, rt + 30], [290, rt + 30], [290, rt + 38]], C.neg, 3); dot(290, rt + 38, C.neg);
     // the lane: rail A (from the controller) and rail B (to the lab supply's −)
     s.push(`<rect x="296" y="${rt + 12}" width="270" height="26" rx="4" fill="${C.well}" stroke="${C.wellLine}"/>`);
