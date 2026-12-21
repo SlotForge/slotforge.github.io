@@ -35,7 +35,10 @@ for(const [,source] of appHtml.matchAll(/(?:src|href)="([^"]+)"/g)){
  const pathname=source.split('#')[0];if(!pathname)continue;
  await fs.access(path.resolve(dist,'circuit/online/app',pathname));checks++;
 }
-assert.match(await fs.readFile(path.join(dist,'circuit/online/app/local-workspace.js'),'utf8'),/SLOTFORGE_BROWSER_ONLY/);
+assert.match(await fs.readFile(path.join(dist,'circuit/online/app/circuit.bundle.js'),'utf8'),/SLOTFORGE_BROWSER_ONLY/);
+// The browser copy is made by hand (scripts/prepare-circuit.mjs): say so when a newer Circuit is out. A warning, so publishing goes on.
+{const hosted=(await fs.readFile(path.join(dist,'circuit/online/HOSTING-NOTES.txt'),'utf8')).match(/release (v[\d.]+)/)?.[1],latest=releases.apps.Circuit.tag;
+ if(latest.localeCompare(hosted??'',undefined,{numeric:true})>0)console.log(`${process.env.GITHUB_ACTIONS?'::warning title=Circuit in the browser is behind::':'WARNING: '}Try Circuit runs ${hosted}, the latest release is ${latest}. Run scripts/prepare-circuit.mjs.`);}
 // The Mega wiring designer: every choice draws, and (when SlotForge Timing sits next to this folder) gives the same pins as the app.
 {const vm=await import('node:vm');const load=async(f,name)=>{const ctx={console};ctx.globalThis=ctx;vm.createContext(ctx);vm.runInContext(await fs.readFile(f,'utf8'),ctx);return ctx[name];};
  const W=await load(path.join(dist,'assets/mega-wiring.js'),'MegaWiring');

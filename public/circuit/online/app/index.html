@@ -2,37 +2,15 @@
 <html lang="en" data-theme="dark">
   <head><script src="host-mode.js"></script>
     <meta charset="utf-8" />
-    <script src="./theme-model.js"></script>
-    <script src="./theme.js"></script>
+    <script src="./theme.bundle.js"></script>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>SlotForge Circuit</title>
     <link rel="icon" type="image/svg+xml" href="icon.svg" />
     <link rel="alternate icon" href="icon.ico" />
     <link rel="stylesheet" href="../designs/slotforge-reference.css" />
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="table-designer.css" />
-    <link rel="stylesheet" href="pack-library.css" />
     <link rel="stylesheet" href="navigation.css" />
     <link rel="stylesheet" href="./theme.css" />
-    <link rel="stylesheet" href="routed.css" />
-    <link rel="stylesheet" href="freeform.css" />
-    <link rel="stylesheet" href="cad-export.css" />
-    <link rel="stylesheet" href="inspector.css" />
-    <link rel="stylesheet" href="piece-tools.css" />
-    <link rel="stylesheet" href="ui-extras.css" />
-    <link rel="stylesheet" href="update-window.css" />
-    <link rel="stylesheet" href="builder-layout.css" />
-    <link rel="stylesheet" href="freeform-layout.css" />
-    <link rel="stylesheet" href="library-garage.css" />
-    <link rel="stylesheet" href="print-shop.css" />
-    <link rel="stylesheet" href="pack-workbench.css" />
-    <link rel="stylesheet" href="settings-dashboard.css" />
-    <link rel="stylesheet" href="routed-bench.css" />
-    <link rel="stylesheet" href="builder-sidebars.css" />
-    <link rel="stylesheet" href="freeform-guide.css" />
-    <link rel="stylesheet" href="dialog-family.css" />
-    <link rel="stylesheet" href="power.css" />
-    <link rel="stylesheet" href="type.css" />
+    <link rel="stylesheet" href="circuit.css" />
   </head>
   <body>
     <header class="sf-header">
@@ -58,34 +36,19 @@
         ><a class="sf-nav-link" data-section="export" href="#export">Import &amp; Export</a>
       </nav>
       <div class="sf-header-tools">
-        <div class="menu-anchor">
-          <button
-            type="button"
-            id="help-button"
-            class="sf-help-button"
-            aria-haspopup="menu"
-            aria-expanded="false"
-            aria-controls="help-menu"
-            aria-label="Help"
-            title="Help"
-          >
-            ?
-          </button>
-          <div id="help-menu" class="menu-popover" role="menu" aria-labelledby="help-button" hidden>
-            <button role="menuitem" id="help-shortcuts">Keyboard shortcuts<kbd>?</kbd></button>
-            <button role="menuitem" id="help-welcome">Welcome screen</button>
-          </div>
-        </div>
+        <button
+          type="button"
+          id="help-button"
+          class="sf-help-button"
+          aria-haspopup="dialog"
+          aria-label="Help &amp; Guides"
+          title="Help &amp; Guides (F1: help for this page)"
+        >
+          ?
+        </button>
         <a class="sf-settings-link sf-nav-link" data-section="settings" href="#settings" aria-label="Settings"
           ><span aria-hidden="true">⚙</span><span class="settings-label">Settings</span></a
         >
-        <div class="theme-switch" role="group" aria-label="Quick colour themes">
-          <button type="button" data-theme-choice="light" aria-pressed="false">
-            <span aria-hidden="true">☀</span> Light</button
-          ><button type="button" data-theme-choice="dark" aria-pressed="true">
-            <span aria-hidden="true">☾</span> Dark
-          </button>
-        </div>
         <span class="sf-version"></span>
       </div>
     </header>
@@ -99,44 +62,8 @@
         ><span id="track-facts" class="pb-facts" aria-live="polite"></span>
       </div>
       <span id="save-state" class="pb-state" role="status">Saved on this device</span>
-      <!-- The tools of the selection, in the Pit Board bar beside the name: quiet buttons in
-           named groups. Narrow windows show the pictures alone (the names stay as labels). -->
-      <div class="toolbar pb-tools" role="toolbar" aria-label="Edit the selection">
-        <div class="tool-group pb-grp">
-          <span class="pb-gl">Edit</span
-          ><button id="rotate" class="btn" title="Rotate 15° (R); Shift+R rotates back" aria-label="Rotate">
-            <span class="pb-ico" aria-hidden="true">↻</span><span class="pb-word">Rotate</span></button
-          ><label class="pb-step" title="How far Rotate and R turn the selection, in degrees"
-            ><span class="sr">Rotate by, in degrees</span
-            ><input id="rotate-step" type="number" min="0.1" max="180" step="any" value="15" inputmode="decimal" /><span
-              aria-hidden="true"
-              >°</span
-            ></label
-          ><button
-            id="mirror"
-            class="btn"
-            title="Reflect selection and remember for new pieces (M)"
-            aria-label="Mirror"
-          >
-            <span class="pb-ico" aria-hidden="true">⇄</span><span class="pb-word">Mirror</span></button
-          ><button id="duplicate" class="btn" title="Duplicate (Ctrl+D)" aria-label="Duplicate">
-            <span class="pb-ico" aria-hidden="true">⧉</span><span class="pb-word">Duplicate</span></button
-          ><button id="delete" class="btn square" title="Delete selected (Delete)" aria-label="Delete selected">
-            ×
-          </button>
-        </div>
-        <label class="layer-control pb-grp"
-          ><span class="pb-gl" aria-hidden="true">Order</span><span class="sr">Layer order</span
-          ><select
-            id="layer-order"
-            aria-label="Layer order"
-            title="Arrange selected pieces above or below other pieces"
-          >
-            <option value="">Layer order</option>
-            <option value="front">Bring to front</option>
-            <option value="back">Send to back</option>
-          </select></label
-        >
+      <!-- Snap and the Tools menu stay in the bar; the tools of the selection float over the canvas. -->
+      <div class="toolbar pb-tools" role="toolbar" aria-label="Builder tools">
         <button
           id="snap"
           title="Snap to compatible road ends and sides. Hold Shift while dragging to bypass snapping."
@@ -174,6 +101,7 @@
           <button role="menuitem" id="open-template" hidden>Start from a template…</button>
           <hr />
           <button role="menuitem" id="open">Open track file…<kbd>Ctrl O</kbd></button>
+          <button role="menuitem" id="open-in-tab">Open track file in a new tab…<kbd>Ctrl Shift O</kbd></button>
           <button role="menuitem" id="save">Export track file<kbd>Ctrl S</kbd></button>
           <hr />
           <div id="recent-files" hidden></div>
@@ -256,6 +184,7 @@
               <p class="menu-label">Show</p>
               <label class="lb-check"><input id="buildable" type="checkbox" checked /> Ready to place only</label>
               <label class="lb-check search-all"><input id="search-all" type="checkbox" /> Search every pack</label>
+              <label class="lb-check"><input id="catalogue-all" type="checkbox" /> All folders in one list</label>
               <p class="menu-label">When placing</p>
               <label class="lb-check mirror-preference"
                 ><input id="mirror-new" type="checkbox" /> Mirror new pieces</label
@@ -280,6 +209,7 @@
         </p>
       </aside>
       <section class="workspace" aria-label="Track canvas">
+        <div id="track-tabs" class="track-tabs" role="tablist" aria-label="Open tracks"></div>
         <div class="canvas-wrap">
           <svg
             id="canvas"
@@ -301,6 +231,7 @@
             <g id="power-layer" pointer-events="none"></g>
             <g id="ports"></g>
             <g id="snap-guide" pointer-events="none" aria-hidden="true"></g>
+            <g id="overlap-layer" pointer-events="none"></g>
             <g id="design-overlay" pointer-events="none"></g>
             <g id="cars"></g>
             <rect id="selection-box" style="display: none" />
@@ -310,11 +241,65 @@
             <p>Pick a track piece on the left,<br />or create one with your own dimensions.</p>
             <button id="empty-demo" class="btn">Try the example circuit</button>
           </div>
+          <div id="selection-size" class="selection-size" aria-hidden="true" hidden></div>
           <div class="canvas-top">
             <span id="connection-state" class="pill">Closed circuit</span
             ><span id="measurement-basis" class="pill subtle">Nominal dimensions · mm</span
             ><button id="space-guide-edit" class="btn small">＋ Space guide</button
             ><button id="space-guide-lock" class="btn small" hidden>Lock guide</button>
+          </div>
+          <!-- The tools of the selection: shown over the canvas while something is selected. It can be moved and collapsed. -->
+          <div id="selection-bar" class="toolbar pb-tools selection-bar" role="toolbar" aria-label="Edit the selection">
+            <button
+              id="selection-bar-grip"
+              type="button"
+              class="pb-grip"
+              title="Drag to move the edit bar. Double-click puts it back."
+              aria-label="Move the edit bar (arrow keys; Home puts it back)"
+            >
+              <span aria-hidden="true">⠿</span>
+            </button>
+            <div class="tool-group pb-grp">
+              <span class="pb-gl">Edit</span
+              ><button id="rotate" class="btn" title="Rotate 15° (R); Shift+R rotates back" aria-label="Rotate">
+                <span class="pb-ico" aria-hidden="true">↻</span><span class="pb-word">Rotate</span></button
+              ><label class="pb-step" title="How far Rotate and R turn the selection, in degrees"
+                ><span class="sr">Rotate by, in degrees</span
+                ><input
+                  id="rotate-step"
+                  type="number"
+                  min="0.1"
+                  max="180"
+                  step="any"
+                  value="15"
+                  inputmode="decimal"
+                /><span aria-hidden="true">°</span></label
+              ><button
+                id="mirror"
+                class="btn"
+                title="Reflect selection and remember for new pieces (M)"
+                aria-label="Mirror"
+              >
+                <span class="pb-ico" aria-hidden="true">⇄</span><span class="pb-word">Mirror</span></button
+              ><button id="duplicate" class="btn" title="Duplicate (Ctrl+D)" aria-label="Duplicate">
+                <span class="pb-ico" aria-hidden="true">⧉</span><span class="pb-word">Duplicate</span></button
+              ><button id="delete" class="btn square" title="Delete selected (Delete)" aria-label="Delete selected">
+                ×
+              </button>
+            </div>
+            <label class="layer-control pb-grp"
+              ><span class="pb-gl" aria-hidden="true">Order</span><span class="sr">Layer order</span
+              ><select
+                id="layer-order"
+                aria-label="Layer order"
+                title="Arrange selected pieces above or below other pieces"
+              >
+                <option value="">Layer order</option>
+                <option value="front">Bring to front</option>
+                <option value="back">Send to back</option>
+              </select></label
+            >
+            <button id="selection-bar-collapse" type="button" class="btn pb-collapse" aria-expanded="true"></button>
           </div>
           <div class="canvas-bottom">
             <span>Drag to select · Shift-click to add · Space + drag to pan</span>
@@ -379,6 +364,7 @@
               <h3 class="ts-label">Lap per lane</h3>
               <div id="ts-lanes" class="ts-lanes" data-units="raw"></div>
               <p id="ts-lane-note" class="ts-note"></p>
+              <div id="ts-joints" class="ts-joints" hidden></div>
               <div class="ts-label-row">
                 <h3 class="ts-label">Heights along the lap</h3>
                 <button type="button" class="ts-link" id="ts-edit-heights">Edit heights</button>
@@ -391,7 +377,7 @@
               <div id="ts-checks"></div>
             </div>
             <div id="ts-parts" class="ts-panel" hidden>
-              <p class="ts-note">How many of each piece you own. It is saved with this track.</p>
+              <p class="ts-note">How many of each piece you own: your stock in Track Packs, shared by every track.</p>
               <div id="ts-parts-table" class="ts-parts"></div>
               <p id="ts-parts-summary" class="ts-summary"></p>
               <div class="ts-actions">
@@ -491,6 +477,12 @@
               <div class="inspector-folder-body">
                 <div id="lane-lengths"></div>
                 <dl class="measurements">
+                  <dt>Smallest room it fits in</dt>
+                  <dd id="smallest-room">—</dd>
+                  <dt>Track surface</dt>
+                  <dd id="track-area">—</dd>
+                  <dt id="free-area-label" hidden>Free space left</dt>
+                  <dd id="free-area" hidden></dd>
                   <dt>Border pieces</dt>
                   <dd id="border-total">0</dd>
                   <dt>Reference pictures</dt>
@@ -498,10 +490,7 @@
                 </dl>
                 <details class="inspector-subfolder">
                   <summary>Measurement notes</summary>
-                  <p class="fine" id="measurement-note">
-                    Lengths use nominal or user-entered geometry. Footprint is an approximate bounding box; overlap and
-                    clearance are not checked.
-                  </p>
+                  <p class="fine" id="measurement-note">Lengths use nominal or user-entered geometry.</p>
                 </details>
               </div>
             </details>
@@ -641,7 +630,9 @@
               ><input type="checkbox" id="routed-update-all" /> Also update the routed sections in this layout</label
             >
             <p id="routed-profile-error" class="error" role="alert"></p>
-            <button class="btn" type="submit">Apply routed profile</button>
+            <p id="routed-profile-live" class="fine rb-live">
+              Changes apply as you make them; Undo (Ctrl+Z) takes one back.
+            </p>
           </div>
         </form>
       </aside>
@@ -1059,6 +1050,7 @@
           /></label>
           <div id="wb-bin" class="wb-bin-list" role="listbox" aria-label="Pieces"></div>
           <button id="wb-new-piece" class="btn wb-new-piece" type="button" hidden>＋ New piece</button>
+          <button id="wb-pack-measure" class="btn quiet wb-new-piece" type="button" hidden>Pack measurements…</button>
         </aside>
         <section id="wb-stage" class="wb-stage" aria-label="Piece drawing"></section>
         <section id="wb-inspector" class="wb-inspector" aria-label="Piece details"></section>
@@ -1170,6 +1162,19 @@
         ><button class="btn primary" id="delete-pack-pieces-confirm">Delete from pack</button>
       </div>
     </dialog>
+    <dialog id="delete-pack-dialog" class="appdlg appdlg-confirm appdlg-danger">
+      <h2>Delete this pack?</h2>
+      <p id="delete-pack-summary"></p>
+      <p class="fine">
+        The pack and its pieces leave Track Packs and the piece list. Tracks that use its pieces are kept, and so are
+        your You own counts. Export the pack first if you want a backup.
+      </p>
+      <p class="error" id="delete-pack-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="btn" id="delete-pack-cancel" data-close="delete-pack-dialog">Cancel</button
+        ><button class="btn primary" id="delete-pack-confirm">Delete pack</button>
+      </div>
+    </dialog>
     <dialog id="rename-design-dialog">
       <form id="rename-design-form">
         <div class="dialog-heading">
@@ -1252,9 +1257,9 @@
         </div>
         <label><input id="guide-lock" type="checkbox" /> Lock guide when done</label>
         <p class="fine">
-          Unlocked: drag the tinted area to move it, or the bottom-right handle to resize. Hold Shift while resizing to
-          keep its proportions. Locked: clicks pass through the guide; use Unlock guide above the canvas to edit it
-          again.
+          Unlocked: drag its edge to move it, or the bottom-right handle to resize; inside it you select pieces as
+          usual. Hold Shift while resizing to keep its proportions. Locked: clicks pass through the guide; use Unlock
+          guide above the canvas to edit it again.
         </p>
         <p class="fine">
           Only the guide changes size; track pieces keep their physical dimensions. For routed sections, the planning
@@ -1268,6 +1273,58 @@
         </div>
       </form>
     </dialog>
+    <dialog id="pack-measure-dialog" aria-labelledby="pack-measure-heading">
+      <form id="pack-measure-form" method="dialog">
+        <div class="dialog-heading">
+          <h2 id="pack-measure-heading">Pack measurements</h2>
+          <button type="button" class="btn square" data-close="pack-measure-dialog" aria-label="Close">×</button>
+        </div>
+        <p id="pack-measure-pack" class="fine"></p>
+        <h3>Road</h3>
+        <p class="fine">
+          The road of every straight, curve and lane changer in this pack. Borders keep their own width. Pieces on the
+          current track follow and stay joined.
+        </p>
+        <div class="form-grid three">
+          <label>Road width · mm<input name="widthMm" type="number" min="20" max="2000" step="any" required /></label>
+          <label>Lanes<input name="laneCount" type="number" min="1" max="8" step="1" required /></label>
+          <label
+            >Lane spacing · mm<input name="laneSpacingMm" type="number" min="10" max="1000" step="any" required
+          /></label>
+        </div>
+        <div class="dialog-actions start">
+          <button id="pack-road-apply" type="button" class="btn">Apply to every piece</button>
+        </div>
+        <h3>Standard pieces</h3>
+        <p class="fine">
+          Set the standard straight and the tightest curve; Circuit suggests the usual pieces of a set. Each curve
+          radius is one road width further out than the last.
+        </p>
+        <div class="form-grid three">
+          <label
+            >Standard straight · mm<input name="straightMm" type="number" min="20" max="5000" step="any" required
+          /></label>
+          <label
+            >R1 inner radius · mm<input name="innerRadiusMm" type="number" min="1" max="20000" step="any" required
+          /></label>
+          <label>Curve angle · °<input name="angleDeg" type="number" min="1" max="180" step="any" required /></label>
+          <label>Radii (R1 to R…)<input name="radii" type="number" min="0" max="8" step="1" required /></label>
+          <fieldset class="pack-fractions">
+            <legend>Straights</legend>
+            <label><input type="checkbox" name="fraction" value="1" checked /> Full</label>
+            <label><input type="checkbox" name="fraction" value="0.5" checked /> Half</label>
+            <label><input type="checkbox" name="fraction" value="0.3333333333" /> Third</label>
+            <label><input type="checkbox" name="fraction" value="0.25" checked /> Quarter</label>
+          </fieldset>
+        </div>
+        <div id="pack-suggestions" class="pack-suggestions" role="group" aria-label="Suggested pieces"></div>
+        <p id="pack-measure-error" class="error" role="alert"></p>
+        <div class="dialog-actions">
+          <button type="button" class="btn" data-close="pack-measure-dialog">Close</button
+          ><button id="pack-suggest-add" type="button" class="btn primary">Add selected pieces</button>
+        </div>
+      </form>
+    </dialog>
     <dialog id="piece-dialog">
       <form id="piece-form">
         <div class="dialog-heading">
@@ -1275,6 +1332,10 @@
             <span class="eyebrow">CUSTOM TRACK PACK</span>
             <h2>Create a track piece</h2>
             <p id="piece-pack-name" class="fine"></p>
+            <p id="custom-guess" class="fine" hidden>
+              Only a picture of this piece is known, so these measurements are a starting guess. Measure yours and
+              adjust them.
+            </p>
           </div>
           <button type="button" class="btn square" data-close="piece-dialog" aria-label="Close">×</button>
         </div>
@@ -1397,7 +1458,8 @@
                   <option value="outer">Outer</option>
                   <option value="inner">Inner</option>
                 </select></label
-              ><label>Road colour<input name="color" type="color" value="#343a40" /></label>
+              ><label>Road colour<input name="color" type="color" value="#343a40" /></label
+              ><label>You own<input name="owned" type="number" min="0" max="100000" step="1" value="0" /></label>
             </div>
             <div id="measured-slots" class="fine" hidden>
               <p id="measured-slots-note"></p>
@@ -1600,61 +1662,10 @@
         ><button class="btn primary" id="pdf-download">Download PDF</button>
       </div>
     </dialog>
-    <script src="geometry.js"></script>
-    <script src="routed-spline.js"></script>
-    <script src="table-stock.js"></script>
-    <script src="table-boards.js"></script>
-    <script src="table-shape.js"></script>
-    <script src="routed.js"></script>
-    <script src="elevation.js"></script>
-    <script src="freeform.js"></script>
-    <script src="table-stock-ui.js"></script>
-    <script src="table-designer.js"></script>
-    <script src="table-shape-editor.js"></script>
-    <script src="freeform-editor.js"></script>
-    <script src="preview-car.js"></script>
-    <script src="plastic-lanes.js"></script>
-    <script src="planning-data.js"></script>
-    <script src="power.js"></script>
-    <script src="core.js"></script>
-    <script src="routed-checks.js"></script>
-    <script src="routed-curve-editor.js"></script>
-    <script src="routed-editor.js"></script>
-    <script src="routed-bench.js"></script>
-    <script src="dialog-family.js"></script>
-    <script src="reference-artwork.js"></script>
-    <script src="integration.js"></script>
-    <script src="custom-packs.js"></script>
-    <script src="catalogue-folders.js"></script>
-    <script src="design-library.js"></script>
-    <script src="storage-upgrade.js"></script>
-    <script src="local-workspace.js"></script>
-    <script src="track-exports.js"></script>
-    <script src="cad-export.js"></script>
-    <script src="table-panel-export.js"></script>
-    <script src="cad-export-ui.js"></script>
-    <script src="track-drawing.js"></script>
-    <script src="pdf-library.js"></script>
-    <script src="table-panel-pdf.js"></script>
-    <script src="pdf-report.js"></script>
     <script src="catalogue.js"></script>
-    <script src="elevation-editor.js"></script>
-    <script src="piece-colours.js"></script>
-    <script src="plastic-lanes-ui.js"></script>
-    <script src="design-tools.js"></script>
-    <script src="freeform-tools.js"></script>
-    <script src="freeform-tools-ui.js"></script>
-    <script src="design-tools-ui.js"></script>
-    <script src="power-ui.js"></script>
-    <script src="units.js"></script>
-    <script src="update-ui.js"></script>
-    <script src="side-rail.js"></script>
-    <script src="pit-wall.js"></script>
-    <script src="builder-layout.js"></script>
-    <script src="menus.js"></script>
-    <script src="help.js"></script>
-    <script src="templates.js"></script>
-    <script src="elevation-profile.js"></script>
-    <script src="app.js"></script>
+    <script
+      src="circuit.bundle.js"
+      onerror="document.body.insertAdjacentHTML('afterbegin', '&lt;p style=&quot;margin: 16px; padding: 12px 16px; border-radius: 8px; background: #b3261e; color: #fff; font: 15px system-ui&quot;&gt;Circuit&amp;rsquo;s page scripts are missing. This is a source checkout: run &lt;code&gt;npm install&lt;/code&gt; and &lt;code&gt;npm run build&lt;/code&gt;, then reload.&lt;/p&gt;')"
+    ></script>
   </body>
 </html>
