@@ -59,6 +59,9 @@ if (HOME_BLOCKS.flatMap(b => b.apps).sort().join() !== [...ORDER].sort().join())
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 const SITE = 'https://slotforge.github.io/';
+// Cloudflare Web Analytics: no cookies, so no consent banner. The token is public (it is in every page). Empty = no script.
+const ANALYTICS_TOKEN = 'c843f8fb45074c69bf24e3dc4e48bb37';
+const analytics = ANALYTICS_TOKEN ? `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${ANALYTICS_TOKEN}"}'></script>` : '';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const slug = n => n.toLowerCase();
 const repo = n => `https://github.com/theDutchmanJames/SlotForge${n}`;
@@ -99,7 +102,7 @@ function shell({name = 'home', p = './', page = '', title, description, content,
  const og = `<link rel="canonical" href="${SITE}${page}">${markdown ? `<link rel="alternate" type="text/markdown" href="${SITE}${markdown}">` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="SlotForge"><meta property="og:url" content="${SITE}${page}"><meta property="og:image" content="${SITE}${esc(preview)}"><meta property="og:image:width" content="2560"><meta property="og:image:height" content="1540"><meta property="og:image:alt" content="${esc(title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${SITE}${esc(preview)}"><meta name="theme-color" content="#d62828"><meta name="google-site-verification" content="XBVh_6Q93Cns5hscZWtBL9IrCIsJmAECcAIhvYBd3po">${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}`;
  const favicon = isApp ? `<link rel="icon" href="${icon(name, p)}">` : `<link rel="icon" href="${p}assets/brand/favicon.svg" type="image/svg+xml">`;
  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">${og}${favicon}<script src="${p}assets/theme.js?v=${V}"></script><link rel="stylesheet" href="${p}assets/site.css?v=${V}"><script defer src="${p}assets/site.js?v=${V}"></script><script defer src="${p}assets/releases-live.js?v=${V}"></script><script defer src="${p}assets/design.js?v=${V}"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">${og}${favicon}<script src="${p}assets/theme.js?v=${V}"></script><link rel="stylesheet" href="${p}assets/site.css?v=${V}"><script defer src="${p}assets/site.js?v=${V}"></script><script defer src="${p}assets/releases-live.js?v=${V}"></script><script defer src="${p}assets/design.js?v=${V}"></script>${analytics}</head>
 <body id="site" data-app="${esc(name)}" class="page-${isApp ? 'app' : esc(name)}"><a class="skip" href="#main">Skip to content</a>${header}<main id="main">${content}</main>${footer}</body></html>`;
 }
 
