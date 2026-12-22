@@ -44,7 +44,6 @@ export function llmsFiles(s) {
   out.push('## Sharing', '', `${share.title} ${share.text}`, '', `What you can share: ${share.formats.join(', ')}.`, '');
   out.push(...share.steps.map(([h, t], i) => `${i + 1}. **${h}**: ${t}`), '');
   if (share.note) out.push(share.note, '');
-  if (s.libraryKinds[n]) out.push(`Share ${s.libraryKinds[n]} with every racer, or download other racers' ones, in the SlotForge community library: ${SITE}library/`, '');
   if (n === 'Paddock') {
    const lists = s.partsLists();
    out.push('## Free parts lists', '', `${lists.intro} Import a list in Paddock once and pick parts from it instead of typing every one in.`, '');
@@ -82,7 +81,7 @@ export function llmsFiles(s) {
   '## On the website', '',
   `- [Wiring Designer](${SITE}timing/wiring/): ${s.pages.wiring}`,
   `- [Circuit in your browser](${SITE}circuit/online/): ${s.pages.online}`,
-  `- [Community library](${SITE}library/): ${s.pages.library}`, ''
+  '',
  ];
  const optional = ['## Optional', '', `- [Everything in one file](${SITE}llms-full.txt): this index followed by every app page in full`, `- [About SlotForge](${SITE}about/): the story behind the apps, credits and how to get in touch`, `- [Homepage](${SITE})`, ''];
 

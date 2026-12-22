@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const root=path.resolve(import.meta.dirname,'..'),dist=path.join(root,'dist');
 const data=JSON.parse(await fs.readFile(path.join(root,'content/apps.json'),'utf8'));
 const releases=JSON.parse(await fs.readFile(path.join(root,'content/releases.json'),'utf8'));
-const pages=['index.html','about/index.html','library/index.html','circuit/online/index.html','timing/wiring/index.html',...Object.keys(data.apps).map(n=>n.toLowerCase()+'/index.html')];
+const pages=['index.html','about/index.html','circuit/online/index.html','timing/wiring/index.html',...Object.keys(data.apps).map(n=>n.toLowerCase()+'/index.html')];
 let checks=0;
 for(const file of pages){
  const text=await fs.readFile(path.join(dist,file),'utf8');
@@ -61,7 +61,7 @@ assert.match(await fs.readFile(path.join(dist,'circuit/online/app/circuit.bundle
   assert.equal(Object.keys(lay).length,want,`${b} ${l} lanes ${m}: two jobs on one pin`);
   assert.match(W.draw(l,f,'dark',{},b).svg,/^<svg /);checks++;}}
 // llms.txt: every link on this site resolves, and every app's Markdown page has all of its features and only verified downloads.
-{const SITE='https://thedutchmanjames.github.io/',llms=await fs.readFile(path.join(dist,'llms.txt'),'utf8');
+{const SITE='https://slotforge.github.io/',llms=await fs.readFile(path.join(dist,'llms.txt'),'utf8');
  assert.match(llms,/^# SlotForge\n\n> /,'llms.txt starts with a title and a summary');
  for(const n of Object.keys(data.apps)){const md=await fs.readFile(path.join(dist,n.toLowerCase(),'index.md'),'utf8');
   assert(llms.includes(`${SITE}${n.toLowerCase()}/index.md`),`llms.txt: no link to ${n}`);

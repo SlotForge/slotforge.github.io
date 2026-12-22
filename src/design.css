@@ -265,9 +265,6 @@ button{font:inherit;color:inherit}
 .ht-link{font-size:.8125rem;color:var(--ink-2)}
 .ht-link:hover{color:var(--accent-text)}
 .releases-more{margin-top:12px}
-.panel-library{position:relative;overflow:hidden}
-.panel-library p:not(.kicker){margin-top:14px;color:var(--ink-2)}
-.lib-icon{display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--accent);color:#fff;margin-bottom:20px;box-shadow:var(--shadow-red)}
 
 /* Who it's for */
 .who{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
@@ -379,9 +376,6 @@ details[open]>summary .disclosure-mark::after,details[open]>summary .mark::after
 .share-copy p:not(.kicker){margin-top:14px;color:var(--ink-2)}
 .tags{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .tags li{font-family:var(--mono);font-size:.8125rem;padding:4px 10px;border-radius:var(--r-md);background:var(--raised);border:1px solid var(--line)}
-.share-lib{display:flex!important;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:var(--r-lg);background:var(--accent-soft);color:var(--ink)!important;font-size:.9375rem;margin-top:24px!important}
-.share-lib svg{color:var(--accent-text);flex:none;margin-top:3px}
-.share-lib a{color:var(--accent-text);font-weight:600}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .steps li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:20px 0;border-top:1px solid var(--line)}
 .steps li:first-child{border-top:0;padding-top:0}

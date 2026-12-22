@@ -584,7 +584,7 @@
   s.push(`<path d="M24 ${fy - 2}H${W - 24}" stroke="${C.line}" stroke-width="1"/>`);
   s.push(`<g transform="translate(24 ${fy + 12}) scale(${k.toFixed(5)})" aria-label="SlotForge">${WORDMARK.map(([c, d]) => `<path fill="${c === 'R' ? '#e5484d' : C.logo}" d="${d}" transform="translate(-14.93 -8.97)"/>`).join('')}</g>`);
   text(W - 24, fy + 26, `${BOARDS[board].name} · ${layoutName(lanes, parts)}`, {size: 12, color: C.text, anchor: 'end', weight: 600});
-  text(W - 24, fy + 42, 'Drawn by the SlotForge Wiring Designer · thedutchmanjames.github.io/timing/wiring', {size: 9.5, color: C.muted, anchor: 'end'});
+  text(W - 24, fy + 42, 'Drawn by the SlotForge Wiring Designer · slotforge.github.io/timing/wiring', {size: 9.5, color: C.muted, anchor: 'end'});
   text(220, fy + 32, 'TIMING · WIRING DIAGRAM', {size: 10, color: C.head, weight: 700, spacing: 2});
   const H = fy + 58;
   return {svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc('Wiring diagram: ' + BOARDS[board].name + ', ' + layoutName(lanes, parts))}"><rect width="${W}" height="${H}" fill="${C.bg}"/>${leg}${top.join('')}${s.join('')}</svg>`, width: W, height: H, pins: pinsL.length + pinsR.length};

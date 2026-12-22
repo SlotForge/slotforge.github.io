@@ -1,5 +1,5 @@
 // SlotForge website build (December 2026 design).
-// Builds every page into dist/ from content/*.json and public/. Styles: src/design.css (+ src/library.css),
+// Builds every page into dist/ from content/*.json and public/. Styles: src/design.css,
 // behaviour: src/site.js, src/design.js, src/releases-live.js. The previous design builds with scripts/build-previous.mjs.
 // Usage: npm run build
 import fs from 'node:fs/promises';
@@ -7,7 +7,6 @@ import {existsSync} from 'node:fs';
 import path from 'node:path';
 import {featureIcon} from './icons.mjs';
 import {featureExplorer} from './feature-explorer.mjs';
-import {libraryPage} from './library-page.mjs';
 import {llmsFiles} from './llms.mjs';
 
 const here = import.meta.dirname;
@@ -40,7 +39,7 @@ const searchText = t => t.replace(/slotcars?/g, m => m === 'slotcars' ? 'slot ca
 const appDescription = n => {const d = searchText(apps[n].summary); return d.length <= 125 ? `${d} Free for Windows, macOS & Linux.` : d;};
 // Structured data (schema.org) for search engines: the site, and each app as a free SoftwareApplication with its breadcrumbs.
 const APP_CATEGORY = {Timing: 'SportsApplication', Grid: 'SportsApplication', Paddock: 'LifestyleApplication', Telemetry: 'UtilitiesApplication'};
-const PUBLISHER = {'@type': 'Organization', name: 'SlotForge', url: 'https://thedutchmanjames.github.io/'};
+const PUBLISHER = {'@type': 'Organization', name: 'SlotForge', url: 'https://slotforge.github.io/'};
 const appData = n => {const r = releases.apps[n];
  return [{'@context': 'https://schema.org', '@type': 'SoftwareApplication', name: `SlotForge ${n}`, url: `${SITE}${slug(n)}/`, description: searchText(apps[n].summary), applicationCategory: APP_CATEGORY[n] ?? 'DesignApplication', operatingSystem: 'Windows, macOS, Linux', isAccessibleForFree: true,
    offers: {'@type': 'Offer', price: '0', priceCurrency: 'EUR'}, image: `${SITE}assets/apps/${slug(n)}/icon${path.extname(apps[n].icon)}`, screenshot: galleries[n].slice(0, 4).map(g => `${SITE}assets/apps/${slug(n)}/${g.dark || g.file}`),
@@ -59,7 +58,7 @@ const HOME_BLOCKS = [
 if (HOME_BLOCKS.flatMap(b => b.apps).sort().join() !== [...ORDER].sort().join()) throw new Error('HOME_BLOCKS must list every app once');
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
-const SITE = 'https://thedutchmanjames.github.io/';
+const SITE = 'https://slotforge.github.io/';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const slug = n => n.toLowerCase();
 const repo = n => `https://github.com/theDutchmanJames/SlotForge${n}`;
@@ -93,9 +92,9 @@ function shell({name = 'home', p = './', page = '', title, description, content,
  const cta = headerCta || `<a class="btn btn-outline btn-sm hide-phone" href="${p}circuit/online/app/index.html">Try Circuit! ${svg(I.out, 15)}</a>`;
  const isApp = ORDER.includes(name);
  const header = `<header class="site-header sf-header"><div class="wrap header-row"><a class="brand" href="${p}" aria-label="SlotForge home">${MARK}<span class="brand-rule" aria-hidden="true"></span>${LOGO(p)}</a>
-<nav class="main-nav" id="site-menu" aria-label="Website"><button type="button" class="nav-link apps-toggle" aria-expanded="false" aria-controls="apps-menu"${isApp ? ' data-current' : ''}>Apps ${svg(I.chev, 16)}</button>${appsMenu}<a class="nav-link" href="${p}timing/wiring/"${name === 'wiring' ? ' aria-current="page"' : ''}>Wiring Designer</a><a class="nav-link" href="${p}library/"${name === 'library' ? ' aria-current="page"' : ''}>Library</a><a class="nav-link" href="${p}about/"${name === 'about' ? ' aria-current="page"' : ''}>About</a></nav>
+<nav class="main-nav" id="site-menu" aria-label="Website"><button type="button" class="nav-link apps-toggle" aria-expanded="false" aria-controls="apps-menu"${isApp ? ' data-current' : ''}>Apps ${svg(I.chev, 16)}</button>${appsMenu}<a class="nav-link" href="${p}timing/wiring/"${name === 'wiring' ? ' aria-current="page"' : ''}>Wiring Designer</a><a class="nav-link" href="${p}about/"${name === 'about' ? ' aria-current="page"' : ''}>About</a></nav>
 <div class="header-end"><div class="theme-switch" role="group" aria-label="Colour theme"><button type="button" data-theme="light" aria-pressed="false" title="Light theme">${svg(I.sun, 17)}<span class="sr">Light</span></button><button type="button" data-theme="dark" aria-pressed="false" title="Dark theme">${svg(I.moon, 17)}<span class="sr">Dark</span></button></div>${cta}<button type="button" class="menu-toggle sf-menu-toggle" aria-expanded="false" aria-controls="site-menu">${svg(I.menu, 20)}<span class="sf-menu-label">Menu</span></button></div></div></header>`;
- const footer = `<footer class="site-footer"><div class="wrap"><div class="foot-top"><div class="foot-brand"><a href="${p}" aria-label="SlotForge home">${LOGO(p)}</a><p>Free apps for slotcar racers and builders. Made by a racer, for racers.</p></div><div class="foot-groups">${GROUPS.map(g => `<div><p class="foot-label">${esc(g.label)}</p><ul>${g.apps.map(n => `<li><a href="${p}${slug(n)}/">${n}</a></li>`).join('')}</ul></div>`).join('')}<div><p class="foot-label">Community</p><ul><li><a href="${p}timing/wiring/">Wiring Designer</a></li><li><a href="${p}library/">Library</a></li><li><a href="${p}about/">About &amp; credits</a></li><li>${ext('https://github.com/theDutchmanJames', 'GitHub ↗')}</li></ul></div></div></div><div class="foot-bottom"><span>© 2026 theDutchmanJames</span><span>No accounts, no tracking, no ads.</span></div></div></footer>`;
+ const footer = `<footer class="site-footer"><div class="wrap"><div class="foot-top"><div class="foot-brand"><a href="${p}" aria-label="SlotForge home">${LOGO(p)}</a><p>Free apps for slotcar racers and builders. Made by a racer, for racers.</p></div><div class="foot-groups">${GROUPS.map(g => `<div><p class="foot-label">${esc(g.label)}</p><ul>${g.apps.map(n => `<li><a href="${p}${slug(n)}/">${n}</a></li>`).join('')}</ul></div>`).join('')}<div><p class="foot-label">Community</p><ul><li><a href="${p}timing/wiring/">Wiring Designer</a></li><li><a href="${p}about/">About &amp; credits</a></li><li>${ext('https://github.com/theDutchmanJames', 'GitHub ↗')}</li></ul></div></div></div><div class="foot-bottom"><span>© 2026 theDutchmanJames</span><span>No accounts, no tracking, no ads.</span></div></div></footer>`;
  const preview = image || `assets/apps/timing/${galleries.Timing[0].dark}`;
  const og = `<link rel="canonical" href="${SITE}${page}">${markdown ? `<link rel="alternate" type="text/markdown" href="${SITE}${markdown}">` : ''}<meta property="og:type" content="website"><meta property="og:site_name" content="SlotForge"><meta property="og:url" content="${SITE}${page}"><meta property="og:image" content="${SITE}${esc(preview)}"><meta property="og:image:width" content="2560"><meta property="og:image:height" content="1540"><meta property="og:image:alt" content="${esc(title)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${SITE}${esc(preview)}"><meta name="theme-color" content="#d62828"><meta name="google-site-verification" content="XBVh_6Q93Cns5hscZWtBL9IrCIsJmAECcAIhvYBd3po">${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(/</g, '\\u003c')}</script>` : ''}`;
  const favicon = isApp ? `<link rel="icon" href="${icon(name, p)}">` : `<link rel="icon" href="${p}assets/brand/favicon.svg" type="image/svg+xml">`;
@@ -132,8 +131,7 @@ function homepage() {
  const rel = Object.entries(releases.apps).filter(([, r]) => !r.pending).sort((a, b) => new Date(b[1].publishedAt) - new Date(a[1].publishedAt));
  const first = new Date(rel[0][1].publishedAt), gap = d => Math.round((first - new Date(d)) / 864e5);
  const releasesBlock = `<section class="panel" id="releases" aria-labelledby="releases-title"><div class="panel-head"><h2 class="h4" id="releases-title">Latest releases</h2><span class="live-tag"><span class="dot" aria-hidden="true"></span>Live from GitHub</span></div><ol class="hb-tower releases">${rel.map(([n, r], i) => `<li data-live-app="${n}" data-live="tower" data-published="${esc(r.publishedAt)}"><span class="ht-pos">${i + 1}</span><img src="${icon(n, p)}" alt="" width="28" height="28"><a class="rel-name" href="${slug(n)}/">${n}</a><span class="ht-time mono">${esc(r.tag)}</span><span class="ht-date">${fmt(r.publishedAt)}</span><span class="ht-chip">${i === 0 ? 'Newest' : gap(r.publishedAt) === 0 ? 'Same day' : '+' + gap(r.publishedAt) + ' days'}</span>${ext(r.url, `<span aria-hidden="true">Notes</span><span class="sf-sr">${n} ${esc(r.tag)} release notes</span>`, 'ht-link')}</li>`).join('')}</ol><button type="button" class="btn btn-quiet btn-sm releases-more" aria-expanded="false">Show all ten</button></section>`;
- const libraryBlock = `<section class="panel panel-library" aria-labelledby="lib-title"><span class="lib-icon">${svg(I.books, 28)}</span><p class="kicker">Community library</p><h2 class="display h3" id="lib-title">Built by racers. Shared with everyone.</h2><p>Tracks, buildings, bodies, chassis, liveries and race-screen packs from other SlotForge users, each with its scale and whether its maker printed and tested it.</p><div class="actions"><a class="btn btn-dark" href="library/">Browse the library ${svg(I.right, 16)}</a><a class="btn btn-quiet" href="library/#share">Share yours</a></div></section>`;
- const lower = `<section class="section section-tight"><div class="wrap duo">${releasesBlock}${libraryBlock}</div></section>`;
+ const lower = `<section class="section section-tight"><div class="wrap">${releasesBlock}</div></section>`;
 
  const who = [['Home & club racers', 'Race the family on a Friday night or run a full club evening, with heats, lane rotations, championships and a race display for the club TV.', 'Timing'], ['Collectors', `Give every car its place, with photos, parts, setups and maintenance history. Free parts lists from ${partsLists.catalogues.length} brands get you started.`, 'Paddock'], ['3D-printing builders', 'Print your own track and trackside buildings, a body from any car model and a chassis built around your motor and gears.', 'Foundry']];
  const audience = `<section class="section" aria-labelledby="who-title"><div class="wrap"><div class="section-head"><p class="kicker">Made for</p><h2 class="display h2" id="who-title">Whatever your race night looks like.</h2></div><div class="who">${who.map(([t, x, a]) => `<article><h3>${esc(t)}</h3><p>${esc(x)}</p><a class="link" href="${slug(a)}/">Start with ${a} ${svg(I.right, 16)}</a></article>`).join('')}</div></div></section>`;
@@ -161,10 +159,9 @@ function downloads(n) {
  }).join('');
  return `<section class="section" id="downloads" aria-labelledby="dl-title"><div class="wrap"><div class="download"><div class="dl-intro"><p class="kicker">Download</p><h2 class="display h2" id="dl-title">Get ${esc(n)}. It’s free.</h2><p>No account, no sign-up. The files come straight from the official GitHub release.</p><dl class="dl-meta"><div><dt>Version</dt><dd class="mono"${live(n, 'tag')}>${esc(r.tag)}</dd></div><div><dt>Released</dt><dd${live(n, 'date')}>${fmt(r.publishedAt)}</dd></div></dl>${ext(r.url, `Release notes &amp; all files ${svg(I.out, 15)}`, 'link', live(n, 'url'))}<div class="dl-next"><p class="dl-next-label">Then</p><p>${esc(appDetails[n].first)}</p></div></div><div class="dl-files"><div class="segmented" role="group" aria-label="Operating system">${tabs}</div>${panels}</div></div></div></section>`;
 }
-const libraryKinds = {Timing: 'race-screen packs', Circuit: 'tracks', Foundry: 'track pieces and buildings', Anvil: 'bodies', Frame: 'chassis', Livery: 'liveries', Decals: 'decal sheets'};
 function sharing(n) {
  const s = data.sharing[n];
- return `<section class="section" id="sharing" aria-labelledby="sharing-title"><div class="wrap"><div class="share"><div class="share-copy"><p class="kicker">Better when shared</p><h2 class="display h3" id="sharing-title">${esc(s.title)}</h2><p>${esc(s.text)}</p><ul class="tags" aria-label="What you can share">${s.formats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>${libraryKinds[n] ? `<p class="share-lib">${svg(I.books, 18)}<span>Or share them with every racer: put your ${esc(libraryKinds[n])} in the <a href="../library/?app=${encodeURIComponent(n)}">community library</a>. No account needed.</span></p>` : ''}</div><ol class="steps">${s.steps.map(([t, x], i) => `<li><span class="step-n mono">0${i + 1}</span><div><h3>${esc(t)}</h3><p>${esc(x)}</p></div></li>`).join('')}</ol></div><p class="note">${esc(s.note)} ${ext(repo(n) + '#readme', `Read the ${n} guide ↗`, 'link')}</p></div></section>`;
+ return `<section class="section" id="sharing" aria-labelledby="sharing-title"><div class="wrap"><div class="share"><div class="share-copy"><p class="kicker">Better when shared</p><h2 class="display h3" id="sharing-title">${esc(s.title)}</h2><p>${esc(s.text)}</p><ul class="tags" aria-label="What you can share">${s.formats.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div><ol class="steps">${s.steps.map(([t, x], i) => `<li><span class="step-n mono">0${i + 1}</span><div><h3>${esc(t)}</h3><p>${esc(x)}</p></div></li>`).join('')}</ol></div><p class="note">${esc(s.note)} ${ext(repo(n) + '#readme', `Read the ${n} guide ↗`, 'link')}</p></div></section>`;
 }
 // Grid races digital cars that change lanes: these systems are worded without lanes on its page.
 const DIGITAL_SYSTEMS = {'Rotation Setups': 'Plan heats by the cars that race at once, so every driver or team gets their turn.', 'Time Tokens': 'Give each driver an allowance of track time, with adjustments and expiry warnings.'};
@@ -252,32 +249,31 @@ await fs.rm(out, {recursive: true, force: true});
 await fs.cp(path.join(root, 'public'), out, {recursive: true});
 await fs.cp(path.join(root, 'src/restyle-fonts'), path.join(out, 'assets/fonts'), {recursive: true});
 await fs.cp(path.join(root, 'src/restyle-assets'), path.join(out, 'assets/restyle'), {recursive: true});
-const css = (await fs.readFile(path.join(root, 'src/design.css'), 'utf8')) + '\n' + (await fs.readFile(path.join(root, 'src/library.css'), 'utf8'));
+const css = (await fs.readFile(path.join(root, 'src/design.css'), 'utf8'));
 await write('assets/site.css', css);
-for (const js of ['site.js', 'theme.js', 'library.js', 'releases-live.js', 'mega-wiring.js']) await fs.copyFile(path.join(root, 'src', js), path.join(out, 'assets', js));
+for (const js of ['site.js', 'theme.js', 'releases-live.js', 'mega-wiring.js']) await fs.copyFile(path.join(root, 'src', js), path.join(out, 'assets', js));
 await fs.copyFile(path.join(root, 'src/design.js'), path.join(out, 'assets/design.js'));
-{const {createHash} = await import('node:crypto'); const h = createHash('sha256').update(css); for (const js of ['site.js', 'theme.js', 'library.js', 'releases-live.js', 'design.js', 'mega-wiring.js']) h.update(await fs.readFile(path.join(root, 'src', js))); V = h.digest('hex').slice(0, 10);}
+{const {createHash} = await import('node:crypto'); const h = createHash('sha256').update(css); for (const js of ['site.js', 'theme.js', 'releases-live.js', 'design.js', 'mega-wiring.js']) h.update(await fs.readFile(path.join(root, 'src', js))); V = h.digest('hex').slice(0, 10);}
 await write('index.html', homepage());
 for (const n of ORDER) await write(`${slug(n)}/index.html`, appPage(n));
 await write('circuit/online/index.html', onlinePage());
 await write('timing/wiring/index.html', wiringPage());
 await write('assets/restyle/mega-wiring-example.svg', megaExample.svg);
 await write('about/index.html', aboutPage());
-await write('library/index.html', libraryPage({root, shell: o => shell({...o, p: o.prefix}), esc, external: ext, assetVersion: V}));
 await write('404.html', shell({title: 'Page not found — SlotForge', description: 'This page could not be found.', content: '<section class="section"><div class="wrap"><h1 class="display h1">That page is off track.</h1><p class="section-lede">The address may have changed.</p><a class="btn btn-primary" href="./">Back to SlotForge</a></div></section>'}));
 await write('.nojekyll', '');
 // llms.txt and a Markdown copy of every app page, for AI agents and assistants (scripts/llms.mjs).
-{const files = llmsFiles({SITE, ORDER, GROUPS, groupOf, apps, releases, galleries, featureGroups, featurePresentation, appDetails, sharing: data.sharing, libraryKinds, caption, img, slug, repo, fmt, platformOf, assetLabel, installHelp, firstLaunch, hardware: HARDWARE, raceSystems: systemsFor, raceSystemsNote,
+{const files = llmsFiles({SITE, ORDER, GROUPS, groupOf, apps, releases, galleries, featureGroups, featurePresentation, appDetails, sharing: data.sharing, caption, img, slug, repo, fmt, platformOf, assetLabel, installHelp, firstLaunch, hardware: HARDWARE, raceSystems: systemsFor, raceSystemsNote,
   description: HOME_DESCRIPTION,
-  pages: {wiring: 'Choose your lanes, an Arduino Mega, Uno or Nano, call buttons, yellow flag and lights, and get the wiring diagram, pin map and parts list for SlotForge Timing.', online: 'Open SlotForge Circuit in your browser and design your next slotcar track, without installing anything.', library: 'Tracks, chassis, bodies, buildings, liveries and race-screen packs shared by SlotForge users, with previews, scale, required app version and printed-and-tested notes. Anyone can submit their own.'},
+  pages: {wiring: 'Choose your lanes, an Arduino Mega, Uno or Nano, call buttons, yellow flag and lights, and get the wiring diagram, pin map and parts list for SlotForge Timing.', online: 'Open SlotForge Circuit in your browser and design your next slotcar track, without installing anything.'},
   partsLists: () => {const assets = releases.apps.Paddock.partsLists ?? releases.apps.Paddock.assets, num = v => v.toLocaleString('en-GB'), total = partsLists.catalogues.reduce((t, c) => t + c.parts + c.supplies, 0);
    return {intro: `Over ${num(Math.floor(total / 100) * 100)} parts and workshop supplies from ${partsLists.catalogues.length} brands, sorted by category.`, rows: partsLists.catalogues.map(c => ({brand: c.brand, count: num(c.parts + c.supplies), url: assets.find(x => x.name === c.file)?.url})).filter(x => x.url)};}});
  for (const [f, text] of Object.entries(files)) await write(f, text);}
 // releases.txt lets the scheduled workflow see whether the live site already has the newest releases.
 await write('releases.txt', Object.entries(releases.apps).filter(([, r]) => !r.pending).map(([n, r]) => `${n} ${r.tag} ${r.assets.map(x => x.name).sort().join(' ')}`).join('\n') + '\n');
-const pages = ['', ...ORDER.map(n => slug(n) + '/'), 'timing/wiring/', 'circuit/online/', 'library/', 'about/'];
+const pages = ['', ...ORDER.map(n => slug(n) + '/'), 'timing/wiring/', 'circuit/online/', 'about/'];
 const released = n => releases.apps[n].publishedAt?.slice(0, 10);
 const lastmod = x => {const n = ORDER.find(a => `${slug(a)}/` === x); const d = n ? released(n) : x === '' ? ORDER.map(released).filter(Boolean).sort().at(-1) : null; return d ? `<lastmod>${d}</lastmod>` : '';};
 await write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(x => ` <url><loc>${SITE}${x}</loc>${lastmod(x)}</url>`).join('\n')}\n</urlset>\n`);
 await write('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
-console.log('Built homepage, ten app pages, the Wiring Designer, Circuit browser entry, library, about and 404 pages in dist/.');
+console.log('Built homepage, ten app pages, the Wiring Designer, Circuit browser entry, about and 404 pages in dist/.');

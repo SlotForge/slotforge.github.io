@@ -47,7 +47,7 @@ jobs:
         id: compare
         run: |
           if [ "${{ github.event_name }}" != "schedule" ]; then echo "publish=true" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if curl -sf "https://thedutchmanjames.github.io/releases.txt?run=${{ github.run_id }}" -o live.txt && cmp -s live.txt dist/releases.txt; then
+          if curl -sf "https://slotforge.github.io/releases.txt?run=${{ github.run_id }}" -o live.txt && cmp -s live.txt dist/releases.txt; then
             echo "No new releases."; echo "publish=false" >> "$GITHUB_OUTPUT"
           else
             echo "New releases found."; echo "publish=true" >> "$GITHUB_OUTPUT"
