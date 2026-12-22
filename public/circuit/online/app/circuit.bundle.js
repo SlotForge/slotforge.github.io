@@ -70,7 +70,7 @@
     const c = curve(points), crossAt = (t2) => {
       const q = evaluate(c, t2);
       return q.curvature * q.speed ** 3;
-    }, start4 = crossAt(0), end = crossAt(1), mid = crossAt(0.5), a = 2 * (end + start4 - 2 * mid), b = end - start4 - a, values = [start4, end], t = a === 0 ? -1 : -b / (2 * a);
+    }, start4 = crossAt(0), end2 = crossAt(1), mid = crossAt(0.5), a = 2 * (end2 + start4 - 2 * mid), b = end2 - start4 - a, values = [start4, end2], t = a === 0 ? -1 : -b / (2 * a);
     if (t > 0 && t < 1) values.push(crossAt(t));
     const tolerance = Math.max(1, ...values.map(Math.abs)) * 1e-10, positive2 = values.some((v) => v > tolerance), negative = values.some((v) => v < -tolerance);
     return positive2 && !negative ? laneCount : negative && !positive2 ? 1 : null;
@@ -171,12 +171,12 @@
       cache.set(key, g2);
       return g2;
     }
-    const c = curve(p.controlPointsMm), s = p.routed, edges2 = clearances(s), span3 = (s.laneCount - 1) * s.laneSpacingMm, shift = p.referenceOffsetMm || 0, lo = -span3 / 2 - edges2.first + shift, hi = span3 / 2 + edges2.last + shift, qs = samples(c, lo, hi, s, p.foldOverride), reference2 = polyline(qs, 0), fractions = reference2.distancesMm.map((d) => d / reference2.lengthMm);
+    const c = curve(p.controlPointsMm), s = p.routed, edges2 = clearances(s), span3 = (s.laneCount - 1) * s.laneSpacingMm, shift2 = p.referenceOffsetMm || 0, lo = -span3 / 2 - edges2.first + shift2, hi = span3 / 2 + edges2.last + shift2, qs = samples(c, lo, hi, s, p.foldOverride), reference2 = polyline(qs, 0), fractions = reference2.distancesMm.map((d) => d / reference2.lengthMm);
     const first = qs.map((q) => offset(q, lo)), last2 = qs.map((q) => offset(q, hi)), outline3 = first.concat(last2.slice().reverse());
     if (!p.foldOverride && !p.deferIntersections && !simple(outline3, true))
       throw Error("The flowing surface crosses itself. Separate its ends or spread its handles.");
     const lanePaths = Array.from({ length: s.laneCount }, (_, i) => {
-      const d = -span3 / 2 + i * s.laneSpacingMm + shift, segment = { ...polyline(qs, d, p.foldOverride), referenceFractions: fractions };
+      const d = -span3 / 2 + i * s.laneSpacingMm + shift2, segment = { ...polyline(qs, d, p.foldOverride), referenceFractions: fractions };
       if (!p.foldOverride && !p.deferIntersections && !simple(segment.points, false))
         throw Error("A slot crosses itself. Open up this curve.");
       return {
@@ -189,11 +189,11 @@
       };
     });
     const conductors = lanePaths.map((_l, i) => {
-      const d = -span3 / 2 + i * s.laneSpacingMm + shift, delta = s.slotWidthMm / 2 + s.conductorGapMm + s.conductorWidthMm / 2;
+      const d = -span3 / 2 + i * s.laneSpacingMm + shift2, delta = s.slotWidthMm / 2 + s.conductorGapMm + s.conductorWidthMm / 2;
       return [-1, 1].map((sign) => path(qs.map((q) => offset(q, d + sign * delta))));
     });
     const minRadiiMm = lanePaths.map((_l, i) => {
-      const d = -span3 / 2 + i * s.laneSpacingMm + shift;
+      const d = -span3 / 2 + i * s.laneSpacingMm + shift2;
       let max = 0;
       for (let j = 0; j <= 2048; j++) {
         const k = evaluate(c, j / 2048).curvature;
@@ -287,7 +287,7 @@
     return { peak: raw.peak, transition: raw.transition, ...stops ? { stops: stops.slice() } : {} };
   }
   function squeezed(p) {
-    const c = curve(p.controlPointsMm), s = p.routed, z2 = squeezeSettings(p.squeeze, s), arc2 = arcMeasure(c), domain = p.squeezeDomain || [0, 1], L = arc2.length / (domain[1] - domain[0]), shift = p.referenceOffsetMm || 0, apex = z2.shape === "apex", T3 = apex ? L / 2 : z2.transitionMm, edges2 = clearances(s), span3 = (s.laneCount - 1) * s.laneSpacingMm;
+    const c = curve(p.controlPointsMm), s = p.routed, z2 = squeezeSettings(p.squeeze, s), arc2 = arcMeasure(c), domain = p.squeezeDomain || [0, 1], L = arc2.length / (domain[1] - domain[0]), shift2 = p.referenceOffsetMm || 0, apex = z2.shape === "apex", T3 = apex ? L / 2 : z2.transitionMm, edges2 = clearances(s), span3 = (s.laneCount - 1) * s.laneSpacingMm;
     if (2 * T3 > L + 1e-6)
       throw Error(
         "Each lane spacing transition must be no longer than half this section (" + (L / 2).toFixed(1) + " mm). Use a shorter transition or a longer section."
@@ -300,11 +300,11 @@
         if (u <= lo || u >= hi) return { w: 0, d: 0, dd: 0 };
         const knots = [.../* @__PURE__ */ new Set([lo, shaped.peak, hi, ...(shaped.stops || []).filter((v) => v > lo && v < hi)])].sort(
           (a2, b2) => a2 - b2
-        ), i = knots.findIndex((v) => v >= u), a = knots[Math.max(0, i - 1)], b = knots[Math.max(1, i)], ease2 = (x3) => x3 * x3 * x3 * (10 + x3 * (-15 + 6 * x3)), weight = (v) => ease2(Math.max(0, Math.min(1, (v <= shaped.peak ? v - lo : hi - v) / shaped.transition))), wa = weight(a), delta2 = weight(b) - wa, x2 = Math.max(0, Math.min(1, (u - a) / (b - a))), scale = L * (b - a);
+        ), i = knots.findIndex((v) => v >= u), a = knots[Math.max(0, i - 1)], b = knots[Math.max(1, i)], ease2 = (x3) => x3 * x3 * x3 * (10 + x3 * (-15 + 6 * x3)), weight = (v) => ease2(Math.max(0, Math.min(1, (v <= shaped.peak ? v - lo : hi - v) / shaped.transition))), wa = weight(a), delta2 = weight(b) - wa, x2 = Math.max(0, Math.min(1, (u - a) / (b - a))), scale2 = L * (b - a);
         return {
           w: wa + delta2 * ease2(x2),
-          d: delta2 * 30 * x2 * x2 * (1 - x2) * (1 - x2) / scale,
-          dd: delta2 * 60 * x2 * (1 - x2) * (1 - 2 * x2) / (scale * scale)
+          d: delta2 * 30 * x2 * x2 * (1 - x2) * (1 - x2) / scale2,
+          dd: delta2 * 60 * x2 * (1 - x2) * (1 - 2 * x2) / (scale2 * scale2)
         };
       }
       if (apex) {
@@ -315,22 +315,22 @@
           dd: 384 * u * v * (1 - 5 * u + 5 * u * u) / (L * L)
         };
       }
-      const end = at6 > L / 2, x = Math.max(0, Math.min(1, (end ? L - at6 : at6) / T3));
+      const end2 = at6 > L / 2, x = Math.max(0, Math.min(1, (end2 ? L - at6 : at6) / T3));
       return {
         w: x * x * x * (10 + x * (-15 + 6 * x)),
-        d: (end ? -1 : 1) * 30 * x * x * (1 - x) * (1 - x) / T3,
+        d: (end2 ? -1 : 1) * 30 * x * x * (1 - x) * (1 - x) / T3,
         dd: 60 * x * (1 - x) * (1 - 2 * x) / (T3 * T3)
       };
     }
     const memo = /* @__PURE__ */ new Map();
     function at5(t) {
       if (memo.has(t)) return memo.get(t);
-      const q = evaluate(c, t), r2 = ramp3(arc2.at(t) + domain[0] * L), tangent = [q.normal[1], -q.normal[0]];
+      const q = evaluate(c, t), r2 = ramp3(arc2.at(t) + domain[0] * L), tangent2 = [q.normal[1], -q.normal[0]];
       const lanes2 = Array.from({ length: s.laneCount }, (_, i) => {
-        const change = (i - anchor) * (z2.spacingMm - s.laneSpacingMm), d = -span3 / 2 + i * s.laneSpacingMm + shift + change * r2.w, ds = change * r2.d, dss = change * r2.dd, A2 = 1 - q.curvature * d, B3 = ds;
+        const change = (i - anchor) * (z2.spacingMm - s.laneSpacingMm), d = -span3 / 2 + i * s.laneSpacingMm + shift2 + change * r2.w, ds = change * r2.d, dss = change * r2.dd, A2 = 1 - q.curvature * d, B3 = ds;
         if (A2 <= 2e-3 && !p.foldOverride)
           throw Error("A variable-spacing slot folds inside this bend. Widen the curve or reduce the spacing change.");
-        const v = [A2 * tangent[0] + B3 * q.normal[0], A2 * tangent[1] + B3 * q.normal[1]], speed = Math.hypot(...v), a = -q.curvatureDerivative * d - 2 * q.curvature * ds, b = q.curvature * A2 + dss, k = (A2 * b - B3 * a) / speed ** 3;
+        const v = [A2 * tangent2[0] + B3 * q.normal[0], A2 * tangent2[1] + B3 * q.normal[1]], speed = Math.hypot(...v), a = -q.curvatureDerivative * d - 2 * q.curvature * ds, b = q.curvature * A2 + dss, k = (A2 * b - B3 * a) / speed ** 3;
         if (speed < 1e-6 || !Number.isFinite(k))
           throw Error("A slot reaches a stationary point. Adjust the handles or spacing before saving.");
         const lane = {
@@ -850,15 +850,15 @@
       widthMm: Math.max(10, ...boards.map((b) => b.y + b.widthMm))
     };
   }
-  function contains(shape4, p, tol = EPS3) {
-    return shape4.boards.some(
+  function contains(shape5, p, tol = EPS3) {
+    return shape5.boards.some(
       (b) => p[0] >= b.x - tol && p[1] >= b.y - tol && p[0] <= b.x + b.lengthMm + tol && p[1] <= b.y + b.widthMm + tol
     );
   }
-  function contours(shape4) {
-    if (cache2.has(shape4)) return cache2.get(shape4);
-    const xs = [...new Set(shape4.boards.flatMap((b) => [b.x, b.x + b.lengthMm]))].sort((a, b) => a - b), ys = [...new Set(shape4.boards.flatMap((b) => [b.y, b.y + b.widthMm]))].sort((a, b) => a - b), nx = xs.length - 1, ny = ys.length - 1, cells = new Uint8Array(nx * ny);
-    for (const b of shape4.boards)
+  function contours(shape5) {
+    if (cache2.has(shape5)) return cache2.get(shape5);
+    const xs = [...new Set(shape5.boards.flatMap((b) => [b.x, b.x + b.lengthMm]))].sort((a, b) => a - b), ys = [...new Set(shape5.boards.flatMap((b) => [b.y, b.y + b.widthMm]))].sort((a, b) => a - b), nx = xs.length - 1, ny = ys.length - 1, cells = new Uint8Array(nx * ny);
+    for (const b of shape5.boards)
       for (let y = ys.indexOf(b.y); y < ys.indexOf(b.y + b.widthMm); y++)
         for (let x = xs.indexOf(b.x); x < xs.indexOf(b.x + b.lengthMm); x++) cells[y * nx + x] = 1;
     const filled = (x, y) => x >= 0 && y >= 0 && x < nx && y < ny && cells[y * nx + x], edges2 = [], at5 = /* @__PURE__ */ new Map(), key = (p) => p.join(",");
@@ -906,16 +906,16 @@
           })
         );
       }
-    cache2.set(shape4, out);
+    cache2.set(shape5, out);
     return out;
   }
-  function issues2(shape4, limit) {
+  function issues2(shape5, limit) {
     const out = [];
-    for (let i = 0; i < shape4.boards.length; i++) {
-      const a = shape4.boards[i];
+    for (let i = 0; i < shape5.boards.length; i++) {
+      const a = shape5.boards[i];
       if (limit && !(a.lengthMm <= limit.lengthMm + EPS3 && a.widthMm <= limit.widthMm + EPS3 || a.widthMm <= limit.lengthMm + EPS3 && a.lengthMm <= limit.widthMm + EPS3))
         out.push(a.name + " exceeds the sheet / transport limits, even when rotated.");
-      for (const b of shape4.boards.slice(i + 1))
+      for (const b of shape5.boards.slice(i + 1))
         if (Math.min(a.x + a.lengthMm, b.x + b.lengthMm) - Math.max(a.x, b.x) > EPS3 && Math.min(a.y + a.widthMm, b.y + b.widthMm) - Math.max(a.y, b.y) > EPS3)
           out.push(a.name + " overlaps " + b.name + ".");
     }
@@ -1054,7 +1054,7 @@
     if (g.shape?.type === "boards") {
       if (g.shape.boards.some((b) => b.locked) && (l !== g.lengthMm || w !== g.widthMm))
         throw Error("Unlock the individual boards before scaling the whole table.");
-      const shape4 = {
+      const shape5 = {
         ...g.shape,
         boards: g.shape.boards.map((b) => ({
           ...b,
@@ -1064,8 +1064,8 @@
           widthMm: b.widthMm * w / g.widthMm
         }))
       };
-      validate2(shape4, l, w);
-      return { ...g, lengthMm: l, widthMm: w, shape: shape4 };
+      validate2(shape5, l, w);
+      return { ...g, lengthMm: l, widthMm: w, shape: shape5 };
     }
     if (g.shape) {
       l = Math.max(20, l);
@@ -1145,7 +1145,7 @@
   function centre(road, s) {
     let x = road.x, y = road.y, h = rad2(road.angleDeg), left = s;
     for (let i = 0; i < road.parts.length; i++) {
-      const q = road.parts[i], straight = q.length === 1, len3 = straight ? q[0] : Math.abs(q[0] * rad2(q[1])), take = i === road.parts.length - 1 ? left : Math.min(left, len3), k = straight ? 0 : Math.sign(q[1]) / q[0];
+      const q = road.parts[i], straight = q.length === 1, len4 = straight ? q[0] : Math.abs(q[0] * rad2(q[1])), take = i === road.parts.length - 1 ? left : Math.min(left, len4), k = straight ? 0 : Math.sign(q[1]) / q[0];
       if (straight || !k) {
         x += Math.cos(h) * take;
         y += Math.sin(h) * take;
@@ -1202,8 +1202,8 @@
     for (let i = 1; i < stops.length; i++) {
       const a = stops[i - 1], b = stops[i];
       if (b - a < 1e-9) continue;
-      const pieces = Math.max(1, Math.ceil((b - a) * 16));
-      for (let j = 0; j < pieces; j++) split3(a + (b - a) * j / pieces, a + (b - a) * (j + 1) / pieces, 0);
+      const pieces2 = Math.max(1, Math.ceil((b - a) * 16));
+      for (let j = 0; j < pieces2; j++) split3(a + (b - a) * j / pieces2, a + (b - a) * (j + 1) / pieces2, 0);
     }
     const samples3 = ts.map(at5), points = samples3.map((q) => q.point.map(n)), distancesMm = [0];
     for (let i = 1; i < points.length; i++)
@@ -1220,13 +1220,13 @@
     };
   }
   function edges(road) {
-    const total = lengthOf(road.parts), steps = Math.max(2, Math.ceil(total / 8)), left = [], right = [];
+    const total = lengthOf(road.parts), steps = Math.max(2, Math.ceil(total / 8)), left = [], right2 = [];
     for (let i = 0; i <= steps; i++) {
       const c = centre(road, Math.min(total, total * i / steps)), nx = -Math.sin(c.h), ny = Math.cos(c.h), w = road.widthMm / 2;
       left.push([n(c.x - nx * w), n(c.y - ny * w)]);
-      right.push([n(c.x + nx * w), n(c.y + ny * w)]);
+      right2.push([n(c.x + nx * w), n(c.y + ny * w)]);
     }
-    return { left, right };
+    return { left, right: right2 };
   }
   var polyline2 = (points) => points.map((q, i) => (i ? "L " : "M ") + q.map((v) => Number(v.toFixed(4))).join(" ")).join(" ");
   function roadLanes(road, r2, first) {
@@ -1327,12 +1327,12 @@
       }
     });
     const branches = p.spurs?.map((spur, i) => {
-      const path5 = spurPath(roads[spur.road], spur), end = spur.end;
+      const path5 = spurPath(roads[spur.road], spur), end2 = spur.end;
       connectors.push({
         id: String.fromCharCode(97 + connectors.length),
-        position: [n(end[0]), n(end[1])],
-        outwardAngleDeg: n(end[2]),
-        lanes: [{ pathId: "branch-" + (i + 1), position: [n(end[0]), n(end[1])] }],
+        position: [n(end2[0]), n(end2[1])],
+        outwardAngleDeg: n(end2[2]),
+        lanes: [{ pathId: "branch-" + (i + 1), position: [n(end2[0]), n(end2[1])] }],
         widthMm: spur.widthMm,
         along: spur.at,
         branch: true
@@ -1369,13 +1369,13 @@
       if (j >= 0) c.inside = true;
     }
     const inside3 = new Set(connectors.flatMap((c, i) => c.inside ? [i] : []));
-    const ends = connectors.filter((_, i) => !inside3.has(i)), renumber = (i) => ends.indexOf(connectors[i]), pairs2 = through.filter((t) => t.every((i) => !inside3.has(i))).map((t) => t.map(renumber));
-    ends.forEach((c, i) => {
+    const ends2 = connectors.filter((_, i) => !inside3.has(i)), renumber = (i) => ends2.indexOf(connectors[i]), pairs3 = through.filter((t) => t.every((i) => !inside3.has(i))).map((t) => t.map(renumber));
+    ends2.forEach((c, i) => {
       c.id = String.fromCharCode(97 + i);
       delete c.inside;
     });
-    connectors.splice(0, connectors.length, ...ends);
-    through.splice(0, through.length, ...pairs2);
+    connectors.splice(0, connectors.length, ...ends2);
+    through.splice(0, through.length, ...pairs3);
     const centreline = roads.reduce((s, road) => s + lengthOf(road.parts), 0);
     return {
       outlineSvgPath: "M " + outline3.map((q) => q.join(" ")).join(" L ") + " Z",
@@ -1469,11 +1469,11 @@
     }
     const slotless = p.slotless || p.roads?.some((q) => q.slotless), halves = (o) => [o.slice(0, o.length / 2), o.slice(o.length / 2)], polyline4 = (o) => "M " + o.map((q) => q.join(" ")).join(" L ");
     const inset = (d) => {
-      const [left, right] = halves(g.sampledOutline), move2 = (edge3, other) => edge3.map((q, i) => {
+      const [left, right2] = halves(g.sampledOutline), move2 = (edge3, other) => edge3.map((q, i) => {
         const o = other[other.length - 1 - i], k = d / Math.max(1, Math.hypot(o[0] - q[0], o[1] - q[1]));
         return [q[0] + (o[0] - q[0]) * k, q[1] + (o[1] - q[1]) * k];
       });
-      return [move2(left, right), move2(right, left)];
+      return [move2(left, right2), move2(right2, left)];
     };
     if (slotless && g) {
       const band = (d, colour) => line(d, c.light, 21) + line(d, print ? c.dark : colour, 14, 'stroke-dasharray="14 31"');
@@ -1739,17 +1739,17 @@
   }
   function switchingPaths(p) {
     if (!p.laneChange) return [];
-    const pairs2 = p.laneChange === "both" ? [
+    const pairs3 = p.laneChange === "both" ? [
       [0, 1],
       [1, 0]
     ] : p.laneChange === "left" ? [[1, 0]] : [[0, 1]];
-    return pairs2.map(([fromLaneIndex, toLaneIndex]) => {
+    return pairs3.map(([fromLaneIndex, toLaneIndex]) => {
       const y0 = p.laneOffsetsMm[fromLaneIndex], y1 = p.laneOffsetsMm[toLaneIndex], x0 = p.switchStartMm, x1 = p.switchEndMm, mid = (x0 + x1) / 2;
       const from = [x0, y0], control1 = [mid, y0], control2 = [mid, y1], to = [x1, y1];
       const speed = (t) => Math.hypot(3 * (1 - t) ** 2 * (mid - x0) + 3 * t * t * (x1 - mid), 6 * (1 - t) * t * (y1 - y0));
       const integrate = (a, b, fa2, fm2, fb2, whole, epsilon, depth2) => {
-        const m = (a + b) / 2, l = speed((a + m) / 2), r2 = speed((m + b) / 2), left = (m - a) * (fa2 + 4 * l + fm2) / 6, right = (b - m) * (fm2 + 4 * r2 + fb2) / 6, delta = left + right - whole;
-        return depth2 === 0 || Math.abs(delta) < 15 * epsilon ? left + right + delta / 15 : integrate(a, m, fa2, l, fm2, left, epsilon / 2, depth2 - 1) + integrate(m, b, fm2, r2, fb2, right, epsilon / 2, depth2 - 1);
+        const m = (a + b) / 2, l = speed((a + m) / 2), r2 = speed((m + b) / 2), left = (m - a) * (fa2 + 4 * l + fm2) / 6, right2 = (b - m) * (fm2 + 4 * r2 + fb2) / 6, delta = left + right2 - whole;
+        return depth2 === 0 || Math.abs(delta) < 15 * epsilon ? left + right2 + delta / 15 : integrate(a, m, fa2, l, fm2, left, epsilon / 2, depth2 - 1) + integrate(m, b, fm2, r2, fb2, right2, epsilon / 2, depth2 - 1);
       };
       const fa = speed(0), fm = speed(0.5), fb = speed(1), switchLength = integrate(0, 1, fa, fm, fb, (fa + 4 * fm + fb) / 6, 1e-6, 14);
       const switchSvgPath = `M ${from} C ${control1} ${control2} ${to}`;
@@ -1802,11 +1802,11 @@
       };
     }
     const isCurve = p.type.startsWith("curve"), isBorder = p.type.endsWith("border");
-    let outline3, paths = [], bounds4, connectors = [];
+    let outline3, paths = [], bounds5, connectors = [];
     const w = p.widthMm;
     if (!isCurve) {
       outline3 = `M 0 0 H ${p.lengthMm} V ${w} H 0 Z`;
-      bounds4 = [0, 0, p.lengthMm, w];
+      bounds5 = [0, 0, p.lengthMm, w];
       if (!isBorder) {
         paths = p.laneOffsetsMm.map((y, i) => ({
           id: `lane-${i + 1}`,
@@ -1828,7 +1828,7 @@
       const xs = [0, ox, ix];
       if (p.angleDeg >= 90) xs.push(ro);
       const ys = [-ro, -r2, oy, iy];
-      bounds4 = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
+      bounds5 = [Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)];
       if (!isBorder) {
         paths = p.laneOffsetsMm.map((y, i) => {
           const lr = r2 + y;
@@ -1850,7 +1850,7 @@
     for (const c of connectors) c.lanes = paths.map((l) => ({ pathId: l.id, position: c.id === "a" ? l.start : l.end }));
     return {
       outlineSvgPath: outline3,
-      boundsMm: bounds4,
+      boundsMm: bounds5,
       lanePaths: paths,
       connectors,
       centrelineLengthMm: isBorder ? 0 : isCurve ? (p.innerRadiusMm + w / 2) * p.angleDeg * Math.PI / 180 : p.lengthMm,
@@ -1895,8 +1895,8 @@
     for (const route of g.alternateLanePaths || []) body += rail(route.switchSvgPath);
     return { ...g, body: body + details(p, false, g) };
   }
-  function svg(body, bounds4, title, description2 = "", extraDefs = "") {
-    const [x, y, w, h] = bounds4;
+  function svg(body, bounds5, title, description2 = "", extraDefs = "") {
+    const [x, y, w, h] = bounds5;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x - 6} ${y - 6} ${w + 12} ${h + 12}" role="img"><title>${attrs(title)}</title><desc>${attrs(description2)}</desc>${defs}${extraDefs}${body}</svg>`;
   }
   if (false) {
@@ -1986,7 +1986,7 @@
     };
   }
   var at3 = (s, t) => s.startMm + (s.endMm - s.startMm) * t;
-  var active = (pieces, defs2) => pieces.some(
+  var active = (pieces2, defs2) => pieces2.some(
     (p) => p.elevation !== void 0 || defs2[p.definitionId].parameters.freeform?.elevation !== void 0 || defs2[p.definitionId].parameters.freeform?.nodes.some((n3) => n3.heightMm !== void 0)
   );
   var cross2 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
@@ -2021,7 +2021,7 @@
     const ds = polygon2.map((p) => z(a, p) - z(b, p)), lo = Math.min(...ds), hi = Math.max(...ds);
     return lo >= 0 ? lo - sa.thicknessMm : hi <= 0 ? -hi - sb.thicknessMm : -Math.max(sa.thicknessMm, sb.thicknessMm);
   }
-  function strips(p, d, F4) {
+  function strips(p, d, F5) {
     const q = d.parameters, s = settings2(p.elevation, q.routed?.boardThicknessMm || 10), rows = [];
     const put2 = (a, b, t) => rows.push([a, b, t]);
     if (q.type === "freeform") return [];
@@ -2031,8 +2031,8 @@
     } else if (q.type.startsWith("curve")) {
       const n3 = Math.max(2, Math.ceil(q.angleDeg / 2));
       for (let i = 0; i <= n3; i++) {
-        const a = F4.rad(q.angleDeg * i / n3);
-        put2(F4.G.pt(q.innerRadiusMm, a), F4.G.pt(q.innerRadiusMm + q.widthMm, a), i / n3);
+        const a = F5.rad(q.angleDeg * i / n3);
+        put2(F5.G.pt(q.innerRadiusMm, a), F5.G.pt(q.innerRadiusMm + q.widthMm, a), i / n3);
       }
     } else if (q.type === "scenery") return [];
     else if (q.type === "track" && q.roads.length === 1 && !q.outline) {
@@ -2048,7 +2048,7 @@
     }
     const tris = [];
     for (let i = 1; i < rows.length; i++) {
-      const prev = rows[i - 1], next = rows[i], pt2 = (r2, j) => [...F4.point(r2[j], p), at3(s, r2[2])], a = pt2(prev, 0), b = pt2(prev, 1), c = pt2(next, 0), e = pt2(next, 1);
+      const prev = rows[i - 1], next = rows[i], pt2 = (r2, j) => [...F5.point(r2[j], p), at3(s, r2[2])], a = pt2(prev, 0), b = pt2(prev, 1), c = pt2(next, 0), e = pt2(next, 1);
       for (const triangle of [
         [a, b, c],
         [b, e, c]
@@ -2058,22 +2058,22 @@
     return tris;
   }
   var cache3 = /* @__PURE__ */ new Map();
-  function checks(pieces, defs2, F4) {
-    if (!active(pieces, defs2)) return [];
-    const key = JSON.stringify(pieces.map((p) => [p, defs2[p.definitionId].parameters]));
+  function checks(pieces2, defs2, F5) {
+    if (!active(pieces2, defs2)) return [];
+    const key = JSON.stringify(pieces2.map((p) => [p, defs2[p.definitionId].parameters]));
     if (cache3.has(key)) return structuredClone(cache3.get(key));
-    const issues6 = [], pairs2 = /* @__PURE__ */ new Map(), grid = /* @__PURE__ */ new Map(), cell = 300;
+    const issues6 = [], pairs3 = /* @__PURE__ */ new Map(), grid = /* @__PURE__ */ new Map(), cell = 300;
     let comparisons = 0, incomplete = false;
-    const exact = F4.Overlaps.find(pieces, defs2, F4, F4.Overlaps.solid), known = new Set(exact ? pieces.filter((p) => F4.Overlaps.solid(defs2[p.definitionId])).map((p) => p.id) : []), overlapping = new Set((exact || []).map((o) => [...o.pieceIds].sort().join(":")));
-    for (const p of pieces) {
+    const exact = F5.Overlaps.find(pieces2, defs2, F5, F5.Overlaps.solid), known = new Set(exact ? pieces2.filter((p) => F5.Overlaps.solid(defs2[p.definitionId])).map((p) => p.id) : []), overlapping = new Set((exact || []).map((o) => [...o.pieceIds].sort().join(":")));
+    for (const p of pieces2) {
       const d = defs2[p.definitionId];
       if (d.parameters.type === "freeform") {
         for (const issue of d.geometry.warnings || [])
           if (issue.code === "overpass")
-            issues6.push({ ...issue, pieceIds: [p.id], ...issue.point ? { point: F4.point(issue.point, p) } : {} });
+            issues6.push({ ...issue, pieceIds: [p.id], ...issue.point ? { point: F5.point(issue.point, p) } : {} });
         continue;
       }
-      for (const rec of strips(p, d, F4)) {
+      for (const rec of strips(p, d, F5)) {
         const t = rec.triangle, x0 = Math.floor(Math.min(...t.map((p2) => p2[0])) / cell), x1 = Math.floor(Math.max(...t.map((p2) => p2[0])) / cell), y0 = Math.floor(Math.min(...t.map((p2) => p2[1])) / cell), y1 = Math.floor(Math.max(...t.map((p2) => p2[1])) / cell), seen2 = /* @__PURE__ */ new Set();
         if ((x1 - x0 + 1) * (y1 - y0 + 1) > 1e4) {
           incomplete = true;
@@ -2094,8 +2094,8 @@
               const polygon2 = overlap(t, other.triangle);
               if (!polygon2.length) continue;
               const gap = clearance2(t, other.triangle, polygon2, rec.s, other.s), required = Math.max(rec.s.clearanceMm, other.s.clearanceMm), id2 = [p.id, other.p.id].sort().join(":");
-              if (!pairs2.has(id2) || gap < pairs2.get(id2).gapMm)
-                pairs2.set(id2, { pieceIds: [p.id, other.p.id], gapMm: gap, requiredMm: required, point: polygon2[0] });
+              if (!pairs3.has(id2) || gap < pairs3.get(id2).gapMm)
+                pairs3.set(id2, { pieceIds: [p.id, other.p.id], gapMm: gap, requiredMm: required, point: polygon2[0] });
             }
             if (comparisons > 1e6) break;
             if (!grid.has(k)) grid.set(k, []);
@@ -2105,7 +2105,7 @@
       }
       if (comparisons > 1e6) break;
     }
-    for (const pair of pairs2.values()) {
+    for (const pair of pairs3.values()) {
       const good = pair.gapMm >= pair.requiredMm - 0.05;
       issues6.push({
         ...pair,
@@ -2113,11 +2113,11 @@
         message: pair.gapMm < 0 ? "Pieces overlap at nearly the same height: raise one by at least " + Math.ceil(pair.requiredMm - pair.gapMm) + " mm for a bridge, or move it." : (good ? "Bridge clearance" : "Insufficient bridge clearance") + ": " + pair.gapMm.toFixed(1) + " mm below the upper deck; " + pair.requiredMm + " mm required."
       });
     }
-    const ports2 = pieces.flatMap((p) => F4.ports(p, defs2));
+    const ports2 = pieces2.flatMap((p) => F5.ports(p, defs2));
     for (let i = 0; i < ports2.length; i++)
       for (let j = 0; j < i; j++) {
         const a = ports2[i], b = ports2[j];
-        if (a.pieceId !== b.pieceId && F4.dist(a.position, b.position) < 0.15 && Math.abs(Math.abs(F4.wrap(a.angle - b.angle)) - 180) < 0.1 && F4.compatible(a, b) && F4.slotsMatch(a, b) && Math.abs(a.heightMm - b.heightMm) > 0.15)
+        if (a.pieceId !== b.pieceId && F5.dist(a.position, b.position) < 0.15 && Math.abs(Math.abs(F5.wrap(a.angle - b.angle)) - 180) < 0.1 && F5.compatible(a, b) && F5.slotsMatch(a, b) && Math.abs(a.heightMm - b.heightMm) > 0.15)
           issues6.push({
             code: "height-join",
             pieceIds: [a.pieceId, b.pieceId],
@@ -2139,7 +2139,7 @@
   // app/freeform.ts
   var S = routed_spline_exports;
   var TYPE2 = "freeform";
-  var MAX = 96;
+  var MAX = 240;
   var clone = (v) => structuredClone(v);
   var dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   var add = (a, b) => a.map((v, i) => v + b[i]);
@@ -2261,10 +2261,10 @@
         a.out = [0, 0];
         continue;
       }
-      const before = i > 0 || m.closed, after = i < n3 - 1 || m.closed, v = before && after ? sub(next.p, prev.p) : after ? sub(next.p, a.p) : sub(a.p, prev.p), len3 = Math.hypot(...v) || 1;
-      const tangent = mul(v, 1 / len3);
-      a.in = before ? mul(tangent, -dist(a.p, prev.p) / 3) : [0, 0];
-      a.out = after ? mul(tangent, dist(a.p, next.p) / 3) : [0, 0];
+      const before = i > 0 || m.closed, after = i < n3 - 1 || m.closed, v = before && after ? sub(next.p, prev.p) : after ? sub(next.p, a.p) : sub(a.p, prev.p), len4 = Math.hypot(...v) || 1;
+      const tangent2 = mul(v, 1 / len4);
+      a.in = before ? mul(tangent2, -dist(a.p, prev.p) / 3) : [0, 0];
+      a.out = after ? mul(tangent2, dist(a.p, next.p) / 3) : [0, 0];
     }
     return m;
   }
@@ -2325,7 +2325,16 @@
   }
   function close(model) {
     if (model.nodes.length < 3) throw Error("Draw at least three anchors before closing the loop.");
-    const m = clone(model);
+    const m = clone(model), first = m.nodes[0], last2 = m.nodes.at(-1);
+    if (m.nodes.length > 3 && dist(first.p, last2.p) < 1 && !last2.locked && !first.locked) {
+      first.in = last2.in.slice();
+      if (first.mode === "auto" && last2.mode !== "auto") first.mode = "manual";
+      if (first.mode !== "auto") {
+        const a = Math.hypot(...first.in), b = Math.hypot(...first.out);
+        first.mode = a > 1e-9 && b > 1e-9 && Math.abs(first.in[0] * first.out[1] - first.in[1] * first.out[0]) < 1e-6 * a * b ? "smooth" : "manual";
+      }
+      m.nodes.pop();
+    }
     m.closed = true;
     return automatic(m);
   }
@@ -2347,9 +2356,9 @@
   function figureEight(profile, table2 = null) {
     const spread = (profile.laneCount - 1) * profile.laneSpacingMm, margin = spread / 2 + 160, full = 1500 + spread * 4;
     const make = (a2, b, c) => {
-      const m = empty(profile.laneCount), n3 = 8, dt = Math.PI * 2 / n3, height2 = (t) => Math.round(65 + 65 * Math.sin(t)), at5 = (t) => [a2 * Math.cos(t), b * Math.sin(t) * Math.cos(t)], tangent = (t) => [-a2 * Math.sin(t), b * Math.cos(2 * t)];
+      const m = empty(profile.laneCount), n3 = 8, dt = Math.PI * 2 / n3, height2 = (t) => Math.round(65 + 65 * Math.sin(t)), at5 = (t) => [a2 * Math.cos(t), b * Math.sin(t) * Math.cos(t)], tangent2 = (t) => [-a2 * Math.sin(t), b * Math.cos(2 * t)];
       m.nodes = Array.from({ length: n3 }, (_, i) => {
-        const t = i * dt, v = mul(tangent(t), dt / 3);
+        const t = i * dt, v = mul(tangent2(t), dt / 3);
         return {
           id: uid(),
           p: add(c, at5(t)),
@@ -2415,8 +2424,8 @@
                 throw Error("This draft has too many overlapping spans. Separate them or use fewer anchors.");
               if (Math.max(a[0], b[0]) < Math.min(q.a[0], q.b[0]) - 1e-7 || Math.max(q.a[0], q.b[0]) < Math.min(a[0], b[0]) - 1e-7 || Math.max(a[1], b[1]) < Math.min(q.a[1], q.b[1]) - 1e-7 || Math.max(q.a[1], q.b[1]) < Math.min(a[1], b[1]) - 1e-7)
                 continue;
-              const cross4 = (a2, b2, c) => (b2[0] - a2[0]) * (c[1] - a2[1]) - (b2[1] - a2[1]) * (c[0] - a2[0]);
-              if (cross4(a, b, q.a) * cross4(a, b, q.b) <= 0 && cross4(q.a, q.b, a) * cross4(q.a, q.b, b) <= 0) {
+              const cross5 = (a2, b2, c) => (b2[0] - a2[0]) * (c[1] - a2[1]) - (b2[1] - a2[1]) * (c[0] - a2[0]);
+              if (cross5(a, b, q.a) * cross5(a, b, q.b) <= 0 && cross5(q.a, q.b, a) * cross5(q.a, q.b, b) <= 0) {
                 const hit = { point: mul(add(a, b), 0.5), paths: [p, q.p] };
                 if (!allow?.(record, q, hit)) return hit;
               }
@@ -2440,11 +2449,11 @@
     for (let i = 0; i < count; i++) {
       const c = controls(m, i), origin = c[0], local = c.map((p) => sub(p, origin)), span3 = { id: m.nodes[i].id, index: i, origin, c, geometry: null, startMm: refTotal };
       try {
-        const shift = (m.laneCount - 1) / 2 * s.laneSpacingMm - (m.side === 1 ? m.referenceLane - 1 : m.laneCount - m.referenceLane) * s.laneSpacingMm;
+        const shift2 = (m.laneCount - 1) / 2 * s.laneSpacingMm - (m.side === 1 ? m.referenceLane - 1 : m.laneCount - m.referenceLane) * s.laneSpacingMm;
         span3.geometry = S.geometry({
           controlPointsMm: local,
           routed: s,
-          referenceOffsetMm: shift,
+          referenceOffsetMm: shift2,
           deferIntersections: true,
           ...m.nodes[i].squeeze ? {
             squeeze: spacingProfile(
@@ -2504,7 +2513,11 @@
       const before = spans[(i + spans.length - 1) % spans.length]?.geometry, after = spans[i].geometry;
       if (before && after) {
         const a = before.lanePaths[0].segments[0].curvaturesPerMm.at(-1), b2 = after.lanePaths[0].segments[0].curvaturesPerMm[0];
-        if (Math.abs(a - b2) > 5e-4 && Math.abs(a - b2) > Math.max(Math.abs(a), Math.abs(b2)) * 0.5)
+        const steady = (g2) => {
+          const k = g2.lanePaths[0].segments[0].curvaturesPerMm, lo = Math.min(...k), hi = Math.max(...k);
+          return hi - lo <= Math.max(2e-6, Math.abs(hi + lo) * 0.01);
+        }, deliberate = steady(before) && steady(after);
+        if (!deliberate && Math.abs(a - b2) > 5e-4 && Math.abs(a - b2) > Math.max(Math.abs(a), Math.abs(b2)) * 0.5)
           warnings.push({
             code: "curvature-join",
             message: "Curvature changes sharply at anchor " + (i + 1) + ". Aligning handles gives a smooth direction, but their lengths may need adjusting.",
@@ -2515,18 +2528,18 @@
     let lanes2 = [], conductors = [], radii = [], sampledOutline = referencePoints.slice(), reference2 = null, conductorLengthMm = 0;
     if (spans.length && spans.every((q) => q.geometry) && !issues6.length) {
       const refPoints = [], refD = [], mapping = [], heightsMm = [];
-      let offset2 = 0;
+      let offset3 = 0;
       for (const span3 of spans) {
         const g2 = span3.geometry;
         for (let j = 0; j < g2.reference.points.length; j++) {
           if (refPoints.length && j === 0) continue;
           refPoints.push(add(g2.reference.points[j], span3.origin));
-          refD.push(offset2 + g2.reference.distancesMm[j]);
+          refD.push(offset3 + g2.reference.distancesMm[j]);
           mapping.push({ nodeId: span3.id, t: g2.parametersT[j] });
           const a = m.nodes[span3.index], b2 = m.nodes[(span3.index + 1) % m.nodes.length];
           heightsMm.push((a.heightMm || 0) + ((b2.heightMm || 0) - (a.heightMm || 0)) * g2.parametersT[j]);
         }
-        offset2 += g2.reference.lengthMm;
+        offset3 += g2.reference.lengthMm;
       }
       reference2 = { points: refPoints, distancesMm: refD, lengthMm: refTotal, mapping, heightsMm };
       for (let lane = 0; lane < m.laneCount; lane++) {
@@ -2579,13 +2592,13 @@
         }, order = Math.sign(za - zb);
         let associated = false;
         for (const pass of passages) {
-          const same = near2(da, pass.a) && near2(db, pass.b), reverse2 = near2(da, pass.b) && near2(db, pass.a);
-          if (same && order !== pass.order || reverse2 && order === pass.order) {
+          const same = near2(da, pass.a) && near2(db, pass.b), reverse3 = near2(da, pass.b) && near2(db, pass.a);
+          if (same && order !== pass.order || reverse3 && order === pass.order) {
             hit.gapMm = -elevation.thicknessMm;
             hit.requiredMm = elevation.clearanceMm;
             return false;
           }
-          if (same || reverse2) associated = true;
+          if (same || reverse3) associated = true;
         }
         if (!associated) {
           if (passages.length >= 1e3) throw Error("Too many bridge crossings to verify. Simplify this draft.");
@@ -2781,14 +2794,14 @@
   }
   function editingFrame(model, pose2) {
     const m = transformed(model, pose2);
-    let offset2 = [0, 0];
+    let offset3 = [0, 0];
     if (m.nodes.some((n3) => !point(n3.p))) {
       const b = bounds(m.nodes.map((n3) => n3.p));
-      offset2 = [b[0] + b[2] / 2, b[1] + b[3] / 2];
-      for (const n3 of m.nodes) n3.p = sub(n3.p, offset2);
+      offset3 = [b[0] + b[2] / 2, b[1] + b[3] / 2];
+      for (const n3 of m.nodes) n3.p = sub(n3.p, offset3);
     }
     try {
-      return { model: validate4(m), offset: offset2 };
+      return { model: validate4(m), offset: offset3 };
     } catch {
       throw Error("This placed circuit is too large for the FreeForm editing area. Reduce its extent before editing.");
     }
@@ -2872,34 +2885,34 @@
     const edges2 = clearances(s);
     return (s.laneCount - 1) * s.laneSpacingMm + edges2.first + edges2.last;
   }
-  function parameters2(s, shape4 = { type: "straight", lengthMm: 1e3 }) {
+  function parameters2(s, shape5 = { type: "straight", lengthMm: 1e3 }) {
     s = settings3(s);
-    if (shape4?.squeeze !== void 0 && shape4.type !== TYPE) throw Error("Squeeze requires a flowing routed section.");
-    if (!shape4 || !["straight", "curve", TYPE].includes(shape4.type))
+    if (shape5?.squeeze !== void 0 && shape5.type !== TYPE) throw Error("Squeeze requires a flowing routed section.");
+    if (!shape5 || !["straight", "curve", TYPE].includes(shape5.type))
       throw Error("Choose a routed straight, circular corner or flowing curve.");
-    if (shape4.foldOverride !== void 0 && (shape4.foldOverride !== true || shape4.type !== TYPE))
+    if (shape5.foldOverride !== void 0 && (shape5.foldOverride !== true || shape5.type !== TYPE))
       throw Error("Fold override is supported only as true on a flowing routed planning piece.");
     const p = {
-      ...shape4.foldOverride ? { foldOverride: true } : {},
-      type: shape4.type,
+      ...shape5.foldOverride ? { foldOverride: true } : {},
+      type: shape5.type,
       widthMm: width(s),
       laneOffsetsMm: Array.from({ length: s.laneCount }, (_, i) => clearances(s).first + i * s.laneSpacingMm),
       routed: s
     };
-    if (shape4.type === TYPE) {
-      p.controlPointsMm = curve(shape4.controlPointsMm);
-      if (shape4.squeeze !== void 0) p.squeeze = squeezeSettings(shape4.squeeze, s);
+    if (shape5.type === TYPE) {
+      p.controlPointsMm = curve(shape5.controlPointsMm);
+      if (shape5.squeeze !== void 0) p.squeeze = squeezeSettings(shape5.squeeze, s);
       validate(p);
       return p;
     }
-    if (shape4.type === "straight") p.lengthMm = shape4.lengthMm;
+    if (shape5.type === "straight") p.lengthMm = shape5.lengthMm;
     else {
-      if (!Number.isFinite(shape4.slotRadiusMm) || shape4.slotRadiusMm <= clearances(s).first)
+      if (!Number.isFinite(shape5.slotRadiusMm) || shape5.slotRadiusMm <= clearances(s).first)
         throw Error(
           s.constructionMode === "table" ? "The innermost slot radius must leave room for its slot and conductor." : "The innermost slot radius must exceed the inner clearance."
         );
-      p.innerRadiusMm = shape4.slotRadiusMm - clearances(s).first;
-      p.angleDeg = shape4.angleDeg;
+      p.innerRadiusMm = shape5.slotRadiusMm - clearances(s).first;
+      p.angleDeg = shape5.angleDeg;
     }
     derive2(p);
     if ((p.lengthMm || p.innerRadiusMm) > 1e4 || p.widthMm > 1e4)
@@ -2934,11 +2947,11 @@
     }
     return g;
   }
-  function definition2(s, shape4, id2 = "routed:section", name2) {
-    const p = parameters2(s, shape4);
+  function definition2(s, shape5, id2 = "routed:section", name2) {
+    const p = parameters2(s, shape5);
     return {
       id: id2,
-      name: name2 || (p.type === TYPE ? "Routed flowing curve" : p.type === "straight" ? "Routed straight \xB7 " + p.lengthMm + " mm" : "Routed corner \xB7 R" + shape4.slotRadiusMm + " / " + p.angleDeg + "\xB0"),
+      name: name2 || (p.type === TYPE ? "Routed flowing curve" : p.type === "straight" ? "Routed straight \xB7 " + p.lengthMm + " mm" : "Routed corner \xB7 R" + shape5.slotRadiusMm + " / " + p.angleDeg + "\xB0"),
       sku: "",
       pack: "Routed wood",
       family: FAMILY,
@@ -3014,19 +3027,19 @@
       }
       return body;
     }
-    const centerPath = (offset2) => p.type === "straight" ? `M 0 ${offset2} H ${p.lengthMm}` : `M 0 ${-(p.innerRadiusMm + offset2)} A ${p.innerRadiusMm + offset2} ${p.innerRadiusMm + offset2} 0 0 1 ${pt(p.innerRadiusMm + offset2, p.angleDeg * Math.PI / 180)}`;
-    for (const offset2 of p.laneOffsetsMm) {
+    const centerPath = (offset3) => p.type === "straight" ? `M 0 ${offset3} H ${p.lengthMm}` : `M 0 ${-(p.innerRadiusMm + offset3)} A ${p.innerRadiusMm + offset3} ${p.innerRadiusMm + offset3} 0 0 1 ${pt(p.innerRadiusMm + offset3, p.angleDeg * Math.PI / 180)}`;
+    for (const offset3 of p.laneOffsetsMm) {
       if (mode2 !== "slots" || print) {
         const delta = s.slotWidthMm / 2 + s.conductorGapMm + s.conductorWidthMm / 2;
         for (const sign of [-1, 1])
           body += path3(
-            centerPath(offset2 + sign * delta),
+            centerPath(offset3 + sign * delta),
             "none",
             print ? "#a8a8a0" : s.conductor === "braid" ? "#b8b9ad" : "#b77844",
             s.conductorWidthMm
           );
       }
-      body += path3(centerPath(offset2), "none", print ? "#262626" : "#272522", s.slotWidthMm);
+      body += path3(centerPath(offset3), "none", print ? "#262626" : "#272522", s.slotWidthMm);
     }
     return body;
   }
@@ -3065,14 +3078,14 @@
       localLaneTotals: [...lanes2].map(([label, lengthMm]) => ({ label, lengthMm }))
     };
   }
-  function tableBounds(bounds4, g) {
-    if (!g || g.kind !== "table") return bounds4;
-    const x = Math.min(bounds4[0], g.x), y = Math.min(bounds4[1], g.y);
+  function tableBounds(bounds5, g) {
+    if (!g || g.kind !== "table") return bounds5;
+    const x = Math.min(bounds5[0], g.x), y = Math.min(bounds5[1], g.y);
     return [
       x,
       y,
-      Math.max(bounds4[0] + bounds4[2], g.x + g.lengthMm) - x,
-      Math.max(bounds4[1] + bounds4[3], g.y + g.widthMm) - y
+      Math.max(bounds5[0] + bounds5[2], g.x + g.lengthMm) - x,
+      Math.max(bounds5[1] + bounds5[3], g.y + g.widthMm) - y
     ];
   }
   function drawTable(g, print = false) {
@@ -3089,16 +3102,16 @@
   function minimumRadii(d) {
     return [TYPE, "freeform"].includes(d.parameters.type) ? d.geometry.minRadiiMm : d.parameters.type === "curve" ? d.geometry.lanePaths.map((l) => l.segments[0].radiusMm) : d.geometry.lanePaths.map(() => null);
   }
-  function flowingFromCurve(s, shape4, flip = false) {
+  function flowingFromCurve(s, shape5, flip = false) {
     s = settings3(s);
-    parameters2(s, shape4);
-    const radius = shape4.slotRadiusMm + (s.laneCount - 1) * s.laneSpacingMm / 2, a = shape4.angleDeg * Math.PI / 180, k = 4 / 3 * Math.tan(a / 4), end = [radius * Math.sin(a), -radius * (1 - Math.cos(a))], next = {
+    parameters2(s, shape5);
+    const radius = shape5.slotRadiusMm + (s.laneCount - 1) * s.laneSpacingMm / 2, a = shape5.angleDeg * Math.PI / 180, k = 4 / 3 * Math.tan(a / 4), end2 = [radius * Math.sin(a), -radius * (1 - Math.cos(a))], next = {
       type: TYPE,
       controlPointsMm: [
         [0, 0],
         [radius * k, 0],
-        [end[0] - radius * k * Math.cos(a), end[1] + radius * k * Math.sin(a)],
-        end
+        [end2[0] - radius * k * Math.cos(a), end2[1] + radius * k * Math.sin(a)],
+        end2
       ]
     };
     parameters2(s, next);
@@ -3109,8 +3122,8 @@
   }
 
   // app/table-stock-ui.ts
-  function open(shape4, commit, track2 = "") {
-    const S4 = table_stock_exports, B3 = table_boards_exports, NS3 = "http://www.w3.org/2000/svg", original = structuredClone(shape4.boards), initial = S4.settings(shape4.planning || S4.defaults), dialog3 = document.createElement("dialog");
+  function open(shape5, commit, track3 = "") {
+    const S5 = table_stock_exports, B3 = table_boards_exports, NS4 = "http://www.w3.org/2000/svg", original = structuredClone(shape5.boards), initial = S5.settings(shape5.planning || S5.defaults), dialog3 = document.createElement("dialog");
     dialog3.className = "table-stock-dialog";
     dialog3.innerHTML = `<div class="dialog-heading"><div><span class="eyebrow">TABLE PANELS \xB7 SHEET PLANNING</span><h2>From your table to sheets of wood</h2></div><button class="btn" type="button" data-action="cancel">Cancel</button></div><p>Preview cuts that fit your sheet and transport limits, then arrange the panels onto stock sheets. Your circuit stays unchanged.</p><div class="stock-grid"><section class="stock-settings"><h3>Stock sheet</h3><div class="form-grid">${[
       ["sheetLengthMm", "Sheet length"],
@@ -3135,10 +3148,10 @@
       for (const k of Object.keys(initial))
         if (k !== "version")
           v[k] = k === "allowRotation" ? field(k).checked : field(k).value.trim() === "" ? NaN : Number(field(k).value);
-      return S4.settings(v);
+      return S5.settings(v);
     }
     function node2(tag, attrs2, text2, parent = svg7) {
-      const n3 = document.createElementNS(NS3, tag);
+      const n3 = document.createElementNS(NS4, tag);
       for (const [k, v] of Object.entries(attrs2)) n3.setAttribute(k, v);
       if (text2 !== void 0) n3.textContent = text2;
       parent.append(n3);
@@ -3198,9 +3211,9 @@
         );
         node2("title", {}, b.name + " \xB7 " + Number(b.lengthMm.toFixed(2)) + " \xD7 " + Number(b.widthMm.toFixed(2)) + " mm");
       }
-      if (mode2 === "assembly" && track2) {
+      if (mode2 === "assembly" && track3) {
         const group3 = node2("g", { "pointer-events": "none", opacity: 0.8 });
-        group3.innerHTML = track2;
+        group3.innerHTML = track3;
       }
     }
     function preview4(split3) {
@@ -3208,8 +3221,8 @@
         current2 = read5();
         const overlap3 = B3.issues({ boards: original });
         if (overlap3.length) throw Error("Resolve overlapping boards first: " + overlap3.join(" "));
-        proposal = split3 ? S4.suggest(original, current2) : null;
-        plan2 = S4.pack(proposal?.boards || original, current2);
+        proposal = split3 ? S5.suggest(original, current2) : null;
+        plan2 = S5.pack(proposal?.boards || original, current2);
         dirty = false;
         mode2 = split3 ? "assembly" : "sheets";
         const select = $5("[data-field=sheet]");
@@ -3279,7 +3292,7 @@
   // app/table-designer.ts
   var B = table_boards_exports;
   var NS = "http://www.w3.org/2000/svg";
-  function open2(guide, commit, track2 = "") {
+  function open2(guide, commit, track3 = "") {
     const dialog3 = document.createElement("dialog");
     dialog3.className = "table-designer";
     dialog3.innerHTML = `<div class="dialog-heading"><div><span class="eyebrow">TABLE DESIGNER</span><h2>Build your table from boards</h2></div><button class="btn" data-action="cancel" type="button">Cancel</button></div><p>Size your boards, drag them together, then split boards into transport panels. The circuit stays in place.</p><div class="table-designer-grid"><section><div class="table-designer-tools"><button class="btn primary" data-action="add" type="button">\uFF0B Board</button><button class="btn" data-action="stock" type="button">Splits &amp; stock sheets\u2026</button><button class="btn" data-action="undo" type="button">Undo</button><label><input type="checkbox" data-field="snap" checked> Snap edges</label><label><input type="checkbox" data-field="track" checked> Show track</label></div><svg class="table-designer-canvas" aria-label="Drag boards to arrange your table" tabindex="0"></svg><p class="fine">Drag an unlocked board. Shift bypasses snapping. Rotate turns a board by 90\xB0. Dimensions are millimetres; the track is only a reference overlay.</p><ul class="table-board-issues" aria-live="polite"></ul></section><section class="table-board-properties"><label class="field">Selected board<select data-field="board"></select></label><label class="field">Board name<input data-field="name" maxlength="80"></label><div class="form-grid">${[
@@ -3295,11 +3308,11 @@
     document.body.append(dialog3);
     const $5 = (selector) => dialog3.querySelector(selector), field = (id2) => $5('[data-field="' + id2 + '"]'), canvas = $5("svg"), error = $5(".error"), ids2 = () => globalThis.crypto.randomUUID();
     let boards = guide.shape?.type === "boards" ? structuredClone(guide.shape.boards) : seed(guide), selected = boards[0].id, history = [], drag = null, view = null, planning = guide.shape?.planning ? structuredClone(guide.shape.planning) : void 0;
-    const shape4 = () => ({ type: "boards", version: 1, boards, ...planning ? { planning } : {} }), board2 = () => boards.find((b) => b.id === selected), validate6 = () => {
+    const shape5 = () => ({ type: "boards", version: 1, boards, ...planning ? { planning } : {} }), board2 = () => boards.find((b) => b.id === selected), validate6 = () => {
       const size = B.extent(boards);
       if (size.lengthMm > 5e4 || size.widthMm > 5e4)
         throw Error("The complete table must fit within 50,000 \xD7 50,000 mm.");
-      return B.validate(shape4(), size.lengthMm, size.widthMm);
+      return B.validate(shape5(), size.lengthMm, size.widthMm);
     };
     function seed(g) {
       if (!g.shape)
@@ -3393,9 +3406,9 @@
         );
         text2.textContent = i + 1 + ". " + b2.name + (b2.locked ? " \u{1F512}" : "");
       }
-      if (track2 && field("track").checked) {
+      if (track3 && field("track").checked) {
         const g = node2("g", { "pointer-events": "none", opacity: 0.75 });
-        g.innerHTML = track2;
+        g.innerHTML = track3;
       }
       const b = board2(), position = Number(field("cut").value), axis = field("axis").value;
       if (b && Number.isFinite(position) && position > 0 && position < b[axis === "x" ? "lengthMm" : "widthMm"])
@@ -3430,7 +3443,7 @@
       $5('[data-action="remove"]').disabled = b.locked || boards.length === 1;
       $5('[data-action="undo"]').disabled = !history.length;
       field("cut").value = String(Number((b[field("axis").value === "x" ? "lengthMm" : "widthMm"] / 2).toFixed(3)));
-      const notes = B.issues(shape4());
+      const notes = B.issues(shape5());
       if (planning) {
         const plan2 = B.Stock.pack(boards, planning);
         notes.push(
@@ -3454,13 +3467,13 @@
           if (!actions.apply()) return;
           validate6();
           open(
-            shape4(),
+            shape5(),
             (next, settings7) => mutate(() => {
               boards = structuredClone(next);
               planning = settings7;
               if (!boards.some((b) => b.id === selected)) selected = boards[0].id;
             }),
-            track2
+            track3
           );
         } catch (e) {
           error.textContent = e.message;
@@ -3527,7 +3540,7 @@
               throw Error("The complete table must fit within 50,000 \xD7 50,000 mm.");
             B.validate({ type: "boards", version: 1, boards: proposed }, extent3.lengthMm, extent3.widthMm);
           }
-          const extent2 = B.extent(proposed), value = B.validate({ ...shape4(), boards: proposed }, extent2.lengthMm, extent2.widthMm);
+          const extent2 = B.extent(proposed), value = B.validate({ ...shape5(), boards: proposed }, extent2.lengthMm, extent2.widthMm);
           const overlaps = B.issues(value);
           if (overlaps.length) throw Error(overlaps.join(" "));
           commit(value, extent2);
@@ -3581,7 +3594,7 @@
       boards[boards.findIndex((b2) => b2.id === drag.id)] = next;
       drawing(false);
     };
-    function end(cancel2) {
+    function end2(cancel2) {
       if (!drag) return;
       if (cancel2) restore3(drag.before);
       else if (drag.before !== snapshot()) {
@@ -3591,12 +3604,12 @@
       drag = null;
       render2();
     }
-    canvas.onpointerup = () => end(false);
-    canvas.onpointercancel = () => end(true);
+    canvas.onpointerup = () => end2(false);
+    canvas.onpointercancel = () => end2(true);
     dialog3.addEventListener("cancel", (e) => {
       if (drag) {
         e.preventDefault();
-        end(true);
+        end2(true);
       }
     });
     dialog3.addEventListener("close", () => dialog3.remove());
@@ -3676,7 +3689,7 @@
       lastGuide = { ...g, x: 0, y: 0 };
       render2();
     }
-    function scale(f) {
+    function scale2(f) {
       if (!Number.isFinite(f) || f <= 0) throw Error("Enter a positive scale percentage.");
       if ($5("shape").value === "l") {
         const next = T3.shape(
@@ -3736,7 +3749,7 @@
     box2.addEventListener("input", (e) => {
       if (e.target !== $5("shape")) render2();
     });
-    return { read: read5, fill, render: render2, scale };
+    return { read: read5, fill, render: render2, scale: scale2 };
   }
 
   // app/elevation-profile.ts
@@ -3899,7 +3912,7 @@
     const q = d.parameters;
     return !!q && !q.routed && (q.type.startsWith("straight") || q.type.startsWith("curve") || q.type === "track");
   }
-  function shape3(p, d, F4) {
+  function shape3(p, d, F5) {
     const key = [d.id, JSON.stringify(d.parameters), p.x, p.y, p.angle, p.flip ? 1 : 0].join("|");
     let s = shapes.get(key);
     if (s) {
@@ -3907,7 +3920,7 @@
       shapes.set(key, s);
       return { key, ...s };
     }
-    const whole = section([F4.outline(d).map((v) => F4.point(v, p))]), cs = whole.offset(-MARGIN, "Miter");
+    const whole = section([F5.outline(d).map((v) => F5.point(v, p))]), cs = whole.offset(-MARGIN, "Miter");
     whole.delete();
     const b = cs.bounds();
     s = { cs, box: [b.min[0], b.min[1], b.max[0], b.max[1]] };
@@ -3919,9 +3932,9 @@
     }
     return { key, ...s };
   }
-  function find(items2, defs2, F4, include = eligible) {
+  function find(items2, defs2, F5, include = eligible) {
     if (!wasm) return null;
-    const list3 = items2.filter((p) => include(defs2[p.definitionId])).map((p) => ({ id: p.id, ...shape3(p, defs2[p.definitionId], F4) })).sort((a, b) => a.box[0] - b.box[0]);
+    const list3 = items2.filter((p) => include(defs2[p.definitionId])).map((p) => ({ id: p.id, ...shape3(p, defs2[p.definitionId], F5) })).sort((a, b) => a.box[0] - b.box[0]);
     const out = [], joined = new Set(items2.flatMap((p) => (p.joins || []).flatMap((j) => [p.id + ":" + j.to, j.to + ":" + p.id])));
     for (let i = 0; i < list3.length; i++) {
       const a = list3[i];
@@ -3949,27 +3962,27 @@
     }
     return out;
   }
-  function trouble(items2, defs2, F4) {
-    const found = find(items2, defs2, F4, (d) => solid(d) && d.parameters.routed?.constructionMode !== "table") || [];
-    if (!found.length || !F4.Elevation.active(items2, defs2)) return found;
+  function trouble(items2, defs2, F5) {
+    const found = find(items2, defs2, F5, (d) => solid(d) && d.parameters.routed?.constructionMode !== "table") || [];
+    if (!found.length || !F5.Elevation.active(items2, defs2)) return found;
     const pair = (ids2) => ids2.slice().sort().join(":"), low = new Set(
-      F4.Elevation.checks(items2, defs2, F4).filter((i) => i.code === "height-clearance").map((i) => pair(i.pieceIds))
+      F5.Elevation.checks(items2, defs2, F5).filter((i) => i.code === "height-clearance").map((i) => pair(i.pieceIds))
     );
     return found.filter((o) => low.has(pair(o.pieceIds)));
   }
-  function clearOf(existing, added, defs2, F4) {
+  function clearOf(existing, added, defs2, F5) {
     const order = new Map(added.map((p, i) => [p.id, i])), no = /* @__PURE__ */ new Set();
-    for (const { pieceIds } of trouble([...existing, ...added], defs2, F4)) {
+    for (const { pieceIds } of trouble([...existing, ...added], defs2, F5)) {
       const fresh = pieceIds.filter((id2) => order.has(id2));
       if (!fresh.length || fresh.some((id2) => no.has(id2))) continue;
       no.add(fresh.reduce((a, b) => order.get(a) > order.get(b) ? a : b));
     }
     return { clear: added.filter((p) => !no.has(p.id)), blocked: no.size };
   }
-  function issues3(items2, defs2, F4) {
-    if (F4.Elevation.active(items2, defs2)) return [];
+  function issues3(items2, defs2, F5) {
+    if (F5.Elevation.active(items2, defs2)) return [];
     const name2 = (id2) => defs2[items2.find((p) => p.id === id2).definitionId].name;
-    return (find(items2, defs2, F4) || []).map((o) => ({
+    return (find(items2, defs2, F5) || []).map((o) => ({
       code: "overlap",
       message: `${name2(o.pieceIds[0])} and ${name2(o.pieceIds[1])} overlap by ${Math.round(o.areaMm2).toLocaleString("en")} mm\xB2. Move one, or give them heights to make a bridge.`,
       pieceIds: o.pieceIds,
@@ -4206,8 +4219,8 @@
   }
   function draw4(data, print = false) {
     return (data?.measurements || []).filter((m) => !print || m.print).map((m) => {
-      const q = measurement(m), esc4 = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;"), text2 = (m.label ? m.label + " \xB7 " : "") + q.lengthMm.toFixed(1) + " mm \xB7 " + q.angleDeg.toFixed(1) + "\xB0", color = print ? "#222" : "#38b9e8";
-      return `<g pointer-events="none"><path d="M ${m.a} L ${m.b}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="${m.a[0]}" cy="${m.a[1]}" r="5" fill="${color}"/><circle cx="${m.b[0]}" cy="${m.b[1]}" r="5" fill="${color}"/><text x="${(m.a[0] + m.b[0]) / 2}" y="${(m.a[1] + m.b[1]) / 2 - 15}" text-anchor="middle" font-size="24" fill="${color}">${esc4(text2)}</text></g>`;
+      const q = measurement(m), esc5 = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;"), text2 = (m.label ? m.label + " \xB7 " : "") + q.lengthMm.toFixed(1) + " mm \xB7 " + q.angleDeg.toFixed(1) + "\xB0", color = print ? "#222" : "#38b9e8";
+      return `<g pointer-events="none"><path d="M ${m.a} L ${m.b}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="${m.a[0]}" cy="${m.a[1]}" r="5" fill="${color}"/><circle cx="${m.b[0]}" cy="${m.b[1]}" r="5" fill="${color}"/><text x="${(m.a[0] + m.b[0]) / 2}" y="${(m.a[1] + m.b[1]) / 2 - 15}" text-anchor="middle" font-size="24" fill="${color}">${esc5(text2)}</text></g>`;
     }).join("");
   }
   function image(data) {
@@ -4655,10 +4668,10 @@
     turnDeg: Math.abs(Math.abs(wrap(a.angle - b.angle)) - 180)
   });
   function nearJoints(items2, defs2) {
-    const { open: open6 } = connections(items2, defs2), pairs2 = [], used2 = /* @__PURE__ */ new Set();
+    const { open: open6 } = connections(items2, defs2), pairs3 = [], used2 = /* @__PURE__ */ new Set();
     for (let i = 0; i < open6.length; i++)
-      for (let j = i + 1; j < open6.length; j++) if (nearlyMeet(open6[i], open6[j])) pairs2.push(slack(open6[i], open6[j]));
-    return pairs2.sort((x, y) => x.gapMm - y.gapMm).filter((p) => !used2.has(p.a) && !used2.has(p.b) && used2.add(p.a) && used2.add(p.b));
+      for (let j = i + 1; j < open6.length; j++) if (nearlyMeet(open6[i], open6[j])) pairs3.push(slack(open6[i], open6[j]));
+    return pairs3.sort((x, y) => x.gapMm - y.gapMm).filter((p) => !used2.has(p.a) && !used2.has(p.b) && used2.add(p.a) && used2.add(p.b));
   }
   function slackJoints(items2, defs2) {
     if (!items2.some((p) => p.joins?.length)) return [];
@@ -4686,7 +4699,7 @@
     const def = defs2[moving.definitionId], p = def.parameters;
     if (p.routed) return null;
     if (!["straight", "curve"].includes(p.type) || def.geometry.connectors.length !== 2) return null;
-    const dot = (a, b) => a[0] * b[0] + a[1] * b[1], sub4 = (a, b) => [a[0] - b[0], a[1] - b[1]];
+    const dot2 = (a, b) => a[0] * b[0] + a[1] * b[1], sub5 = (a, b) => [a[0] - b[0], a[1] - b[1]];
     const probes = p.type === "straight" ? [
       [0, 0],
       [p.lengthMm, 0],
@@ -4756,30 +4769,30 @@
           (a, b) => Math.abs(a) - Math.abs(b)
         )[0];
         if (Math.abs(turn2) > 15) continue;
-        const pivot = [p.lengthMm / 2, p.widthMm / 2], center = point3(pivot, moving), u = [Math.cos(rad3(target.angle)), Math.sin(rad3(target.angle))], delta = sub4(center, point3([q.lengthMm / 2, q.widthMm / 2], target));
-        if (Math.abs(dot(delta, u)) > (p.lengthMm + q.lengthMm) / 2 + threshold || Math.abs(dot(delta, [-u[1], u[0]])) > (p.widthMm + q.widthMm) / 2 + threshold)
+        const pivot = [p.lengthMm / 2, p.widthMm / 2], center = point3(pivot, moving), u = [Math.cos(rad3(target.angle)), Math.sin(rad3(target.angle))], delta = sub5(center, point3([q.lengthMm / 2, q.widthMm / 2], target));
+        if (Math.abs(dot2(delta, u)) > (p.lengthMm + q.lengthMm) / 2 + threshold || Math.abs(dot2(delta, [-u[1], u[0]])) > (p.widthMm + q.widthMm) / 2 + threshold)
           continue;
         const rotated = { ...moving, x: 0, y: 0, angle: wrap(moving.angle + turn2) }, rc = point3(pivot, rotated);
         rotated.x = center[0] - rc[0];
         rotated.y = center[1] - rc[1];
-        const forward = dot([Math.cos(rad3(rotated.angle)), Math.sin(rad3(rotated.angle))], u);
+        const forward = dot2([Math.cos(rad3(rotated.angle)), Math.sin(rad3(rotated.angle))], u);
         for (const ms of [0, 1])
           for (const ts of [0, 1]) {
             const mn = point3([0, ms ? 1 : -1], { ...rotated, x: 0, y: 0 }), tn = point3([0, ts ? 1 : -1], { ...target, x: 0, y: 0 });
-            if (dot(mn, tn) > -0.999999) continue;
-            const ma = point3([0, ms * p.widthMm], rotated), ta = point3([0, ts * q.widthMm], target), normal2 = dot(sub4(ta, ma), tn);
+            if (dot2(mn, tn) > -0.999999) continue;
+            const ma = point3([0, ms * p.widthMm], rotated), ta = point3([0, ts * q.widthMm], target), normal2 = dot2(sub5(ta, ma), tn);
             if (Math.abs(normal2) > threshold) continue;
-            const projected = { ...rotated, x: rotated.x + normal2 * tn[0], y: rotated.y + normal2 * tn[1] }, start4 = dot(sub4(point3([0, ms * p.widthMm], projected), ta), u), end = start4 + forward * p.lengthMm;
-            const hasOverlap = (shift) => Math.min(Math.max(start4, end) + shift, q.lengthMm) - Math.max(Math.min(start4, end) + shift, 0) > Math.min(p.lengthMm, q.lengthMm) * 0.05;
+            const projected = { ...rotated, x: rotated.x + normal2 * tn[0], y: rotated.y + normal2 * tn[1] }, start4 = dot2(sub5(point3([0, ms * p.widthMm], projected), ta), u), end2 = start4 + forward * p.lengthMm;
+            const hasOverlap = (shift2) => Math.min(Math.max(start4, end2) + shift2, q.lengthMm) - Math.max(Math.min(start4, end2) + shift2, 0) > Math.min(p.lengthMm, q.lengthMm) * 0.05;
             const fits3 = [];
             if (hasOverlap(0)) fits3.push(accept(projected, target, td, ts, false));
-            for (const a of [start4, end])
+            for (const a of [start4, end2])
               for (const b of [0, q.lengthMm]) {
-                const shift = b - a;
-                if (Math.abs(shift) > threshold / 2 || !hasOverlap(shift)) continue;
+                const shift2 = b - a;
+                if (Math.abs(shift2) > threshold / 2 || !hasOverlap(shift2)) continue;
                 fits3.push(
                   accept(
-                    { ...projected, x: projected.x + shift * u[0], y: projected.y + shift * u[1] },
+                    { ...projected, x: projected.x + shift2 * u[0], y: projected.y + shift2 * u[1] },
                     target,
                     td,
                     ts,
@@ -4869,13 +4882,13 @@
       return hit;
     };
     if (corners2.some(inside3)) return true;
-    const cross4 = (a2, b2, c) => (b2[0] - a2[0]) * (c[1] - a2[1]) - (b2[1] - a2[1]) * (c[0] - a2[0]);
-    const intersects2 = (a2, b2, c, d) => Math.max(Math.min(a2[0], b2[0]), Math.min(c[0], d[0])) <= Math.min(Math.max(a2[0], b2[0]), Math.max(c[0], d[0])) && Math.max(Math.min(a2[1], b2[1]), Math.min(c[1], d[1])) <= Math.min(Math.max(a2[1], b2[1]), Math.max(c[1], d[1])) && cross4(a2, b2, c) * cross4(a2, b2, d) <= 0 && cross4(c, d, a2) * cross4(c, d, b2) <= 0;
+    const cross5 = (a2, b2, c) => (b2[0] - a2[0]) * (c[1] - a2[1]) - (b2[1] - a2[1]) * (c[0] - a2[0]);
+    const intersects2 = (a2, b2, c, d) => Math.max(Math.min(a2[0], b2[0]), Math.min(c[0], d[0])) <= Math.min(Math.max(a2[0], b2[0]), Math.max(c[0], d[0])) && Math.max(Math.min(a2[1], b2[1]), Math.min(c[1], d[1])) <= Math.min(Math.max(a2[1], b2[1]), Math.max(c[1], d[1])) && cross5(a2, b2, c) * cross5(a2, b2, d) <= 0 && cross5(c, d, a2) * cross5(c, d, b2) <= 0;
     return polygon2.some(
       (q, i) => corners2.some((c, j) => intersects2(q, polygon2[(i + 1) % polygon2.length], c, corners2[(j + 1) % 4]))
     );
   }
-  function samples2(p, def, lane, reverse2 = false) {
+  function samples2(p, def, lane, reverse3 = false) {
     const l = def.geometry.lanePaths[lane], s = l.segments[0];
     let list3;
     if (s.type === "polyline")
@@ -4897,7 +4910,7 @@
       });
     }
     list3 = list3.map((q) => ({ ...q, p: point3(q.p, p) }));
-    if (reverse2) list3 = list3.reverse().map((q) => ({ ...q, d: l.lengthMm - q.d, k: -q.k }));
+    if (reverse3) list3 = list3.reverse().map((q) => ({ ...q, d: l.lengthMm - q.d, k: -q.k }));
     return list3;
   }
   function across(def, i) {
@@ -4907,8 +4920,8 @@
     }
     return -1;
   }
-  function laneAt(def, end, slot) {
-    const id2 = def.geometry.connectors[end]?.lanes[slot]?.pathId, i = def.geometry.lanePaths.findIndex((l) => l.id === id2);
+  function laneAt(def, end2, slot) {
+    const id2 = def.geometry.connectors[end2]?.lanes[slot]?.pathId, i = def.geometry.lanePaths.findIndex((l) => l.id === id2);
     return i >= 0 ? i : slot;
   }
   function stray(roads, defs2, net, seen2) {
@@ -4998,17 +5011,17 @@
       let lane = startLane, total = 0, laps2 = 0, list3 = [], sections = [];
       do {
         for (let i = 0; i < order.length; i++) {
-          const { p, entry: entry2, exit } = order[i], def = defs2[p.definitionId], reverse2 = entry2 > exit, part = samples2(p, def, lane, reverse2), len3 = def.geometry.lanePaths[lane].lengthMm;
-          sections.push({ pieceId: p.id, laneIndex: lane, reverse: reverse2, startMm: total, lengthMm: len3 });
+          const { p, entry: entry2, exit } = order[i], def = defs2[p.definitionId], reverse3 = entry2 > exit, part = samples2(p, def, lane, reverse3), len4 = def.geometry.lanePaths[lane].lengthMm;
+          sections.push({ pieceId: p.id, laneIndex: lane, reverse: reverse3, startMm: total, lengthMm: len4 });
           list3.push(...part.map((q) => ({ ...q, d: q.d + total })));
-          total += len3;
-          const end = part.at(-1).p, next = order[(i + 1) % order.length], nextPorts = ports(next.p, defs2)[next.entry], out = ports(p, defs2)[exit], at5 = nextPorts.lanes.findIndex((l) => dist2(l, end) < 0.2);
+          total += len4;
+          const end2 = part.at(-1).p, next = order[(i + 1) % order.length], nextPorts = ports(next.p, defs2)[next.entry], out = ports(p, defs2)[exit], at5 = nextPorts.lanes.findIndex((l) => dist2(l, end2) < 0.2);
           const slotAt = at5 < 0 && dist2(out.position, nextPorts.position) > 0.15 ? laneAcross(
             out,
             nextPorts,
             Math.max(
               0,
-              out.lanes.findIndex((l) => dist2(l, end) < 0.2)
+              out.lanes.findIndex((l) => dist2(l, end2) < 0.2)
             )
           ) : at5;
           if (slotAt < 0)
@@ -5410,7 +5423,7 @@
       defs2[def.id] = def;
     }
     const ids2 = /* @__PURE__ */ new Set();
-    const pieces = raw.pieces.map((p) => {
+    const pieces2 = raw.pieces.map((p) => {
       if (!p || typeof p !== "object" || typeof p.definitionId !== "string") throw Error("Invalid placed piece.");
       if (!defs2[p.definitionId]) throw Error("A placed piece has no embedded definition.");
       if (typeof p.id !== "string" || ids2.has(p.id) || !/^[\w-]{1,100}$/.test(p.id))
@@ -5448,8 +5461,8 @@
       ];
       const seen2 = /* @__PURE__ */ new Set();
       for (const j of joints.slice(0, MAX_PIECES)) {
-        const p = pieces.find((q) => q.id === j?.from), end = (v) => Number.isInteger(v) && v >= 0 && v < 8;
-        if (!p || !ids2.has(j.to) || j.to === j.from || !end(j.index) || !end(j.toIndex)) continue;
+        const p = pieces2.find((q) => q.id === j?.from), end2 = (v) => Number.isInteger(v) && v >= 0 && v < 8;
+        if (!p || !ids2.has(j.to) || j.to === j.from || !end2(j.index) || !end2(j.toIndex)) continue;
         const mark2 = [j.from, j.index, j.to, j.toIndex].join();
         if (seen2.has(mark2)) continue;
         seen2.add(mark2);
@@ -5459,9 +5472,9 @@
         ];
       }
     }
-    if (pieces.some((p) => p.elevation && defs2[p.definitionId].parameters.type === "freeform"))
+    if (pieces2.some((p) => p.elevation && defs2[p.definitionId].parameters.type === "freeform"))
       throw Error("Set FreeForm heights on its anchors.");
-    if (pieces.some((p) => defs2[p.definitionId].parameters.type === "freeform") && pieces.length !== 1)
+    if (pieces2.some((p) => defs2[p.definitionId].parameters.type === "freeform") && pieces2.length !== 1)
       throw Error("A FreeForm design contains one complete circuit. Create a separate design for track pieces.");
     const profile = { ...presets.Balanced };
     for (const [k, limits2] of Object.entries({
@@ -5481,7 +5494,7 @@
     const planning = raw.workspace?.planning === void 0 ? null : validate5(raw.workspace.planning);
     const power = raw.workspace?.power === void 0 ? null : prune(
       settings6(raw.workspace.power),
-      pieces.map((p) => p.id)
+      pieces2.map((p) => p.id)
     );
     return {
       ...guide || routed || previewCar || planning || power && used(power) ? {
@@ -5494,12 +5507,12 @@
         }
       } : {},
       title: typeof raw.title === "string" ? raw.title.slice(0, 100) : "Imported circuit",
-      pieces,
+      pieces: pieces2,
       definitions: defs2,
       profile
     };
   }
-  function mergeDefinitions(incoming, pieces, existing) {
+  function mergeDefinitions(incoming, pieces2, existing) {
     const additions = /* @__PURE__ */ Object.create(null), remap = /* @__PURE__ */ new Map();
     const sortedJSON = (v) => JSON.stringify(
       v,
@@ -5529,7 +5542,7 @@
     }
     return {
       definitions: additions,
-      pieces: pieces.map((p) => ({ ...p, definitionId: remap.get(p.definitionId) || p.definitionId }))
+      pieces: pieces2.map((p) => ({ ...p, definitionId: remap.get(p.definitionId) || p.definitionId }))
     };
   }
   function borderSideMap(items2, defs2) {
@@ -5551,8 +5564,8 @@
       const circuit = routes(component, defs2), route = circuit.routes[0], turn2 = route?.segments.reduce((sum, s) => sum + (s.type === "arc" ? s.sweepDeg : 0), 0) || 0;
       if (circuit.closed && Math.abs(Math.abs(turn2) - 360) < 1) {
         for (const s of route.sections) {
-          const p = byId3.get(s.pieceId), right = turn2 * (s.reverse ? -1 : 1) * (p.flip ? -1 : 1) > 0;
-          inside3.set(p.id, right);
+          const p = byId3.get(s.pieceId), right2 = turn2 * (s.reverse ? -1 : 1) * (p.flip ? -1 : 1) > 0;
+          inside3.set(p.id, right2);
         }
         continue;
       }
@@ -5564,11 +5577,11 @@
         for (let i = 0; i < 2; i++) {
           const next = net.links.get(p.id + ":" + i);
           if (!next) continue;
-          const q = byId3.get(next.pieceId), sign = (i === 1 ? 1 : -1) * (next.index === 0 ? 1 : -1) * (p.flip ? -1 : 1) * (q.flip ? -1 : 1), right = sign === 1 ? local.get(p.id) : !local.get(p.id);
+          const q = byId3.get(next.pieceId), sign = (i === 1 ? 1 : -1) * (next.index === 0 ? 1 : -1) * (p.flip ? -1 : 1) * (q.flip ? -1 : 1), right2 = sign === 1 ? local.get(p.id) : !local.get(p.id);
           if (local.has(q.id)) {
-            if (local.get(q.id) !== right) conflict = true;
+            if (local.get(q.id) !== right2) conflict = true;
           } else {
-            local.set(q.id, right);
+            local.set(q.id, right2);
             pending2.push(q);
           }
         }
@@ -5591,7 +5604,7 @@
       const d = defs2[road.definitionId], r2 = d.parameters;
       if (!["straight", "curve"].includes(r2.type)) continue;
       for (const requestedSide of sides) {
-        const right = context2.inside.get(road.id) ?? true, insideSide = r2.type === "straight" ? right ? "outer" : "inner" : right ? "inner" : "outer";
+        const right2 = context2.inside.get(road.id) ?? true, insideSide = r2.type === "straight" ? right2 ? "outer" : "inner" : right2 ? "inner" : "outer";
         const side = requestedSide === "inner" ? insideSide : insideSide === "inner" ? "outer" : "inner";
         const candidates = catalogue.filter((border2) => {
           const b2 = border2.parameters;
@@ -5680,8 +5693,8 @@
     if (p.type !== "straight") return "";
     const ninco = def.family.includes("ninco") && def.sku === "10114", scalextric = def.family.includes("scalextric") && def.sku === "C7018";
     if (ninco || scalextric) {
-      const width2 = ninco ? 180 : 156, length2 = ninco ? 200 : 175, stroke = print ? "#555555" : "#eeeee5", mark2 = ninco ? 48 : 42;
-      let body2 = `<g data-artwork="${ninco ? "ninco" : "scalextric"}-start-grid" transform="scale(${p.lengthMm / length2} ${p.widthMm / width2})">`;
+      const width2 = ninco ? 180 : 156, length3 = ninco ? 200 : 175, stroke = print ? "#555555" : "#eeeee5", mark2 = ninco ? 48 : 42;
+      let body2 = `<g data-artwork="${ninco ? "ninco" : "scalextric"}-start-grid" transform="scale(${p.lengthMm / length3} ${p.widthMm / width2})">`;
       for (const [x, y] of ninco ? [
         [35, 45],
         [110, 135]
@@ -5915,7 +5928,7 @@
   var kept = /* @__PURE__ */ new Map();
   var keptFor = null;
   var MAX_KEPT = 200;
-  function areas(d, defs2, body, sample2) {
+  function areas(d, defs2, body, sample3) {
     if (keptFor !== overlaps_exports.engine()) {
       kept.clear();
       keptFor = overlaps_exports.engine();
@@ -5923,7 +5936,7 @@
     const key = JSON.stringify([d.parameters, body]);
     let list3 = kept.get(key);
     if (!list3) {
-      list3 = sample2([{ ...pose(d), id: "x", x: 0, y: 0, angle: 0, flip: false }], defs2, STEP).map((lane) => ({
+      list3 = sample3([{ ...pose(d), id: "x", x: 0, y: 0, angle: 0, flip: false }], defs2, STEP).map((lane) => ({
         lane: lane.lane,
         cs: overlaps_exports.section(strides(lane, body).map((s) => s.polygon))
       }));
@@ -5935,7 +5948,7 @@
     }
     return list3;
   }
-  function review(items2, defs2, table2, body, sample2) {
+  function review(items2, defs2, table2, body, sample3) {
     const m = overlaps_exports.engine();
     if (!m) return null;
     const used2 = [...new Set(items2.map((p) => p.definitionId))], key = JSON.stringify([
@@ -5952,8 +5965,8 @@
         [1, 0],
         [0, 1]
       ].map((v) => point3(v, p));
-      for (const { lane, cs: shape4 } of areas(defs2[p.definitionId], defs2, body, sample2)) {
-        const cs = shape4.transform([x[0] - o[0], x[1] - o[1], 0, y[0] - o[0], y[1] - o[1], 0, o[0], o[1], 1]), b = cs.bounds();
+      for (const { lane, cs: shape5 } of areas(defs2[p.definitionId], defs2, body, sample3)) {
+        const cs = shape5.transform([x[0] - o[0], x[1] - o[1], 0, y[0] - o[0], y[1] - o[1], 0, o[0], o[1], 1]), b = cs.bounds();
         all.push({ piece: p, lane, group: group3(p.id, lane), cs, box: [b.min[0], b.min[1], b.max[0], b.max[1]] });
       }
     }
@@ -5963,7 +5976,7 @@
     }, walked = /* @__PURE__ */ new Map(), walk = (s) => {
       const k = s.piece.id;
       if (!walked.has(k + ":" + s.lane))
-        for (const lane of sample2([s.piece], defs2, STEP)) walked.set(k + ":" + lane.lane, strides(lane, body));
+        for (const lane of sample3([s.piece], defs2, STEP)) walked.set(k + ":" + lane.lane, strides(lane, body));
       return walked.get(k + ":" + s.lane);
     };
     function meet(a, b) {
@@ -6032,11 +6045,11 @@
     return true;
   }
   var mm = (v) => Math.max(1, Math.round(v)) + " mm";
-  function issues4(items2, defs2, table2, body, sample2) {
-    const r2 = review(items2, defs2, table2, body, sample2);
+  function issues4(items2, defs2, table2, body, sample3) {
+    const r2 = review(items2, defs2, table2, body, sample3);
     if (!r2) return null;
     const name2 = (ids2) => [...new Set(ids2.map((id2) => defs2[items2.find((p) => p.id === id2).definitionId].name))].join(" and "), out = [];
-    function add3(code, found) {
+    function add4(code, found) {
       const same = /* @__PURE__ */ new Map();
       for (const f of found) {
         const key = name2(f.ids) + ": " + f.text;
@@ -6050,7 +6063,7 @@
           message: (list3.length > 1 ? list3.length + " \xD7 " : "") + text2
         });
     }
-    add3(
+    add4(
       "car-table",
       r2.outside.map((o) => ({
         ids: [o.pieceId],
@@ -6058,7 +6071,7 @@
         text: `a car sticks out ${mm(o.overMm)} over the table's edge.`
       }))
     );
-    add3(
+    add4(
       "car-lanes",
       r2.clashes.map((c) => ({
         ids: c.pieceIds,
@@ -6068,8 +6081,8 @@
     );
     return out;
   }
-  function draw5(items2, defs2, body, sample2) {
-    const r2 = review(items2, defs2, null, body, sample2);
+  function draw5(items2, defs2, body, sample3) {
+    const r2 = review(items2, defs2, null, body, sample3);
     if (!r2) return null;
     const path5 = (polygons) => polygons.map((p) => "M" + p.map((v) => v.map((n3) => n3.toFixed(1)).join(" ")).join("L") + "Z").join("");
     return r2.lanes.map(
@@ -6220,13 +6233,13 @@
     return { items: next, definitions: nextDefs };
   }
   var cross3 = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
-  function inside(p, poly, bounds4) {
-    if (bounds4 && (p[0] < bounds4[0] || p[1] < bounds4[1] || p[0] > bounds4[0] + bounds4[2] || p[1] > bounds4[1] + bounds4[3]))
+  function inside(p, poly, bounds5) {
+    if (bounds5 && (p[0] < bounds5[0] || p[1] < bounds5[1] || p[0] > bounds5[0] + bounds5[2] || p[1] > bounds5[1] + bounds5[3]))
       return false;
     let yes = false;
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      const a = poly[j], b = poly[i], dx = b[0] - a[0], dy = b[1] - a[1], length2 = Math.hypot(dx, dy);
-      if (length2 && Math.abs(cross3(a, b, p)) / length2 < 0.02 && p[0] >= Math.min(a[0], b[0]) - 0.02 && p[0] <= Math.max(a[0], b[0]) + 0.02 && p[1] >= Math.min(a[1], b[1]) - 0.02 && p[1] <= Math.max(a[1], b[1]) + 0.02)
+      const a = poly[j], b = poly[i], dx = b[0] - a[0], dy = b[1] - a[1], length3 = Math.hypot(dx, dy);
+      if (length3 && Math.abs(cross3(a, b, p)) / length3 < 0.02 && p[0] >= Math.min(a[0], b[0]) - 0.02 && p[0] <= Math.max(a[0], b[0]) + 0.02 && p[1] >= Math.min(a[1], b[1]) - 0.02 && p[1] <= Math.max(a[1], b[1]) + 0.02)
         return false;
       if (a[1] > p[1] !== b[1] > p[1] && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) yes = !yes;
     }
@@ -6282,11 +6295,11 @@
       area += p[0] * q[1] - q[0] * p[1];
     }
     return a.some((p, i) => {
-      const q = a[(i + 1) % a.length], length2 = dist2(p, q);
-      if (!length2) return false;
+      const q = a[(i + 1) % a.length], length3 = dist2(p, q);
+      if (!length3) return false;
       const sign = area > 0 ? 1 : -1, point4 = [
-        (p[0] + q[0]) / 2 - sign * (q[1] - p[1]) * 0.05 / length2,
-        (p[1] + q[1]) / 2 + sign * (q[0] - p[0]) * 0.05 / length2
+        (p[0] + q[0]) / 2 - sign * (q[1] - p[1]) * 0.05 / length3,
+        (p[1] + q[1]) / 2 + sign * (q[0] - p[0]) * 0.05 / length3
       ];
       return inside(point4, b, bb) && inside(point4, a, ba);
     });
@@ -6384,7 +6397,7 @@
         "Add a Wood / MDF table to check tabletop routing clearances against the board boundary. An available-space guide is not a physical table.",
         tabletop.map((p) => p.id)
       );
-    let pairs2 = 0;
+    let pairs3 = 0;
     const overlapping = /* @__PURE__ */ new Set();
     for (let i = 0; i < outlines.length; i++)
       for (let j = i + 1; j < outlines.length; j++) {
@@ -6392,14 +6405,14 @@
         if (Math.min(a.b[0] + a.b[2], b.b[0] + b.b[2]) - Math.max(a.b[0], b.b[0]) < 0.05 || Math.min(a.b[1] + a.b[3], b.b[1] + b.b[3]) - Math.max(a.b[1], b.b[1]) < 0.05)
           continue;
         if (overlap2(a.poly, b.poly, a.b, b.b)) {
-          pairs2++;
+          pairs3++;
           overlapping.add(a.p.id).add(b.p.id);
         }
       }
-    if (pairs2)
+    if (pairs3)
       warn(
         "overlap",
-        pairs2 + (tabletop.length ? " piece/routing footprint overlap(s)" : " routed surface overlap(s)") + " found in the top view. Overpasses need separate height checks.",
+        pairs3 + (tabletop.length ? " piece/routing footprint overlap(s)" : " routed surface overlap(s)") + " found in the top view. Overpasses need separate height checks.",
         [...overlapping]
       );
     const net = connections(roads, defs2);
@@ -6449,17 +6462,17 @@
     const chosen = new Set(selectedIds), roads = items2.filter((p) => chosen.has(p.id) && defs2[p.definitionId].parameters.routed);
     if (chosen.size !== 2 || roads.length !== 2)
       throw Error("Select two routed sections with an open end each, then choose Bridge gap.");
-    const open6 = connections(items2, defs2).open.filter((p) => chosen.has(p.pieceId)), pairs2 = [];
+    const open6 = connections(items2, defs2).open.filter((p) => chosen.has(p.pieceId)), pairs3 = [];
     for (const a2 of open6)
       for (const b2 of open6)
         if (a2.pieceId === roads[0].id && b2.pieceId === roads[1].id && compatible(a2, b2) && dist2(a2.position, b2.position) >= 1)
-          pairs2.push({ a: a2, b: b2, length: dist2(a2.position, b2.position) });
-    pairs2.sort((a2, b2) => a2.length - b2.length);
-    if (!pairs2.length) throw Error("These sections need two distinct open ends with matching lane spacing and count.");
-    const { a, b, length: length2 } = pairs2[0], angle = rad3(a.angle), dx = b.position[0] - a.position[0], dy = b.position[1] - a.position[1], end = [dx * Math.cos(angle) + dy * Math.sin(angle), -dx * Math.sin(angle) + dy * Math.cos(angle)], h = length2 / 3, exit = rad3(b.angle + 180 - a.angle);
+          pairs3.push({ a: a2, b: b2, length: dist2(a2.position, b2.position) });
+    pairs3.sort((a2, b2) => a2.length - b2.length);
+    if (!pairs3.length) throw Error("These sections need two distinct open ends with matching lane spacing and count.");
+    const { a, b, length: length3 } = pairs3[0], angle = rad3(a.angle), dx = b.position[0] - a.position[0], dy = b.position[1] - a.position[1], end2 = [dx * Math.cos(angle) + dy * Math.sin(angle), -dx * Math.sin(angle) + dy * Math.cos(angle)], h = length3 / 3, exit = rad3(b.angle + 180 - a.angle);
     return {
       settings: defs2[roads[0].definitionId].parameters.routed,
-      controlPointsMm: [[0, 0], [h, 0], [end[0] - h * Math.cos(exit), end[1] - h * Math.sin(exit)], end],
+      controlPointsMm: [[0, 0], [h, 0], [end2[0] - h * Math.cos(exit), end2[1] - h * Math.sin(exit)], end2],
       pose: { x: a.position[0], y: a.position[1], angle: a.angle, flip: false },
       targets: [a, b]
     };
@@ -6498,15 +6511,15 @@
   }
   function fittedConnection(a, b, settings7, flip) {
     if (!compatible(a, b)) throw Error("The two ends must have matching slot spacing and lane count.");
-    const length2 = dist2(a.position, b.position);
-    if (length2 < 1)
+    const length3 = dist2(a.position, b.position);
+    if (length3 < 1)
       throw Error("These ends are too close for a connecting curve. Adjust their position or direction first.");
-    const angle = rad3(a.angle), sign = flip ? -1 : 1, dx = b.position[0] - a.position[0], dy = b.position[1] - a.position[1], end = [dx * Math.cos(angle) + dy * Math.sin(angle), sign * (-dx * Math.sin(angle) + dy * Math.cos(angle))], exit = rad3(wrap(b.angle + 180 - a.angle) * sign);
+    const angle = rad3(a.angle), sign = flip ? -1 : 1, dx = b.position[0] - a.position[0], dy = b.position[1] - a.position[1], end2 = [dx * Math.cos(angle) + dy * Math.sin(angle), sign * (-dx * Math.sin(angle) + dy * Math.cos(angle))], exit = rad3(wrap(b.angle + 180 - a.angle) * sign);
     const points = (u, v) => [
       [0, 0],
-      [length2 * u, 0],
-      [end[0] - length2 * v * Math.cos(exit), end[1] - length2 * v * Math.sin(exit)],
-      end
+      [length3 * u, 0],
+      [end2[0] - length3 * v * Math.cos(exit), end2[1] - length3 * v * Math.sin(exit)],
+      end2
     ];
     let best = null, score = -Infinity;
     for (const [u, v] of [
@@ -6670,14 +6683,14 @@
   }
   function areas2(items2, defs2, space) {
     if (!overlaps_exports.ready() || !items2.length) return null;
-    const track2 = overlaps_exports.section(items2.map((p) => outlineOf(p, defs2))), out = { trackMm2: track2.area(), freeMm2: null };
+    const track3 = overlaps_exports.section(items2.map((p) => outlineOf(p, defs2))), out = { trackMm2: track3.area(), freeMm2: null };
     if (space) {
-      const room = overlaps_exports.section(routed_exports.Table.contours(space), "EvenOdd"), rest = room.subtract(track2);
+      const room = overlaps_exports.section(routed_exports.Table.contours(space), "EvenOdd"), rest = room.subtract(track3);
       out.freeMm2 = rest.area();
       room.delete();
       rest.delete();
     }
-    track2.delete();
+    track3.delete();
     return out;
   }
   function sticksOut(items2, defs2, space) {
@@ -6844,17 +6857,17 @@
     Object.assign(defs2, merged.definitions);
     return defs2[merged.pieces[0].definitionId];
   }
-  function replace(items2, defs2, id2, replacement, end = 0) {
+  function replace(items2, defs2, id2, replacement, end2 = 0) {
     const old = items2.find((p) => p.id === id2);
     if (!old) throw Error("Select a piece to replace.");
     editable(items2, [id2]);
-    const target = ports(old, defs2)[end];
+    const target = ports(old, defs2)[end2];
     if (!target || !replacement || replacement.geometry?.connectors.length !== 2)
       throw Error("Replacement needs two road connectors.");
-    const nd = { ...defs2 }, d = catalogueDefinition(validateDefinition(replacement), nd), pose2 = join({ ...old, definitionId: d.id }, d, end, { ...target, angle: wrap(target.angle + 180) }), port = ports(pose2, nd)[end];
+    const nd = { ...defs2 }, d = catalogueDefinition(validateDefinition(replacement), nd), pose2 = join({ ...old, definitionId: d.id }, d, end2, { ...target, angle: wrap(target.angle + 180) }), port = ports(pose2, nd)[end2];
     if (!compatible(port, target) || !slotsMatch(port, target, 0.15))
       throw Error("The replacement has different connectors or lane spacing.");
-    const next = items2.map((p) => p.id === id2 ? pose2 : p), other = ports(old, defs2)[1 - end], newOther = ports(pose2, nd)[1 - end];
+    const next = items2.map((p) => p.id === id2 ? pose2 : p), other = ports(old, defs2)[1 - end2], newOther = ports(pose2, nd)[1 - end2];
     return {
       items: next,
       definitions: nd,
@@ -6862,10 +6875,10 @@
       angleDeg: Math.abs(wrap(other.angle - newOther.angle))
     };
   }
-  function gapSuggestions(items2, defs2, start4, end, candidates, { depth: depth2 = 8, budget = 3e5 } = {}) {
-    if (!start4 || !end || start4.pieceId === end.pieceId && start4.index === end.index)
+  function gapSuggestions(items2, defs2, start4, end2, candidates, { depth: depth2 = 8, budget = 3e5 } = {}) {
+    if (!start4 || !end2 || start4.pieceId === end2.pieceId && start4.index === end2.index)
       throw Error("Choose two different open ends.");
-    if (Math.abs(start4.heightMm - end.heightMm) > 0.15)
+    if (Math.abs(start4.heightMm - end2.heightMm) > 0.15)
       throw Error("Match the open-end heights before searching for a flat connection.");
     const nd = { ...defs2 }, moves = [], known = /* @__PURE__ */ new Set();
     const place2 = (d, flip, port) => {
@@ -6890,7 +6903,7 @@
     }
     const { routes: routes2, visited, limited } = searchGap(
       { x: start4.position[0], y: start4.position[1], heading: start4.angle },
-      { x: end.position[0], y: end.position[1], heading: wrap(end.angle + 180) },
+      { x: end2.position[0], y: end2.position[1], heading: wrap(end2.angle + 180) },
       moves,
       { depth: depth2, budget }
     ), found = [];
@@ -6903,8 +6916,8 @@
         placed.push(p);
         port = b;
       }
-      const gapMm = distance2(port.position, end.position), angleDeg = Math.abs(Math.abs(wrap(port.angle - end.angle)) - 180);
-      if (!fits3 || gapMm >= 0.15 || angleDeg >= 0.1 || !compatible(port, end) || !slotsMatch(port, end, 0.15) || Math.abs(port.heightMm - end.heightMm) >= 0.15)
+      const gapMm = distance2(port.position, end2.position), angleDeg = Math.abs(Math.abs(wrap(port.angle - end2.angle)) - 180);
+      if (!fits3 || gapMm >= 0.15 || angleDeg >= 0.1 || !compatible(port, end2) || !slotsMatch(port, end2, 0.15) || Math.abs(port.heightMm - end2.heightMm) >= 0.15)
         continue;
       const fresh = new Set(placed.map((p) => p.id)), overlaps = (overlaps_exports.find([...items2, ...placed], nd, core_exports) || []).some((o) => o.pieceIds.some((id2) => fresh.has(id2)));
       found.push({ items: placed, gapMm, angleDeg, definitions: nd, overlaps });
@@ -6931,20 +6944,20 @@
     if (order.length !== subset.length) throw Error("The selection contains separate stretches.");
     return { order, closed: net.open.length === 0 };
   }
-  function ramp(items2, defs2, ids2, start4, end) {
+  function ramp(items2, defs2, ids2, start4, end2) {
     editable(items2, ids2);
-    if (![start4, end].every((v) => Number.isFinite(v) && v >= -5e3 && v <= 5e3))
+    if (![start4, end2].every((v) => Number.isFinite(v) && v >= -5e3 && v <= 5e3))
       throw Error("Heights must be within \xB15,000 mm.");
     const { order, closed } = chain(items2, defs2, ids2);
-    if (closed && start4 !== end) throw Error("Choose an open stretch for a ramp.");
+    if (closed && start4 !== end2) throw Error("Choose an open stretch for a ramp.");
     const lengths = order.map((q) => q.d.geometry.centrelineLengthMm), total = lengths.reduce((a, b) => a + b, 0);
     if (!total) throw Error("This selection has no calculated road length.");
     let pos = 0;
     const next = /* @__PURE__ */ new Map(), smooth2 = (t) => t * t * (3 - 2 * t);
     for (const [i, { p, entry, d }] of order.entries()) {
-      const a = start4 + (end - start4) * smooth2(pos / total);
+      const a = start4 + (end2 - start4) * smooth2(pos / total);
       pos += lengths[i];
-      const b = start4 + (end - start4) * smooth2(pos / total);
+      const b = start4 + (end2 - start4) * smooth2(pos / total);
       next.set(p.id, {
         ...p,
         elevation: {
@@ -7017,11 +7030,11 @@
           }
         );
         for (const s of segments2) {
-          const len3 = s.lengthMm ?? lane.lengthMm, n3 = Math.min(800, Math.max(2, Math.ceil(len3 / step2))), pts = [];
+          const len4 = s.lengthMm ?? lane.lengthMm, n3 = Math.min(800, Math.max(2, Math.ceil(len4 / step2))), pts = [];
           for (let j = 0; j <= n3; j++) {
             const t = j / n3;
             let q;
-            if (s.type === "polyline") q = routed_exports.Spline.at(s, len3 * t);
+            if (s.type === "polyline") q = routed_exports.Spline.at(s, len4 * t);
             else if (s.type === "line")
               q = {
                 x: s.from[0] + (s.to[0] - s.from[0]) * t,
@@ -7045,10 +7058,10 @@
                 let lo = 0, hi = ds.length - 1;
                 while (hi - lo > 1) {
                   const mid = lo + hi >> 1;
-                  if (ds[mid] <= len3 * t) lo = mid;
+                  if (ds[mid] <= len4 * t) lo = mid;
                   else hi = mid;
                 }
-                const f = (len3 * t - ds[lo]) / (ds[hi] - ds[lo] || 1);
+                const f = (len4 * t - ds[lo]) / (ds[hi] - ds[lo] || 1);
                 if (d.geometry.reference?.heightsMm?.length === ds.length) {
                   const zs = d.geometry.reference.heightsMm;
                   z2 = zs[lo] + (zs[hi] - zs[lo]) * f;
@@ -7167,8 +7180,8 @@
               if (distance2(rec.p, other.p) > cell) continue;
               if (!rec.route && rec.pieceId !== other.pieceId && // Set on every sample before it goes in the grid.
               Math.abs(wrap(q.heading - other.heading)) < 30 && distance2(rec.p, other.p) < size.lengthMm) {
-                const cross4 = Math.abs((other.p[0] - q.x) * s - (other.p[1] - q.y) * c);
-                if (cross4 < 1) continue;
+                const cross5 = Math.abs((other.p[0] - q.x) * s - (other.p[1] - q.y) * c);
+                if (cross5 < 1) continue;
               }
               const gap = Math.abs(rec.z - other.z) - (rec.z >= other.z ? rec.e.thicknessMm : other.e.thicknessMm);
               if (gap >= Math.max(rec.e.clearanceMm, other.e.clearanceMm)) continue;
@@ -7224,8 +7237,8 @@
   var mul2 = (a, t) => a.map((v) => v * t);
   var len = (p) => Math.hypot(...p);
   var unit = (p) => mul2(p, 1 / (len(p) || 1));
-  function span2(model, start4, end) {
-    const first = model.nodes.findIndex((n3) => n3.id === start4), last2 = model.nodes.findIndex((n3) => n3.id === end);
+  function span2(model, start4, end2) {
+    const first = model.nodes.findIndex((n3) => n3.id === start4), last2 = model.nodes.findIndex((n3) => n3.id === end2);
     if (first < 0 || last2 < 0 || first === last2) throw Error("Choose distinct start and finish anchors.");
     const indices = [];
     for (let i = first; i !== last2; i = (i + 1) % model.nodes.length) {
@@ -7237,14 +7250,14 @@
     }
     return indices;
   }
-  function spacing(model, profile, start4, end, {
+  function spacing(model, profile, start4, end2, {
     mode: mode2,
     spacingMm,
     peak = 0.5,
     transition = 0.5
   }) {
     if (model.laneCount < 2) throw Error("Generate at least two lanes before adjusting spacing.");
-    const m = clone2(model), indices = span2(m, start4, end), lengths = indices.map((i) => S2.arcMeasure(FF.controls(m, i)).length), total = lengths.reduce((a, b) => a + b, 0);
+    const m = clone2(model), indices = span2(m, start4, end2), lengths = indices.map((i) => S2.arcMeasure(FF.controls(m, i)).length), total = lengths.reduce((a, b) => a + b, 0);
     if (!Number.isFinite(peak) || peak < 0.05 || peak > 0.95 || !Number.isFinite(transition) || transition <= 0 || transition > Math.min(peak, 1 - peak))
       throw Error("Transition must fit on both sides of the peak.");
     let accumulated = 0;
@@ -7282,9 +7295,9 @@
     }
     return FF.validate(m);
   }
-  function ramp2(model, _profile, start4, end, z0, z1) {
+  function ramp2(model, _profile, start4, end2, z0, z1) {
     if (![z0, z1].every((z2) => Number.isFinite(z2) && Math.abs(z2) <= 5e3)) throw Error("Heights must be within \xB15,000 mm.");
-    let m = clone2(model), indices = span2(m, start4, end);
+    let m = clone2(model), indices = span2(m, start4, end2);
     const splits = [];
     const ids2 = indices.map((i) => m.nodes[i].id);
     for (const id2 of ids2) {
@@ -7299,7 +7312,7 @@
         remaining = S2.arcMeasure(FF.controls(m, i)).length;
       }
     }
-    indices = span2(m, start4, end);
+    indices = span2(m, start4, end2);
     const lengths = indices.map((i) => S2.arcMeasure(FF.controls(m, i)).length), total = lengths.reduce((a, b) => a + b, 0);
     let distance3 = 0;
     const ease2 = (t) => t * t * (3 - 2 * t);
@@ -7559,15 +7572,15 @@
       return d;
     }
     function stretch() {
-      const s = h.get(), body = open6("Edit a continuous stretch"), start4 = field(body, "Start anchor", "select"), end = field(body, "Finish anchor (following drawing direction)", "select");
-      for (const select of [start4, end])
+      const s = h.get(), body = open6("Edit a continuous stretch"), start4 = field(body, "Start anchor", "select"), end2 = field(body, "Finish anchor (following drawing direction)", "select");
+      for (const select of [start4, end2])
         for (const [i, n3] of s.model.nodes.entries()) {
           const o = make("option", "Point " + (i + 1), select);
           o.value = n3.id;
         }
       start4.value = s.selected || s.model.nodes[0]?.id;
       const index = s.model.nodes.findIndex((n3) => n3.id === start4.value);
-      end.value = s.model.nodes[(index + 1) % s.model.nodes.length]?.id;
+      end2.value = s.model.nodes[(index + 1) % s.model.nodes.length]?.id;
       const operation = field(body, "Operation", "select");
       for (const name2 of ["Squeeze", "Spread", "Ramp"]) {
         const o = make("option", name2, operation);
@@ -7599,27 +7612,27 @@
         visibility();
         proposed = null;
       };
-      for (const input of [start4, end, spacing2, peak, transition, z0, z1])
+      for (const input of [start4, end2, spacing2, peak, transition, z0, z1])
         input.oninput = () => {
           proposed = null;
           note.textContent = "Preview your changes before applying.";
         };
       act(body, "Preview", () => {
         if (operation.value === "ramp") {
-          const out = A.ramp(s.model, s.profile, start4.value, end.value, +z0.value, +z1.value);
+          const out = A.ramp(s.model, s.profile, start4.value, end2.value, +z0.value, +z1.value);
           proposed = out.model;
           splits = out.splits;
           note.textContent = "Smooth height progression with " + out.model.nodes.length + " anchors; sampled maximum gradient " + out.maxGradientPct.toFixed(1) + "%. Review bridge clearances.";
         } else {
           splits = [];
-          const indices = A.span(s.model, start4.value, end.value), length2 = indices.reduce((n3, i) => n3 + F.Routed.Spline.arcMeasure(FF2.controls(s.model, i)).length, 0), p = +peak.value / 100, t = transition.value === "" ? Math.min(p, 1 - p) : +transition.value / length2, out = A.spacing(s.model, s.profile, start4.value, end.value, {
+          const indices = A.span(s.model, start4.value, end2.value), length3 = indices.reduce((n3, i) => n3 + F.Routed.Spline.arcMeasure(FF2.controls(s.model, i)).length, 0), p = +peak.value / 100, t = transition.value === "" ? Math.min(p, 1 - p) : +transition.value / length3, out = A.spacing(s.model, s.profile, start4.value, end2.value, {
             mode: operation.value,
             spacingMm: +spacing2.value,
             peak: p,
             transition: t
           });
           proposed = out.model;
-          note.textContent = "Stretch " + out.lengthMm.toFixed(1) + " mm. Transition " + (t * length2).toFixed(1) + " mm each side of the peak.";
+          note.textContent = "Stretch " + out.lengthMm.toFixed(1) + " mm. Transition " + (t * length3).toFixed(1) + " mm each side of the peak.";
         }
         const d = preview4(body, proposed, s.profile);
         if (!d.geometry.valid) {
@@ -7731,6 +7744,1147 @@
         const s = h.get(), p = F.pose(d);
         document.getElementById("ff-curvature").setAttribute("aria-pressed", String(curvature));
         return T.overlay([p], { [d.id]: d }, { curvature, envelope: envelope2, ...F.PreviewCar.dimensions(s.car), driftMm });
+      }
+    };
+  }
+
+  // app/dxf.ts
+  var UNITS = { 1: 25.4, 2: 304.8, 4: 1, 5: 10, 6: 1e3, 8: 254e-7, 9: 0.0254, 10: 914.4 };
+  var TAU = Math.PI * 2;
+  function pairs2(text2) {
+    const lines = text2.replace(/^\uFEFF/, "").split(/\r?\n/), out = [];
+    for (let i = 0; i + 1 < lines.length; i += 2) {
+      const code = Number(lines[i].trim());
+      if (!Number.isInteger(code)) throw Error("This is not a text DXF file. Save the sketch as DXF (not binary DXF).");
+      out.push([code, lines[i + 1].trim()]);
+    }
+    return out;
+  }
+  function parse(text2) {
+    if (!/\bSECTION\b/.test(text2.slice(0, 4e3)) && !/\bENTITIES\b/.test(text2)) throw Error("This is not a DXF drawing.");
+    const all = pairs2(text2), segments2 = [], skipped = {};
+    let unitMm = 1, unitsKnown = false;
+    for (let i = 0; i < all.length - 1; i++)
+      if (all[i][0] === 9 && all[i][1] === "$INSUNITS") {
+        const code = Number(all[i + 1][1]);
+        if (UNITS[code]) {
+          unitMm = UNITS[code];
+          unitsKnown = true;
+        }
+      }
+    let start4 = all.findIndex((p, i) => p[0] === 2 && p[1] === "ENTITIES" && all[i - 1]?.[1] === "SECTION");
+    if (start4 < 0) throw Error("This DXF has no drawing entities.");
+    const entities = [];
+    for (let i = start4 + 1; i < all.length; i++) {
+      const [code, value] = all[i];
+      if (code !== 0) {
+        entities.at(-1)?.codes.push([code, value]);
+        continue;
+      }
+      if (value === "ENDSEC") break;
+      entities.push({ type: value, codes: [] });
+    }
+    const num4 = (codes, code, fallback = 0) => {
+      const hit = codes.find((c) => c[0] === code);
+      return hit ? Number(hit[1]) : fallback;
+    };
+    let poly = null;
+    const addPolyline = (vertices, closed) => {
+      const n3 = vertices.length;
+      for (let j = 0; j < (closed ? n3 : n3 - 1); j++) {
+        const p = vertices[j], q = vertices[(j + 1) % n3];
+        bulge(segments2, [p[0], p[1]], [q[0], q[1]], p[3], p[2], q[2]);
+      }
+    };
+    for (const e of entities) {
+      const c = e.codes;
+      if (e.type === "LINE")
+        segments2.push({
+          kind: "line",
+          a: [num4(c, 10), num4(c, 20)],
+          b: [num4(c, 11), num4(c, 21)],
+          za: num4(c, 30),
+          zb: num4(c, 31)
+        });
+      else if (e.type === "ARC" || e.type === "CIRCLE") {
+        const a0 = e.type === "ARC" ? num4(c, 50) : 0;
+        let a1 = e.type === "ARC" ? num4(c, 51) : 360;
+        while (a1 <= a0) a1 += 360;
+        const z2 = num4(c, 30);
+        segments2.push({
+          kind: "arc",
+          c: [num4(c, 10), num4(c, 20)],
+          r: num4(c, 40),
+          a0: a0 * Math.PI / 180,
+          sweep: (a1 - a0) * Math.PI / 180,
+          za: z2,
+          zb: z2
+        });
+      } else if (e.type === "LWPOLYLINE") {
+        const vertices = [], z2 = num4(c, 38);
+        for (const [code, value] of c) {
+          if (code === 10) vertices.push([Number(value), 0, z2, 0]);
+          else if (code === 20 && vertices.length) vertices.at(-1)[1] = Number(value);
+          else if (code === 42 && vertices.length) vertices.at(-1)[3] = Number(value);
+        }
+        addPolyline(vertices, (num4(c, 70) & 1) === 1);
+      } else if (e.type === "POLYLINE") poly = { closed: (num4(c, 70) & 1) === 1, vertices: [] };
+      else if (e.type === "VERTEX" && poly) poly.vertices.push([num4(c, 10), num4(c, 20), num4(c, 30), num4(c, 42)]);
+      else if (e.type === "SEQEND" && poly) {
+        addPolyline(poly.vertices, poly.closed);
+        poly = null;
+      } else if (!["POINT", "VERTEX", "SEQEND"].includes(e.type)) skipped[e.type] = (skipped[e.type] || 0) + 1;
+    }
+    const flipped = segments2.filter((s) => s.kind === "line" ? dist3(s.a, s.b) > 1e-9 : s.r > 1e-9 && s.sweep > 1e-12).map(
+      (s) => s.kind === "line" ? { ...s, a: [s.a[0], -s.a[1]], b: [s.b[0], -s.b[1]] } : { ...s, c: [s.c[0], -s.c[1]], a0: -s.a0, sweep: -s.sweep }
+    );
+    if (!flipped.length) throw Error("No lines or arcs were found in this DXF.");
+    return { segments: flipped, unitMm, unitsKnown, skipped };
+  }
+  function bulge(out, p, q, b, za, zb) {
+    za ||= 0;
+    zb ||= za;
+    if (!b || Math.abs(b) < 1e-9) {
+      out.push({ kind: "line", a: p, b: q, za, zb });
+      return;
+    }
+    const sweep = 4 * Math.atan(b), chord2 = dist3(p, q), r2 = chord2 / (2 * Math.abs(Math.sin(sweep / 2))), mid = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], h = Math.sqrt(Math.max(0, r2 * r2 - (chord2 / 2) ** 2)) * (Math.abs(sweep) > Math.PI ? -1 : 1) * Math.sign(b), n3 = [-(q[1] - p[1]) / chord2, (q[0] - p[0]) / chord2], c = [mid[0] + n3[0] * h, mid[1] + n3[1] * h];
+    out.push({ kind: "arc", c, r: r2, a0: Math.atan2(p[1] - c[1], p[0] - c[0]), sweep, za, zb });
+  }
+  function dist3(a, b) {
+    return Math.hypot(a[0] - b[0], a[1] - b[1]);
+  }
+  function ends(s) {
+    if (s.kind === "line") return [s.a, s.b];
+    const at5 = (t) => [s.c[0] + s.r * Math.cos(t), s.c[1] + s.r * Math.sin(t)];
+    return [at5(s.a0), at5(s.a0 + s.sweep)];
+  }
+  function tangent(s, end2) {
+    if (s.kind === "line") {
+      const d = dist3(s.a, s.b);
+      return [(s.b[0] - s.a[0]) / d, (s.b[1] - s.a[1]) / d];
+    }
+    const t = s.a0 + (end2 ? s.sweep : 0), k = Math.sign(s.sweep);
+    return [-Math.sin(t) * k, Math.cos(t) * k];
+  }
+  function reverse(s) {
+    return s.kind === "line" ? { ...s, a: s.b, b: s.a, za: s.zb, zb: s.za } : { ...s, a0: s.a0 + s.sweep, sweep: -s.sweep, za: s.zb, zb: s.za };
+  }
+  function length(s) {
+    return s.kind === "line" ? dist3(s.a, s.b) : s.r * Math.abs(s.sweep);
+  }
+  function scale(s, k) {
+    return s.kind === "line" ? { ...s, a: s.a.map((v) => v * k), b: s.b.map((v) => v * k), za: s.za * k, zb: s.zb * k } : { ...s, c: s.c.map((v) => v * k), r: s.r * k, za: s.za * k, zb: s.zb * k };
+  }
+  function chain2(segments2, tolerance = 0.05) {
+    const used2 = new Array(segments2.length).fill(false), cell = Math.max(tolerance * 4, 1), grid = /* @__PURE__ */ new Map(), key = (p) => Math.floor(p[0] / cell) + "," + Math.floor(p[1] / cell), endpoints = segments2.map(ends);
+    endpoints.forEach(([a, b], i) => {
+      for (const p of [a, b]) {
+        const k = key(p);
+        if (!grid.get(k)?.includes(i)) grid.set(k, [...grid.get(k) || [], i]);
+      }
+    });
+    const near2 = (p) => {
+      const [x, y] = [Math.floor(p[0] / cell), Math.floor(p[1] / cell)], out = /* @__PURE__ */ new Set();
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dy = -1; dy <= 1; dy++) for (const i of grid.get(x + dx + "," + (y + dy)) || []) out.add(i);
+      return [...out];
+    };
+    const next = (p, d) => {
+      let best = null;
+      for (const i of near2(p)) {
+        if (used2[i]) continue;
+        const [a, b] = endpoints[i];
+        for (const [q, s] of [
+          [a, segments2[i]],
+          [b, reverse(segments2[i])]
+        ]) {
+          if (dist3(p, q) > tolerance) continue;
+          const t = tangent(s, 0), score = t[0] * d[0] + t[1] * d[1];
+          if (!best || score > best.score) best = { i, s, score };
+        }
+      }
+      if (!best) return null;
+      used2[best.i] = true;
+      return best.s;
+    };
+    const paths = [];
+    for (let i = 0; i < segments2.length; i++) {
+      if (used2[i]) continue;
+      used2[i] = true;
+      const list3 = [segments2[i]];
+      for (; ; ) {
+        const last2 = list3.at(-1), s = next(ends(last2)[1], tangent(last2, 1));
+        if (!s) break;
+        list3.push(s);
+      }
+      let closed = list3.length > 1 && dist3(ends(list3.at(-1))[1], ends(list3[0])[0]) <= tolerance;
+      if (list3.length === 1 && list3[0].kind === "arc" && Math.abs(Math.abs(list3[0].sweep) - TAU) < 1e-9) closed = true;
+      if (!closed)
+        for (; ; ) {
+          const first = list3[0], back = tangent(first, 0), s = next(ends(first)[0], [-back[0], -back[1]]);
+          if (!s) break;
+          list3.unshift(reverse(s));
+        }
+      if (!closed) closed = list3.length > 1 && dist3(ends(list3.at(-1))[1], ends(list3[0])[0]) <= tolerance;
+      paths.push({ segments: list3, closed, lengthMm: list3.reduce((n3, s) => n3 + length(s), 0) });
+    }
+    return paths.sort((a, b) => b.lengthMm - a.lengthMm);
+  }
+  function sample2(path5, step2 = 10) {
+    const out = [];
+    for (const s of path5.segments) {
+      const n3 = Math.max(1, Math.ceil(length(s) / step2));
+      for (let j = 0; j < n3; j++) {
+        const t = j / n3;
+        out.push(
+          s.kind === "line" ? [s.a[0] + (s.b[0] - s.a[0]) * t, s.a[1] + (s.b[1] - s.a[1]) * t] : [s.c[0] + s.r * Math.cos(s.a0 + s.sweep * t), s.c[1] + s.r * Math.sin(s.a0 + s.sweep * t)]
+        );
+      }
+    }
+    if (!path5.closed) out.push(ends(path5.segments.at(-1))[1]);
+    return out;
+  }
+  function offset2(p, line2, closed, dir) {
+    let best = Infinity, sign = 1;
+    const n3 = line2.length;
+    for (let i = 0; i < (closed ? n3 : n3 - 1); i++) {
+      const a = line2[i], b = line2[(i + 1) % n3], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1e-12, t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)), q = [a[0] + dx * t, a[1] + dy * t], d = dist3(p, q);
+      if (dir && Math.abs(dx * dir[0] + dy * dir[1]) < 0.7 * Math.sqrt(l2)) continue;
+      if (d < best) {
+        best = d;
+        sign = dx * (p[1] - a[1]) - dy * (p[0] - a[0]) >= 0 ? 1 : -1;
+      }
+    }
+    return best * sign;
+  }
+  function track2(paths) {
+    const candidates = paths.map((p, i) => ({ p, i })).filter((x) => x.p.lengthMm >= 200);
+    if (!candidates.length) return null;
+    const samples3 = new Map(candidates.map((x) => [x.i, sample2(x.p, 5)])), pair = (a, b) => {
+      const line2 = samples3.get(a), pts = samples3.get(b), stride = Math.max(1, Math.floor(pts.length / 80)), values = [];
+      for (let j = 0; j < pts.length; j += stride) {
+        const q = pts[(j + 1) % pts.length], o = pts[(j + pts.length - 1) % pts.length], l = dist3(q, o) || 1;
+        values.push(offset2(pts[j], line2, paths[a].closed, [(q[0] - o[0]) / l, (q[1] - o[1]) / l]));
+      }
+      const mean = values.reduce((n3, v) => n3 + v, 0) / values.length, spread = Math.max(...values.map((v) => Math.abs(v - mean)));
+      return { mean, spread };
+    };
+    let best = null, bestLength = 0;
+    for (const { p, i } of candidates) {
+      const members = [{ i, at: 0, spread: 0 }];
+      for (const other of candidates) {
+        if (other.i === i || other.p.closed !== p.closed) continue;
+        if (Math.abs(other.p.lengthMm - p.lengthMm) > 0.5 * p.lengthMm) continue;
+        const r2 = pair(i, other.i);
+        if (Math.abs(r2.mean) >= 5 && Math.abs(r2.mean) <= 2500 && r2.spread <= Math.max(0.5, Math.abs(r2.mean) * 5e-3))
+          members.push({ i: other.i, at: r2.mean, spread: r2.spread });
+      }
+      if (members.length < 2) continue;
+      members.sort((a, b) => a.at - b.at);
+      const gaps = members.slice(1).map((m, k) => m.at - members[k].at), spacing2 = gaps.reduce((n3, v) => n3 + v, 0) / gaps.length, spread = Math.max(...gaps.map((g) => Math.abs(g - spacing2)), ...members.map((m) => m.spread));
+      if (gaps.some((g) => Math.abs(g - spacing2) > Math.max(1, spacing2 * 0.02))) continue;
+      const total = members.reduce((n3, m) => n3 + paths[m.i].lengthMm, 0);
+      if (!best || members.length > best.lanes.length || members.length === best.lanes.length && total > bestLength) {
+        best = { lanes: members.map((m) => m.i), spacingMm: spacing2, spreadMm: spread };
+        bestLength = total;
+      }
+    }
+    return best;
+  }
+
+  // app/freeform-exact.ts
+  var FF3 = freeform_exports;
+  var S3 = routed_exports.Spline;
+  var QUARTER = Math.PI / 4;
+  var clone3 = (v) => structuredClone(v);
+  var add3 = (a, b) => [a[0] + b[0], a[1] + b[1]];
+  var sub4 = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  var mul3 = (a, k) => [a[0] * k, a[1] * k];
+  var dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+  var cross4 = (a, b) => a[0] * b[1] - a[1] * b[0];
+  var len2 = (a) => Math.hypot(a[0], a[1]);
+  var unit2 = (a) => mul3(a, 1 / (len2(a) || 1));
+  var wrap3 = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  var round = (v) => Number(v.toFixed(4));
+  var right = (d) => [-d[1], d[0]];
+  function straightSpan(a, b, za = 0, zb = za) {
+    const third = mul3(sub4(b, a), 1 / 3);
+    return { a, b, out: third, in: mul3(third, -1), za, zb };
+  }
+  function arcSpans(c, r2, a0, sweep, za = 0, zb = za) {
+    const k = Math.max(1, Math.ceil(Math.abs(sweep) / QUARTER - 1e-9)), step2 = sweep / k, h = 4 / 3 * Math.tan(Math.abs(step2) / 4) * r2, at5 = (t) => [c[0] + r2 * Math.cos(t), c[1] + r2 * Math.sin(t)], dir = (t) => mul3([-Math.sin(t), Math.cos(t)], Math.sign(step2));
+    return Array.from({ length: k }, (_, j) => {
+      const t0 = a0 + step2 * j, t1 = t0 + step2;
+      return {
+        a: at5(t0),
+        b: at5(t1),
+        out: mul3(dir(t0), h),
+        in: mul3(dir(t1), -h),
+        za: za + (zb - za) * j / k,
+        zb: za + (zb - za) * (j + 1) / k
+      };
+    });
+  }
+  function spansOf(s) {
+    return s.kind === "line" ? [straightSpan(s.a, s.b, s.za, s.zb)] : arcSpans(s.c, s.r, s.a0, s.sweep, s.za, s.zb);
+  }
+  function modeOf(n3) {
+    return len2(n3.in) > 1e-9 && len2(n3.out) > 1e-9 && Math.abs(cross4(unit2(n3.in), unit2(n3.out))) < 1e-6 && dot(n3.in, n3.out) < 0 ? "smooth" : "manual";
+  }
+  function nodesOf(spans, closed, heights) {
+    const nodes = spans.map(
+      (s, j) => ({
+        id: FF3.uid(),
+        p: s.a.map(round),
+        in: j || closed ? spans[(j + spans.length - 1) % spans.length].in.map(round) : [0, 0],
+        out: s.out.map(round),
+        mode: "manual",
+        locked: false,
+        ...heights ? { heightMm: round(s.za) } : {}
+      })
+    );
+    if (!closed) {
+      const last2 = spans.at(-1);
+      nodes.push({
+        id: FF3.uid(),
+        p: last2.b.map(round),
+        in: last2.in.map(round),
+        out: [0, 0],
+        mode: "manual",
+        locked: false,
+        ...heights ? { heightMm: round(last2.zb) } : {}
+      });
+    }
+    for (const n3 of nodes) n3.mode = modeOf(n3);
+    return nodes;
+  }
+  function fromPath(path5, lanes2, move = [0, 0]) {
+    const spans = path5.segments.flatMap(spansOf).map((s) => ({ ...s, a: add3(s.a, move), b: add3(s.b, move) })), count = spans.length + (path5.closed ? 0 : 1);
+    if (count > FF3.MAX)
+      throw Error(
+        "This path needs " + count + " points; FreeForm takes up to " + FF3.MAX + ". Join short lines in the CAD sketch first."
+      );
+    const heights = path5.segments.some((s) => Math.abs(s.za) > 1e-6 || Math.abs(s.zb) > 1e-6), m = FF3.configure(FF3.empty(1), lanes2.laneCount, lanes2.referenceLane, lanes2.side);
+    m.nodes = nodesOf(spans, path5.closed, heights);
+    m.closed = path5.closed && m.nodes.length >= 3;
+    return FF3.validate(m);
+  }
+  function bounds3(paths) {
+    const pts = paths.flatMap((p) => sample2(p, 20));
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x = Math.min(...xs), y = Math.min(...ys);
+    return [x, y, Math.max(...xs) - x, Math.max(...ys) - y];
+  }
+  function lanesFor(paths, lanes2, drawn) {
+    const line2 = sample2(paths[drawn], 5), sides = lanes2.filter((i) => i !== drawn).map((i) => {
+      const p = sample2(paths[i], 50), k = Math.floor(p.length / 2), d = [p[k + 1][0] - p[k - 1][0], p[k + 1][1] - p[k - 1][1]];
+      return offset2(p[k], line2, paths[drawn].closed, unit2(d));
+    }), rightCount = sides.filter((v) => v > 0).length, leftCount = sides.length - rightCount;
+    const side = rightCount >= leftCount ? 1 : -1, before = side === 1 ? leftCount : rightCount;
+    return { laneCount: lanes2.length, referenceLane: before + 1, side, order: before };
+  }
+  function end(model) {
+    const n3 = model.nodes.length;
+    if (!n3) return null;
+    const last2 = model.nodes[n3 - 1];
+    if (len2(last2.in) > 1e-9) return { p: last2.p, dir: unit2(mul3(last2.in, -1)) };
+    if (n3 > 1) return { p: last2.p, dir: unit2(sub4(last2.p, model.nodes[n3 - 2].p)) };
+    if (len2(last2.out) > 1e-9) return { p: last2.p, dir: unit2(last2.out) };
+    return { p: last2.p, dir: null };
+  }
+  function begin(model, start4) {
+    if (model.closed) throw Error("Reopen the loop to add pieces.");
+    const m = clone3(model);
+    let at5 = end(m);
+    if (!at5) {
+      if (!start4 || !start4.p.every(Number.isFinite) || !Number.isFinite(start4.headingDeg))
+        throw Error("Enter where the first piece starts.");
+      m.nodes.push({ id: FF3.uid(), p: start4.p.slice(), in: [0, 0], out: [0, 0], mode: "manual", locked: false });
+      at5 = { p: start4.p, dir: null };
+    }
+    const dir = at5.dir || (start4 ? [Math.cos(start4.headingDeg * Math.PI / 180), Math.sin(start4.headingDeg * Math.PI / 180)] : [1, 0]);
+    const last2 = m.nodes.at(-1);
+    if (last2.locked) throw Error("Unlock the last point to add pieces after it.");
+    return { m, last: last2, dir };
+  }
+  function finishAppend(m, last2, spans) {
+    if (m.nodes.length + spans.length > FF3.MAX) throw Error("FreeForm takes up to " + FF3.MAX + " points.");
+    last2.out = spans[0].out.map(round);
+    last2.mode = modeOf(last2);
+    const height2 = last2.heightMm;
+    spans.forEach((s, j) => {
+      const next = spans[j + 1];
+      m.nodes.push({
+        id: FF3.uid(),
+        p: s.b.map(round),
+        in: s.in.map(round),
+        out: next ? next.out.map(round) : [0, 0],
+        mode: next ? "smooth" : "manual",
+        locked: false,
+        ...height2 !== void 0 ? { heightMm: height2 } : {}
+      });
+    });
+    return FF3.validate(m);
+  }
+  function addStraight(model, lengthMm, start4 = null) {
+    if (!Number.isFinite(lengthMm) || lengthMm < 1 || lengthMm > 5e4) throw Error("Enter a length of 1\u201350,000 mm.");
+    const { m, last: last2, dir } = begin(model, start4);
+    return finishAppend(m, last2, [straightSpan(last2.p, add3(last2.p, mul3(dir, lengthMm)))]);
+  }
+  function addCorner(model, radiusMm, angleDeg, turn2, start4 = null) {
+    if (!Number.isFinite(radiusMm) || radiusMm < 10 || radiusMm > 5e4) throw Error("Enter a radius of 10\u201350,000 mm.");
+    if (!Number.isFinite(angleDeg) || angleDeg <= 0 || angleDeg > 360) throw Error("Enter an angle of up to 360\xB0.");
+    const { m, last: last2, dir } = begin(model, start4), k = turn2 === "right" ? 1 : -1, centre2 = add3(last2.p, mul3(right(dir), radiusMm * k)), a0 = Math.atan2(last2.p[1] - centre2[1], last2.p[0] - centre2[0]);
+    return finishAppend(m, last2, arcSpans(centre2, radiusMm, a0, k * angleDeg / 180 * Math.PI));
+  }
+  function shape4(model, i) {
+    const c = FF3.controls(model, i), chord2 = sub4(c[3], c[0]), l = len2(chord2);
+    if (l < 0.01) return null;
+    const u = unit2(chord2), inside3 = (p2) => {
+      const v = sub4(p2, c[0]), along2 = dot(v, u);
+      return Math.abs(cross4(u, v)) < 5e-3 && along2 > -5e-3 && along2 < l + 5e-3;
+    };
+    if (inside3(c[1]) && inside3(c[2])) return { kind: "line", dir: u, length: l };
+    const p = c[0], q = S3.evaluate(c, 0.5).p, w = c[3], fit2 = circle(p, q, w);
+    if (!fit2) return null;
+    const centre2 = fit2.c, r2 = fit2.r, angle = (v) => Math.atan2(v[1] - centre2[1], v[0] - centre2[0]), sweep = wrap3(angle(q) - angle(p)) + wrap3(angle(w) - angle(q)), tolerance = Math.max(0.05, r2 * 3e-4);
+    if (Math.abs(sweep) < 1e-3) return null;
+    for (const t of [0.1, 0.25, 0.75, 0.9])
+      if (Math.abs(len2(sub4(S3.evaluate(c, t).p, centre2)) - r2) > tolerance) return null;
+    const t0 = S3.evaluate(c, 0).normal, radial = unit2(sub4(p, centre2));
+    if (Math.abs(dot(t0, radial)) < 1 - 1e-4) return null;
+    return { kind: "arc", c: centre2, r: r2, sweep };
+  }
+  function pieces(model) {
+    const n3 = model.nodes.length, spans = model.closed ? n3 : Math.max(0, n3 - 1), shapes2 = Array.from({ length: spans }, (_, i) => {
+      try {
+        return shape4(model, i);
+      } catch {
+        return null;
+      }
+    });
+    const along2 = (first, count) => {
+      const pts = [];
+      for (let j = 0; j < count; j++) {
+        const c = FF3.controls(model, (first + j) % spans);
+        for (const t of [0, 0.25, 0.5, 0.75]) pts.push(S3.evaluate(c, t).p);
+      }
+      pts.push(model.nodes[(first + count) % n3].p);
+      return pts;
+    };
+    const circleOf = (first, count) => {
+      const pts = along2(first, count), k = pts.length - 1, full = len2(sub4(pts[0], pts[k])) < 1e-6, fit2 = full ? circle(pts[0], pts[Math.round(k / 3)], pts[Math.round(2 * k / 3)]) : circle(pts[0], pts[Math.round(k / 2)], pts[k]);
+      if (!fit2) return null;
+      const tolerance = Math.max(0.05, fit2.r * 3e-4), angle = (v) => Math.atan2(v[1] - fit2.c[1], v[0] - fit2.c[0]);
+      if (pts.some((p) => Math.abs(len2(sub4(p, fit2.c)) - fit2.r) > tolerance)) return null;
+      let sweep = 0, turn2 = 0;
+      for (let j = 1; j <= k; j++) {
+        const step2 = wrap3(angle(pts[j]) - angle(pts[j - 1]));
+        if (turn2 && Math.sign(step2) !== turn2) return null;
+        turn2 = Math.sign(step2);
+        sweep += step2;
+      }
+      return { c: fit2.c, r: fit2.r, sweep };
+    };
+    const runs = [];
+    const joins = (first, count) => {
+      const s = shapes2[first];
+      if (s.kind === "line") {
+        const t = shapes2[(first + count - 1) % spans];
+        return t.kind === "line" && dot(s.dir, t.dir) > 1 - 1e-9;
+      }
+      return shapes2[(first + count - 1) % spans]?.kind === "arc" && !!circleOf(first, count);
+    };
+    for (let i = 0; i < spans; i++) {
+      if (!shapes2[i]) continue;
+      const last2 = runs.at(-1);
+      if (last2 && last2.first + last2.count === i && joins(last2.first, last2.count + 1)) last2.count++;
+      else runs.push({ first: i, count: 1 });
+    }
+    if (model.closed && runs.length > 1) {
+      const first = runs[0], last2 = runs.at(-1);
+      if (first.first === 0 && last2.first + last2.count === spans && shapes2[last2.first].kind === shapes2[0].kind && joins(last2.first, last2.count + first.count)) {
+        last2.count += first.count;
+        runs.shift();
+      }
+    }
+    return runs.map(({ first, count }) => {
+      const s = shapes2[first], start4 = model.nodes[first].p, finish3 = model.nodes[(first + count) % n3].p;
+      if (s.kind === "line") {
+        const length3 = len2(sub4(finish3, start4)), mid2 = mul3(add3(start4, finish3), 0.5);
+        return {
+          kind: "straight",
+          first,
+          count,
+          lengthMm: length3,
+          radiusMm: 0,
+          centre: mid2,
+          sweepDeg: 0,
+          mid: mid2,
+          side: mul3(right(s.dir), -1)
+        };
+      }
+      const fit2 = circleOf(first, count) || s, a0 = Math.atan2(start4[1] - fit2.c[1], start4[0] - fit2.c[0]), middle = a0 + fit2.sweep / 2, mid = [fit2.c[0] + fit2.r * Math.cos(middle), fit2.c[1] + fit2.r * Math.sin(middle)];
+      return {
+        kind: "corner",
+        first,
+        count,
+        lengthMm: fit2.r * Math.abs(fit2.sweep),
+        radiusMm: fit2.r,
+        centre: fit2.c,
+        sweepDeg: fit2.sweep * 180 / Math.PI,
+        mid,
+        side: unit2(sub4(fit2.c, mid))
+      };
+    });
+  }
+  function circle(p, q, w) {
+    const den = 2 * (p[0] * (q[1] - w[1]) + q[0] * (w[1] - p[1]) + w[0] * (p[1] - q[1])), scale2 = Math.max(len2(sub4(q, p)), len2(sub4(w, p)), 1e-9);
+    if (Math.abs(den) < 1e-9 * scale2 * scale2) return null;
+    const s2 = (v) => v[0] * v[0] + v[1] * v[1], c = [
+      (s2(p) * (q[1] - w[1]) + s2(q) * (w[1] - p[1]) + s2(w) * (p[1] - q[1])) / den,
+      (s2(p) * (w[0] - q[0]) + s2(q) * (p[0] - w[0]) + s2(w) * (q[0] - p[0])) / den
+    ], r2 = len2(sub4(p, c));
+    return r2 > 1e6 ? null : { c, r: r2 };
+  }
+  function between(model, from, to) {
+    const n3 = model.nodes.length, out = [];
+    if ((to + 1) % n3 === from % n3 && model.closed) return out;
+    if (!model.closed && from > to) return out;
+    for (let i = from % n3; ; i = (i + 1) % n3) {
+      out.push(i);
+      if (i === to || out.length > n3) break;
+    }
+    return out;
+  }
+  function shift(model, indexes, delta) {
+    for (const i of indexes) {
+      const node2 = model.nodes[i];
+      if (node2.locked) throw Error("Unlock Point " + (i + 1) + " first: this change moves it.");
+      node2.p = add3(node2.p, delta).map(round);
+    }
+  }
+  function restraighten(model, piece, before) {
+    const n3 = model.nodes.length, ids2 = Array.from({ length: piece.count + 1 }, (_, j) => (piece.first + j) % n3), a0 = before[ids2[0]], b0 = before[ids2.at(-1)], l0 = len2(sub4(b0, a0)), a = model.nodes[ids2[0]].p, b = model.nodes[ids2.at(-1)].p, l = len2(sub4(b, a));
+    if (l < 1 || dot(sub4(b, a), sub4(b0, a0)) <= 0)
+      throw Error("That is too far: the straight from Point " + (ids2[0] + 1) + " would shrink to nothing.");
+    for (const [j, i] of ids2.entries()) {
+      if (j && j < ids2.length - 1) {
+        const f = dot(sub4(before[i], a0), sub4(b0, a0)) / (l0 * l0);
+        model.nodes[i].p = add3(a, mul3(sub4(b, a), f)).map(round);
+      }
+    }
+    for (let j = 0; j < piece.count; j++) {
+      const p = model.nodes[ids2[j]], q = model.nodes[ids2[j + 1]], third = mul3(sub4(q.p, p.p), 1 / 3);
+      p.out = third.map(round);
+      q.in = mul3(third, -1).map(round);
+    }
+    return l;
+  }
+  function carry(model, list3, index, delta, before) {
+    const piece = list3[index], n3 = model.nodes.length, e = (piece.first + piece.count) % n3;
+    if (len2(delta) < 1e-9) return [];
+    if (!model.closed) {
+      if (e < n3 - 1) shift(model, between(model, e + 1, n3 - 1), delta);
+      return [];
+    }
+    const after = list3.map((p, i) => ({ p, i })).filter((x) => x.i !== index).sort((x, y) => (x.p.first - e + n3) % n3 - (y.p.first - e + n3) % n3), straights2 = after.filter((x) => x.p.kind === "straight").map((x) => x.p), dirOf = (p) => unit2(sub4(before[(p.first + p.count) % n3], before[p.first])), u = unit2(delta), describe = (p, old, now) => "The straight from Point " + (p.first + 1) + " is now " + Number(now.toFixed(1)) + " mm (was " + Number(old.toFixed(1)) + ").";
+    const one = straights2.find((p) => Math.abs(cross4(dirOf(p), u)) < 1e-6);
+    if (one) {
+      const old = one.lengthMm;
+      shift(model, between(model, e + 1, one.first), delta);
+      return [describe(one, old, restraighten(model, one, before))];
+    }
+    for (let a = 0; a < straights2.length; a++)
+      for (let b = a + 1; b < straights2.length; b++) {
+        const u1 = dirOf(straights2[a]), u2 = dirOf(straights2[b]), det = cross4(u1, u2);
+        if (Math.abs(det) < 1e-6) continue;
+        const beta = cross4(u1, delta) / det, first = straights2[a], second = straights2[b], oldA = first.lengthMm, oldB = second.lengthMm;
+        shift(model, between(model, e + 1, first.first), delta);
+        shift(model, between(model, (first.first + first.count) % n3, second.first), mul3(u2, beta));
+        return [
+          describe(first, oldA, restraighten(model, first, before)),
+          describe(second, oldB, restraighten(model, second, before))
+        ];
+      }
+    throw Error(
+      "Nothing else can change to keep the loop closed: it needs a straight that can grow or shrink. Reopen the loop, or move points instead."
+    );
+  }
+  function editable2(model, piece) {
+    const n3 = model.nodes.length;
+    for (let j = 0; j <= piece.count; j++)
+      if (model.nodes[(piece.first + j) % n3].locked) throw Error("Unlock the points of this piece first.");
+  }
+  function setLength(model, index, lengthMm) {
+    if (!Number.isFinite(lengthMm) || lengthMm < 1 || lengthMm > 5e4) throw Error("Enter a length of 1\u201350,000 mm.");
+    const list3 = pieces(model), piece = list3[index];
+    if (piece?.kind !== "straight") throw Error("Choose a straight.");
+    editable2(model, piece);
+    const m = clone3(model), n3 = m.nodes.length, before = m.nodes.map((x) => x.p.slice()), a = m.nodes[piece.first].p, endIndex = (piece.first + piece.count) % n3, dir = unit2(sub4(m.nodes[endIndex].p, a)), delta = mul3(dir, lengthMm - piece.lengthMm);
+    m.nodes[endIndex].p = add3(m.nodes[endIndex].p, delta).map(round);
+    restraighten(m, piece, before);
+    const notes = carry(m, list3, index, delta, before);
+    return { model: FF3.validate(m), notes };
+  }
+  function setRadius(model, index, radiusMm) {
+    if (!Number.isFinite(radiusMm) || radiusMm < 10 || radiusMm > 5e4) throw Error("Enter a radius of 10\u201350,000 mm.");
+    const list3 = pieces(model), piece = list3[index];
+    if (piece?.kind !== "corner") throw Error("Choose a corner.");
+    editable2(model, piece);
+    const m = clone3(model), n3 = m.nodes.length, before = m.nodes.map((x) => x.p.slice()), ids2 = Array.from({ length: piece.count + 1 }, (_, j) => (piece.first + j) % n3), start4 = m.nodes[ids2[0]].p, k = radiusMm / piece.radiusMm, centre2 = add3(start4, mul3(sub4(piece.centre, start4), k)), angles = ids2.map((i) => Math.atan2(before[i][1] - piece.centre[1], before[i][0] - piece.centre[0])), sign = Math.sign(piece.sweepDeg);
+    for (const [j, i] of ids2.entries())
+      if (j)
+        m.nodes[i].p = [centre2[0] + radiusMm * Math.cos(angles[j]), centre2[1] + radiusMm * Math.sin(angles[j])].map(
+          round
+        );
+    for (let j = 0; j < piece.count; j++) {
+      const step2 = Math.abs(wrap3(angles[j + 1] - angles[j])), h = 4 / 3 * Math.tan(step2 / 4) * radiusMm, dir = (t) => mul3([-Math.sin(t), Math.cos(t)], sign);
+      m.nodes[ids2[j]].out = mul3(dir(angles[j]), h).map(round);
+      m.nodes[ids2[j + 1]].in = mul3(dir(angles[j + 1]), -h).map(round);
+    }
+    const last2 = ids2.at(-1), delta = sub4(m.nodes[last2].p, before[last2]), notes = carry(m, list3, index, delta, before);
+    return { model: FF3.validate(m), notes };
+  }
+  function distances(model) {
+    const n3 = model.nodes.length, spans = model.closed ? n3 : n3 - 1, lengths = Array.from({ length: spans }, (_, i) => S3.arcMeasure(FF3.controls(model, i)).length), at5 = [0];
+    for (const l of lengths) at5.push(at5.at(-1) + l);
+    return { at: at5, lengths, total: at5.at(-1) };
+  }
+  function nodeAt(model, d) {
+    const { at: at5, total } = distances(model), n3 = model.nodes.length;
+    if (model.closed) d = (d % total + total) % total;
+    for (let i2 = 0; i2 < at5.length; i2++)
+      if (Math.abs(at5[i2] - d) < 1 || model.closed && Math.abs(at5[i2] - d - total) < 1)
+        return { model, id: model.nodes[i2 % n3].id };
+    const i = at5.findIndex((v, j) => j < at5.length - 1 && d > v && d < at5[j + 1]);
+    if (i < 0) throw Error("That ramp runs off the end of the drawing.");
+    const arc2 = S3.arcMeasure(FF3.controls(model, i)), t = arc2.parameter(d - at5[i]), nodeId = model.nodes[i].id, out = FF3.split(model, i, t);
+    return { model: out.model, id: out.nodeId, split: { nodeId, t, newNodeId: out.nodeId } };
+  }
+  function heightAt(model, d) {
+    const { at: at5, total } = distances(model), n3 = model.nodes.length;
+    if (model.closed) d = (d % total + total) % total;
+    const i = Math.max(
+      0,
+      Math.min(
+        at5.length - 2,
+        at5.findIndex((_, j) => j < at5.length - 1 && d <= at5[j + 1])
+      )
+    );
+    const arc2 = S3.arcMeasure(FF3.controls(model, i)), t = arc2.parameter(Math.max(0, d - at5[i])), a = model.nodes[i].heightMm || 0, b = model.nodes[(i + 1) % n3].heightMm || 0;
+    return a + (b - a) * t;
+  }
+  function lift(model, startId, endId, heightMm, slopePct) {
+    if (!Number.isFinite(heightMm) || Math.abs(heightMm) > 5e3) throw Error("Enter a height within \xB15,000 mm.");
+    if (!Number.isFinite(slopePct) || slopePct < 0.5 || slopePct > 30) throw Error("Enter a steepest slope of 0.5\u201330%.");
+    span2(model, startId, endId);
+    const index = (id2) => model.nodes.findIndex((n3) => n3.id === id2), { at: at5, total } = distances(model), dS = at5[index(startId)], dE0 = at5[index(endId)], dE = dE0 >= dS ? dE0 : dE0 + total, rampFor = (from) => 1.5 * Math.abs(heightMm - from) / (slopePct / 100);
+    let before = rampFor(model.nodes[index(startId)].heightMm || 0), after = rampFor(model.nodes[index(endId)].heightMm || 0);
+    for (let k = 0; k < 2; k++) {
+      if (model.closed || dS - before >= 0) before = rampFor(heightAt(model, dS - before));
+      if (model.closed || dE + after <= total) after = rampFor(heightAt(model, dE + after));
+    }
+    const need = (v) => Number((v / 1e3).toFixed(2)) + " m";
+    if (!model.closed && dS - before < -1)
+      throw Error("There is not enough track before the start for a ramp that gentle: it needs " + need(before) + ".");
+    if (!model.closed && dE + after > total + 1)
+      throw Error("There is not enough track after the finish for a ramp that gentle: it needs " + need(after) + ".");
+    if (model.closed && before + after + (dE - dS) > total - 2)
+      throw Error(
+        "The ramps need " + need(before + after) + " of track and the loop has only " + need(total - (dE - dS)) + " left."
+      );
+    const fromHeight = before >= 1 ? heightAt(model, dS - before) : heightMm, toHeight = after >= 1 ? heightAt(model, dE + after) : heightMm, splits = [];
+    let m = clone3(model), rampStart = null, rampEnd = null;
+    if (after >= 1) {
+      const r2 = nodeAt(m, Math.min(dE + after, model.closed ? Infinity : total));
+      m = r2.model;
+      rampEnd = r2.id;
+      if (r2.split) splits.push(r2.split);
+    }
+    if (before >= 1) {
+      const r2 = nodeAt(m, Math.max(dS - before, model.closed ? -Infinity : 0));
+      m = r2.model;
+      rampStart = r2.id;
+      if (r2.split) splits.push(r2.split);
+    }
+    for (const i of between(m, index2(m, startId), index2(m, endId))) m.nodes[i].heightMm = heightMm;
+    let steepest = 0;
+    if (rampStart) {
+      const r2 = ramp2(m, null, rampStart, startId, fromHeight, heightMm);
+      m = r2.model;
+      splits.push(...r2.splits);
+      steepest = Math.max(steepest, r2.maxGradientPct);
+    }
+    if (rampEnd) {
+      const r2 = ramp2(m, null, endId, rampEnd, heightMm, toHeight);
+      m = r2.model;
+      splits.push(...r2.splits);
+      steepest = Math.max(steepest, r2.maxGradientPct);
+    }
+    return {
+      model: FF3.validate(m),
+      splits,
+      steepestPct: steepest,
+      rampsMm: [before >= 1 ? before : 0, after >= 1 ? after : 0]
+    };
+  }
+  function index2(model, id2) {
+    return model.nodes.findIndex((n3) => n3.id === id2);
+  }
+
+  // app/freeform-exact-ui.ts
+  var F2 = core_exports;
+  var FF4 = F2.FreeForm;
+  var NS2 = "http://www.w3.org/2000/svg";
+  var num = (v) => String(Number(v.toFixed(Math.abs(v - Math.round(v)) < 0.05 ? 0 : 1)));
+  var esc2 = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  function init3(h) {
+    const $5 = (id2) => document.getElementById(id2), el4 = (tag, attrs2 = {}, text2) => {
+      const e = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs2)) e.setAttribute(k, v);
+      if (text2) e.textContent = text2;
+      return e;
+    };
+    let showDimensions = true;
+    try {
+      showDimensions = localStorage.getItem("slotforge.ff-dimensions.v1") !== "false";
+    } catch {
+    }
+    const folder = el4("details", { class: "catalogue-folder ff-exact", id: "ff-exact" });
+    folder.innerHTML = `<summary>Add pieces by size</summary><div class="ff-folder-content">
+  <p class="fine" id="ff-exact-note">Each piece carries on from the end of the drawing, like sketching with dimensions in CAD.</p>
+  <div class="form-grid" id="ff-exact-start"><label title="Where the first piece starts, across the table">X \xB7 mm<input id="ff-exact-x" type="number" step="any"></label><label title="Where the first piece starts, down the table">Y \xB7 mm<input id="ff-exact-y" type="number" step="any"></label><label>Heading \xB0<input id="ff-exact-heading" type="number" step="any" value="0" title="0 points right, 90 down, 180 left, 270 up"></label></div>
+  <div class="ff-exact-row"><label>Length \xB7 mm<input id="ff-exact-length" type="number" min="1" step="any" value="500"></label><button type="button" class="btn small" id="ff-add-straight">Add straight</button></div>
+  <div class="ff-exact-row"><label>Radius \xB7 mm<input id="ff-exact-radius" type="number" min="10" step="any" value="500"></label><label>Angle \xB7 \xB0<input id="ff-exact-angle" type="number" min="1" max="360" step="any" value="90"></label></div>
+  <div class="ff-exact-row"><div class="ff-seg" id="ff-exact-turn" role="group" aria-label="Corner turns"><button type="button" data-turn="left" aria-pressed="false">Left</button><button type="button" data-turn="right" aria-pressed="true">Right</button></div><button type="button" class="btn small" id="ff-add-corner">Add corner</button></div>
+  <p class="fine">Close loop joins the last piece to the first. Click a dimension on the drawing to change it.</p></div>`;
+    const pointsPanel = $5("ff-panel-points");
+    pointsPanel.querySelector("h3").after(folder);
+    let turn2 = "right";
+    for (const b of folder.querySelectorAll("#ff-exact-turn button"))
+      b.onclick = () => {
+        turn2 = b.dataset.turn;
+        for (const o of folder.querySelectorAll("#ff-exact-turn button")) o.setAttribute("aria-pressed", String(o === b));
+      };
+    const value = (id2) => {
+      const v = $5(id2).value.trim();
+      if (v === "")
+        throw Error("Enter a number for " + ($5(id2).parentElement.firstChild.textContent || "").trim() + ".");
+      return Number(v);
+    };
+    const start4 = () => {
+      const s = h.get();
+      return s.model.nodes.length ? null : { p: [value("ff-exact-x"), value("ff-exact-y")], headingDeg: value("ff-exact-heading") };
+    };
+    const run2 = (fn) => {
+      try {
+        h.apply(fn());
+      } catch (e) {
+        h.error(e);
+      }
+    };
+    $5("ff-add-straight").onclick = () => run2(() => addStraight(h.get().model, value("ff-exact-length"), start4()));
+    $5("ff-add-corner").onclick = () => run2(() => addCorner(h.get().model, value("ff-exact-radius"), value("ff-exact-angle"), turn2, start4()));
+    for (const id2 of ["ff-exact-length", "ff-exact-radius", "ff-exact-angle"])
+      $5(id2).addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        $5(id2 === "ff-exact-length" ? "ff-add-straight" : "ff-add-corner").click();
+      });
+    const toolbar = document.querySelector(".ff-toolbar"), toggle3 = el4("button", {
+      type: "button",
+      class: "btn toggle",
+      id: "ff-dimensions",
+      title: "Show the length of each straight and the radius and angle of each corner. Click one to change it."
+    });
+    toggle3.textContent = "Dimensions";
+    ($5("ff-snap") || toolbar.lastElementChild)?.before(toggle3);
+    toggle3.onclick = () => {
+      showDimensions = !showDimensions;
+      try {
+        localStorage.setItem("slotforge.ff-dimensions.v1", String(showDimensions));
+      } catch {
+      }
+      h.render();
+    };
+    let cache6 = null;
+    const piecesOf = (m) => {
+      const key = JSON.stringify([m.closed, m.nodes.map((n3) => [n3.p, n3.in, n3.out])]);
+      if (cache6?.key !== key) cache6 = { key, list: pieces(m) };
+      return cache6.list;
+    };
+    const stage = document.querySelector(".ff-stage"), editor = el4("form", { class: "ff-dim-edit", id: "ff-dim-edit", hidden: "" });
+    editor.innerHTML = '<label><span id="ff-dim-label">Length \xB7 mm</span><input id="ff-dim-value" type="number" step="any"></label><button class="btn small primary" type="submit">Set</button><button class="btn small ghost" type="button" id="ff-dim-cancel" aria-label="Cancel">\xD7</button><p class="error" id="ff-dim-error" role="alert" hidden></p>';
+    stage.append(editor);
+    let editing = null;
+    const closeEditor = () => {
+      editor.hidden = true;
+      $5("ff-dim-error").hidden = true;
+      editing = null;
+    };
+    $5("ff-dim-cancel").onclick = closeEditor;
+    editor.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        closeEditor();
+      }
+    });
+    editor.onsubmit = (e) => {
+      e.preventDefault();
+      if (!editing) return;
+      try {
+        const v = Number($5("ff-dim-value").value), m = h.get().model, out = editing.kind === "straight" ? setLength(m, editing.index, v) : setRadius(m, editing.index, v);
+        closeEditor();
+        h.apply(out.model, out.notes.join(" "));
+      } catch (err) {
+        $5("ff-dim-error").hidden = false;
+        $5("ff-dim-error").textContent = err.message;
+      }
+    };
+    const svg7 = document.getElementById("ff-canvas");
+    svg7.addEventListener(
+      "pointerdown",
+      (e) => {
+        const target = e.target.closest("[data-dim]");
+        if (!target || e.button !== 0) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const index = Number(target.dataset.dim), piece = piecesOf(h.get().model)[index];
+        if (!piece) return;
+        editing = { index, kind: piece.kind };
+        $5("ff-dim-label").textContent = piece.kind === "straight" ? "Straight length \xB7 mm" : "Corner radius \xB7 mm";
+        const input = $5("ff-dim-value");
+        input.value = num(piece.kind === "straight" ? piece.lengthMm : piece.radiusMm);
+        const r2 = stage.getBoundingClientRect();
+        editor.style.left = Math.max(8, Math.min(r2.width - 260, e.clientX - r2.left + 8)) + "px";
+        editor.style.top = Math.max(8, Math.min(r2.height - 60, e.clientY - r2.top + 8)) + "px";
+        editor.hidden = false;
+        $5("ff-dim-error").hidden = true;
+        input.focus();
+        input.select();
+      },
+      true
+    );
+    const dialog3 = el4("dialog", { id: "ff-exact-dialog", class: "design-tool-dialog" });
+    document.body.append(dialog3);
+    function open6(title) {
+      dialog3.replaceChildren();
+      const header = el4("div", { class: "dialog-heading" });
+      header.append(el4("h2", {}, title));
+      const close2 = el4("button", { class: "btn", type: "button", "aria-label": "Close" }, "\xD7");
+      close2.onclick = () => dialog3.close();
+      header.append(close2);
+      const body = el4("div", { class: "design-tool-body" });
+      dialog3.append(header, body);
+      dialog3.showModal();
+      return body;
+    }
+    function field(body, label, input) {
+      const l = el4("label", { class: "field" }, label);
+      l.append(input);
+      body.append(l);
+      return input;
+    }
+    function sectionHeight() {
+      const s = h.get();
+      if (s.model.nodes.length < 2) throw Error("Draw the track first.");
+      const body = open6("Raise a section"), order = s.model.nodes.map((n3) => n3.id), chosen = s.selectedIds.filter((id2) => order.includes(id2)).sort((a, b) => order.indexOf(a) - order.indexOf(b)), startSel = field(body, "From point", el4("select", { id: "ff-lift-start" })), endSel = field(body, "To point (in drawing direction)", el4("select", { id: "ff-lift-end" }));
+      for (const select of [startSel, endSel])
+        s.model.nodes.forEach(
+          (n3, i) => select.append(new Option("Point " + (i + 1) + " \xB7 " + num(n3.heightMm || 0) + " mm", n3.id))
+        );
+      const first = chosen[0] || s.selected || order[0], firstIndex = order.indexOf(first);
+      startSel.value = first;
+      endSel.value = chosen.length > 1 ? chosen.at(-1) : order[(firstIndex + 1) % order.length];
+      const height2 = field(
+        body,
+        "Height of the section \xB7 mm",
+        el4("input", { id: "ff-lift-height", type: "number", step: "any", value: "120" })
+      ), slope = field(
+        body,
+        "Steepest ramp \xB7 %",
+        el4("input", { id: "ff-lift-slope", type: "number", min: "0.5", max: "30", step: "any", value: "6" })
+      );
+      body.append(
+        el4(
+          "p",
+          { class: "fine" },
+          "The section between the two points sits level at this height. Circuit adds a smooth ramp on each side, long enough to stay under the steepest slope. Shift-click two points on the drawing to choose them."
+        )
+      );
+      const note = el4("p", { class: "fine", role: "status", id: "ff-lift-note" });
+      body.append(note);
+      let proposed = null;
+      for (const input of [startSel, endSel, height2, slope]) input.oninput = () => proposed = null;
+      const preview4 = () => {
+        proposed = lift(h.get().model, startSel.value, endSel.value, Number(height2.value), Number(slope.value));
+        const [a, b] = proposed.rampsMm;
+        note.textContent = "Ramps of " + num(a) + " mm before and " + num(b) + " mm after; steepest " + proposed.steepestPct.toFixed(1) + "%. " + (FF4.definition(proposed.model, h.get().profile).geometry.valid ? "The drawing passes its checks." : "The drawing still needs attention: see Checks.");
+      };
+      const actions = el4("div", { class: "ff-actions" }), previewButton = el4("button", { class: "btn", type: "button", id: "ff-lift-preview" }, "Preview"), applyButton = el4("button", { class: "btn primary", type: "button", id: "ff-lift-apply" }, "Apply height");
+      actions.append(previewButton, applyButton);
+      body.append(actions);
+      const guard = (fn) => () => {
+        try {
+          fn();
+        } catch (e) {
+          note.textContent = e.message;
+          note.setAttribute("role", "alert");
+          proposed = null;
+        }
+      };
+      previewButton.onclick = guard(preview4);
+      applyButton.onclick = guard(() => {
+        if (!proposed) preview4();
+        const p = proposed;
+        dialog3.close();
+        h.apply(
+          p.model,
+          "Section raised to " + num(Number(height2.value)) + " mm; steepest ramp " + p.steepestPct.toFixed(1) + "%.",
+          p.splits
+        );
+      });
+    }
+    const shape5 = document.querySelector(".ff-shape");
+    const liftButton = el4(
+      "button",
+      {
+        type: "button",
+        class: "btn",
+        id: "ff-section-height",
+        title: "Raise a section to a height, with ramps either side"
+      },
+      "Height\u2026"
+    );
+    liftButton.onclick = () => {
+      try {
+        sectionHeight();
+      } catch (e) {
+        h.error(e);
+      }
+    };
+    shape5?.append(liftButton);
+    function importDxf() {
+      const body = open6("Import a DXF sketch"), file = field(
+        body,
+        "DXF file (in Fusion: right-click the sketch, Save As DXF)",
+        el4("input", { id: "ff-dxf-file", type: "file", accept: ".dxf,application/dxf,image/vnd.dxf" })
+      ), details2 = el4("div", { id: "ff-dxf-details", hidden: "" }), note = el4("p", { class: "fine", role: "status", id: "ff-dxf-note" });
+      body.append(details2, note);
+      file.onchange = async () => {
+        const f = file.files?.[0];
+        if (!f) return;
+        try {
+          if (f.size > 30 * 1024 * 1024) throw Error("That file is over 30 MB. Save just the track sketch as DXF.");
+          show3(await f.text(), body, details2, note);
+        } catch (e) {
+          note.textContent = e.message;
+        }
+      };
+      return { body, details: details2, note };
+    }
+    function show3(text2, body, details2, note) {
+      const drawing = parse(text2);
+      details2.hidden = false;
+      details2.replaceChildren();
+      const units = field(details2, "Drawing units", el4("select", { id: "ff-dxf-units" }));
+      for (const [label, mm2] of [
+        ["Millimetres", 1],
+        ["Centimetres", 10],
+        ["Metres", 1e3],
+        ["Inches", 25.4]
+      ])
+        units.append(new Option(label, String(mm2)));
+      units.value = String(drawing.unitMm);
+      if (!units.value) units.value = "1";
+      const pathSel = field(details2, "Drawn lane", el4("select", { id: "ff-dxf-path" })), grid = el4("div", { class: "form-grid" });
+      details2.append(grid);
+      const lanes2 = field(
+        grid,
+        "Lanes",
+        el4("input", { id: "ff-dxf-lanes", type: "number", min: "1", max: "8", step: "1" })
+      ), spacing2 = field(
+        grid,
+        "Lane spacing \xB7 mm",
+        el4("input", { id: "ff-dxf-spacing", type: "number", min: "10", max: "300", step: "any" })
+      ), sideSel = field(details2, "Other lanes go", el4("select", { id: "ff-dxf-side" }));
+      sideSel.append(new Option("Right of the drawn lane", "1"), new Option("Left of the drawn lane", "-1"));
+      const fitLabel = el4("label", { class: "check" }), fit2 = el4("input", { type: "checkbox", id: "ff-dxf-fit" });
+      fitLabel.append(fit2, " Make the table fit the drawing (100 mm all round)");
+      details2.append(fitLabel);
+      const picture2 = document.createElementNS(NS2, "svg");
+      picture2.classList.add("tool-preview");
+      picture2.id = "ff-dxf-preview";
+      details2.append(picture2);
+      let paths = [], track3 = null;
+      const skipped = Object.entries(drawing.skipped).map(([k, v]) => v + " " + k.toLowerCase()).join(", ");
+      const read5 = () => {
+        const k = Number(units.value);
+        paths = chain2(drawing.segments.map((s) => scale(s, k)));
+        track3 = track2(paths);
+        pathSel.replaceChildren();
+        paths.forEach((p, i) => {
+          const lane = track3?.lanes.includes(i);
+          pathSel.append(
+            new Option(
+              "Path " + (i + 1) + " \xB7 " + (p.closed ? "closed" : "open") + " \xB7 " + (p.lengthMm / 1e3).toFixed(2) + " m" + (lane ? " \xB7 lane " + (track3.lanes.indexOf(i) + 1) + " of the track" : ""),
+              String(i)
+            )
+          );
+        });
+        pathSel.value = String(track3 ? track3.lanes[0] : 0);
+        choose();
+      };
+      const choose = () => {
+        const i = Number(pathSel.value), s = h.get();
+        if (track3 && track3.lanes.includes(i)) {
+          const l = lanesFor(paths, track3.lanes, i);
+          lanes2.value = String(Math.min(8, l.laneCount));
+          sideSel.value = String(l.side);
+          spacing2.value = num(track3.spacingMm);
+        } else {
+          lanes2.value = String(s.model.laneCount || 1);
+          spacing2.value = num(s.profile.laneSpacingMm);
+        }
+        const b = bounds3(track3 ? track3.lanes.map((k) => paths[k]) : [paths[i]]);
+        fit2.checked = b[2] + 200 > s.table.lengthMm || b[3] + 200 > s.table.widthMm;
+        draw6();
+        const found = track3 ? "Found a " + track3.lanes.length + "-lane track, lanes " + num(track3.spacingMm) + " mm apart. " : "No set of parallel lanes found: choose the path to draw from. ";
+        note.textContent = found + (b[2] / 1e3).toFixed(2) + " \xD7 " + (b[3] / 1e3).toFixed(2) + " m. " + (drawing.unitsKnown ? "" : "The file does not say its units: check them. ") + (skipped ? "Skipped " + skipped + ". " : "") + (paths[i].segments.some((x) => x.za || x.zb) ? "Heights come from the sketch." : "Set heights after importing (Height\u2026).");
+      };
+      const draw6 = () => {
+        const b = bounds3(paths), pad = Math.max(b[2], b[3]) * 0.04 + 10, u = Math.max(b[2], b[3]) / 400;
+        picture2.setAttribute("viewBox", [b[0] - pad, b[1] - pad, b[2] + 2 * pad, b[3] + 2 * pad].join(" "));
+        const i = Number(pathSel.value);
+        picture2.innerHTML = paths.map((p, k) => {
+          const pts = sample2(p, Math.max(2, u * 2));
+          const colour = k === i ? "#168dbb" : track3?.lanes.includes(k) ? "#7fc4e2" : "var(--muted)";
+          return '<path fill="none" stroke="' + colour + '" stroke-width="' + (k === i ? 2.5 : 1.2) * u + '" d="M' + pts.map((q) => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L") + (p.closed ? "Z" : "") + '"/>';
+        }).join("");
+      };
+      units.onchange = () => {
+        try {
+          read5();
+        } catch (e) {
+          note.textContent = e.message;
+        }
+      };
+      pathSel.onchange = choose;
+      read5();
+      let go = body.querySelector("#ff-dxf-import");
+      if (!go) {
+        go = el4(
+          "button",
+          { class: "btn primary", type: "button", id: "ff-dxf-import" },
+          "Import as the drawing"
+        );
+        body.append(go);
+      }
+      go.onclick = () => {
+        try {
+          const s = h.get(), i = Number(pathSel.value), count = Number(lanes2.value), side = Number(sideSel.value), gap = Number(spacing2.value);
+          if (!Number.isInteger(count) || count < 1 || count > 8) throw Error("Choose 1\u20138 lanes.");
+          let reference2 = 1;
+          if (track3 && track3.lanes.includes(i)) {
+            const l = lanesFor(paths, track3.lanes, i);
+            reference2 = side === l.side ? l.referenceLane : count + 1 - l.referenceLane;
+          } else if (side === -1) reference2 = 1;
+          reference2 = Math.max(1, Math.min(count, reference2));
+          const group3 = track3 && track3.lanes.includes(i) ? track3.lanes.map((k) => paths[k]) : [paths[i]], b = bounds3(group3), size = fit2.checked ? { lengthMm: Math.ceil(b[2] + 200), widthMm: Math.ceil(b[3] + 200) } : null, table2 = size ? { ...s.table, ...size } : s.table, move = [table2.x + table2.lengthMm / 2 - (b[0] + b[2] / 2), table2.y + table2.widthMm / 2 - (b[1] + b[3] / 2)], model = fromPath(paths[i], { laneCount: count, referenceLane: reference2, side }, move);
+          dialog3.close();
+          h.imported(model, gap, size);
+        } catch (e) {
+          note.textContent = e.message;
+          note.setAttribute("role", "alert");
+        }
+      };
+    }
+    const startActions = document.querySelector(".ff-start-actions"), startImport = el4(
+      "button",
+      {
+        class: "btn",
+        type: "button",
+        id: "ff-start-dxf",
+        title: "Start from a sketch saved as DXF in Fusion or another CAD program"
+      },
+      "Import DXF\u2026"
+    );
+    startImport.onclick = importDxf;
+    startActions?.append(startImport);
+    const menuHost = document.querySelector(".ff-design-menu > div");
+    if (menuHost) {
+      const item = el4(
+        "button",
+        { class: "btn", type: "button", id: "ff-menu-dxf", title: "Replaces the drawing; Undo brings it back" },
+        "Import DXF\u2026"
+      );
+      item.onclick = () => {
+        document.querySelector(".ff-design-menu").open = false;
+        importDxf();
+      };
+      menuHost.append(item);
+    }
+    return {
+      /** Dimension labels and crossing clearances for the canvas (u = millimetres per screen pixel). */
+      render(d, u) {
+        const s = h.get(), m = s.model, closed = m.closed;
+        toggle3.setAttribute("aria-pressed", String(showDimensions));
+        const startShown = !m.nodes.length;
+        $5("ff-exact-start").hidden = !startShown;
+        if (startShown && $5("ff-exact-x").value === "") {
+          $5("ff-exact-x").value = String(
+            Math.round(s.table.x + Math.min(800, s.table.lengthMm / 4))
+          );
+          $5("ff-exact-y").value = String(
+            Math.round(s.table.y + Math.min(300, s.table.widthMm / 6))
+          );
+        }
+        for (const id2 of ["ff-add-straight", "ff-add-corner"]) $5(id2).disabled = closed;
+        $5("ff-exact-note").textContent = closed ? "The loop is closed. Reopen it to add pieces, or click a dimension to change it." : startShown ? "Choose where the first piece starts and which way it heads, then add pieces one after another." : "Each piece carries on from the end of the drawing, like sketching with dimensions in CAD.";
+        let out = "";
+        const g = d.geometry, label = (x, y, text2, colour, attrs2 = "") => '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" font-size="' + (12 * u).toFixed(2) + '" text-anchor="middle" dominant-baseline="middle" fill="' + colour + '" stroke="#fffaf0" stroke-opacity=".92" stroke-width="' + (4 * u).toFixed(2) + '" paint-order="stroke" font-weight="600" ' + attrs2 + ">" + esc2(text2) + "</text>";
+        if (showDimensions && m.nodes.length > 1) {
+          const list3 = piecesOf(m), n3 = m.nodes.length, spread = (m.laneCount - 1) * s.profile.laneSpacingMm / 2 + 40 * u;
+          for (const [i, p] of list3.entries()) {
+            const a = m.nodes[p.first].p;
+            const next = m.nodes[(p.first + 1) % n3].p, dx = next[0] - a[0], dy = next[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l;
+            out += '<line x1="' + (a[0] - nx * 10 * u).toFixed(1) + '" y1="' + (a[1] - ny * 10 * u).toFixed(1) + '" x2="' + (a[0] + nx * 10 * u).toFixed(1) + '" y2="' + (a[1] + ny * 10 * u).toFixed(1) + '" stroke="#7a5af8" stroke-width="' + (1.5 * u).toFixed(2) + '" pointer-events="none"/>';
+            if (p.lengthMm / u < 36) continue;
+            const off = p.kind === "straight" ? spread : Math.min(p.radiusMm * 0.5, spread + 30 * u), x = p.mid[0] + p.side[0] * off, y = p.mid[1] + p.side[1] * off, text2 = p.kind === "straight" ? num(p.lengthMm) : "R" + num(p.radiusMm) + " \xB7 " + num(Math.abs(p.sweepDeg)) + "\xB0";
+            out += label(
+              x,
+              y,
+              text2,
+              "#5b21b6",
+              'data-dim="' + i + '" class="ff-dim" role="button" tabindex="0" aria-label="' + (p.kind === "straight" ? "Straight " + text2 + " mm" : "Corner " + text2) + ', click to change"'
+            );
+          }
+        }
+        for (const w of (g.warnings || []).filter((w2) => w2.code === "overpass" && w2.point && w2.gapMm !== void 0))
+          out += label(
+            w.point[0],
+            w.point[1] - 24 * u,
+            "Bridge \xB7 " + num(w.gapMm) + " mm clear",
+            "#166534",
+            'pointer-events="none"'
+          );
+        for (const issue of (g.issues || []).filter((i) => i.code === "crossing" && i.point)) {
+          out += '<circle cx="' + issue.point[0].toFixed(1) + '" cy="' + issue.point[1].toFixed(1) + '" r="' + (14 * u).toFixed(2) + '" fill="none" stroke="#d92d20" stroke-width="' + (2.5 * u).toFixed(2) + '" pointer-events="none"/>';
+          out += label(
+            issue.point[0],
+            issue.point[1] - 26 * u,
+            issue.gapMm !== void 0 && issue.gapMm > 0 ? "Too low \xB7 " + num(issue.gapMm) + " mm clear, needs " + num(issue.requiredMm || 0) : "Crossing at one height \xB7 raise one side (Height\u2026)",
+            "#b42318",
+            'pointer-events="none"'
+          );
+        }
+        return out;
+      },
+      /** For the tests: reads DXF text into the import dialog as if a file was chosen. */
+      importText(text2) {
+        const { body, details: details2, note } = importDxf();
+        show3(text2, body, details2, note);
       }
     };
   }
@@ -7867,8 +9021,8 @@
   var isOpen = () => !!open3;
 
   // app/freeform-editor.ts
-  function init3(h) {
-    const F4 = core_exports, FF3 = F4.FreeForm, R2 = F4.Routed, $5 = (id2) => document.getElementById(id2), NS3 = "http://www.w3.org/2000/svg";
+  function init4(h) {
+    const F5 = core_exports, FF5 = F5.FreeForm, R2 = F5.Routed, $5 = (id2) => document.getElementById(id2), NS4 = "http://www.w3.org/2000/svg";
     const entry = document.createElement("button");
     entry.id = "freeform-open";
     entry.className = "btn";
@@ -7988,7 +9142,7 @@
         boardMode: (active2) => {
           for (const id2 of ["ff-table-length", "ff-table-width"]) $5(id2).readOnly = active2;
         },
-        track: () => model ? '<g transform="translate(' + -table2.x + " " + -table2.y + ')">' + FF3.draw(FF3.definition(model, profile)) + "</g>" : ""
+        track: () => model ? '<g transform="translate(' + -table2.x + " " + -table2.y + ')">' + FF5.draw(FF5.definition(model, profile)) + "</g>" : ""
       }
     );
     for (const id2 of ["ff-table-length", "ff-table-width"]) $5(id2).addEventListener("input", tableShape.render);
@@ -8014,7 +9168,7 @@
       l.append(input);
       $5("ff-profile").append(l);
     }
-    let planning = F4.Planning.validate(), advanced = null;
+    let planning = F5.Planning.validate(), advanced = null, exact = null;
     let editorOffset = [0, 0], model = null, profile = null, table2 = null, source2 = null, mark2 = null, selected = null, selectedIds = [], lastDrawDown = null, mode2 = "draw", view = { x: 0, y: 0, w: 3400, h: 2e3 }, gesture = null, dragFrame = 0, referenceLayer = null, space = false, history = [], future = [], draft = null, pendingSqueeze = null;
     let snapOn = false;
     try {
@@ -8023,11 +9177,11 @@
     }
     const SNAP_MM = 10, snap3 = (p) => snapOn ? p.map((v) => Math.round(v / SNAP_MM) * SNAP_MM) : p;
     const svg7 = $5("ff-canvas"), create3 = (tag, attrs2, parent) => {
-      const el4 = document.createElementNS(NS3, tag);
+      const el4 = document.createElementNS(NS4, tag);
       for (const [k, v] of Object.entries(attrs2)) el4.setAttribute(k, v);
       parent?.append(el4);
       return el4;
-    }, node2 = () => model.nodes.find((n3) => n3.id === selected), snapshot = () => F4.Planning.snapshotText({
+    }, node2 = () => model.nodes.find((n3) => n3.id === selected), snapshot = () => F5.Planning.snapshotText({
       model,
       planning,
       profile,
@@ -8051,9 +9205,9 @@
       $5("ff-error").textContent = e.message || String(e);
     }
     function restore3(raw) {
-      const s = F4.Planning.snapshotValue(raw);
+      const s = F5.Planning.snapshotValue(raw);
       ({ model, profile, table: table2, mark: mark2, selected } = s);
-      planning = F4.Planning.validate(s.planning);
+      planning = F5.Planning.validate(s.planning);
       mode2 = s.mode || "edit";
       selectedIds = s.selectedIds || [];
       $5("ff-name").value = s.name;
@@ -8096,7 +9250,7 @@
       if (!model) return;
       $5("ff-origin").hidden = !editorOffset.some(Boolean);
       $5("ff-origin").textContent = "Editing origin: " + editorOffset.map((v) => Number(v.toFixed(1))).join(", ") + " mm in the builder. Point coordinates below are relative to this origin.";
-      const elevation = F4.Elevation.settings(model.elevation, profile.boardThicknessMm);
+      const elevation = F5.Elevation.settings(model.elevation, profile.boardThicknessMm);
       $5("ff-deck").value = String(elevation.thicknessMm);
       $5("ff-clearance").value = String(elevation.clearanceMm);
       $5("ff-count").value = String(model.laneCount);
@@ -8130,11 +9284,11 @@
     }
     function render2() {
       if (!model) return;
-      draft = FF3.definition(model, profile);
+      draft = FF5.definition(model, profile);
       const g = draft.geometry, scene = $5("ff-scene"), handles = $5("ff-nodes"), u = view.w / Math.max(1, svg7.clientWidth);
       scene.replaceChildren();
       handles.replaceChildren();
-      const markup = F4.Planning.image(planning);
+      const markup = F5.Planning.image(planning);
       if (!referenceLayer || referenceLayer.markup !== markup) {
         referenceLayer = document.createElementNS("http://www.w3.org/2000/svg", "g");
         referenceLayer.innerHTML = markup;
@@ -8166,14 +9320,15 @@
       );
       label2.textContent = R2.Table.description(table2);
       const body = create3("g", {}, scene);
-      body.innerHTML = FF3.draw(draft);
+      body.innerHTML = FF5.draw(draft);
       const planningLayer = create3(
         "g",
         { transform: "translate(" + -editorOffset[0] + " " + -editorOffset[1] + ")", "pointer-events": "none" },
         scene
       );
-      planningLayer.innerHTML = F4.Planning.draw(planning);
+      planningLayer.innerHTML = F5.Planning.draw(planning);
       if (advanced) create3("g", { "pointer-events": "none" }, scene).innerHTML = advanced.render(draft);
+      if (exact) create3("g", { class: "ff-exact-layer" }, handles).innerHTML = exact.render(draft, u);
       if (g.referenceSvgPath)
         create3(
           "path",
@@ -8189,7 +9344,7 @@
         );
       if (model.nodes.length > 1) {
         try {
-          const q = R2.Spline.evaluate(FF3.controls(model, 0), 0.2);
+          const q = R2.Spline.evaluate(FF5.controls(model, 0), 0.2);
           create3(
             "path",
             {
@@ -8260,7 +9415,7 @@
           );
           z2.textContent = Number(n4.heightMm.toFixed(1)) + " mm";
         }
-        const dot = create3(
+        const dot2 = create3(
           "circle",
           {
             cx: n4.p[0],
@@ -8276,7 +9431,7 @@
           },
           handles
         );
-        dot.addEventListener("keydown", (e) => {
+        dot2.addEventListener("keydown", (e) => {
           if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
           e.preventDefault();
           selected = n4.id;
@@ -8285,7 +9440,7 @@
           act(() => {
             const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], step3 = e.shiftKey ? 10 : 1;
             node2().p = node2().p.map((v, k) => Math.max(-5e4, Math.min(5e4, v + delta[k] * step3)));
-            model = FF3.automatic(model);
+            model = FF5.automatic(model);
           });
           [...handles.querySelectorAll("[data-node]")].find((el4) => el4.dataset.node === n4.id && !el4.dataset.handle)?.focus({ preventScroll: true });
         });
@@ -8399,7 +9554,7 @@
         p.textContent = "Lane " + (i + 1) + ": " + (lane.lengthMm / 1e3).toFixed(3) + " m" + (model.closed ? "" : " \xB7 open path");
         $5("ff-lengths").append(p);
       }
-      const checks3 = FF3.check(draft, table2);
+      const checks3 = FF5.check(draft, table2);
       $5("ff-check-summary").textContent = checks3.length ? checks3.length + " check" + (checks3.length === 1 ? "" : "s") + " to review." : "No issues found in the current checks.";
       $5("ff-checks-badge").hidden = !checks3.length;
       $5("ff-checks-badge").textContent = checks3.length || "";
@@ -8459,7 +9614,7 @@
     function open6(existing) {
       const state2 = h.get();
       if (existing?.locked) throw Error("Unlock this FreeForm circuit before editing.");
-      planning = F4.Planning.validate(state2.planning);
+      planning = F5.Planning.validate(state2.planning);
       source2 = existing || null;
       const d = source2 ? state2.defs[source2.definitionId] : null;
       profile = R2.settings({
@@ -8467,8 +9622,8 @@
         ...!d ? { laneCount: 1 } : {},
         constructionMode: "table"
       });
-      const frame = d ? FF3.editingFrame(d.parameters.freeform, source2) : {
-        model: FF3.empty(profile.laneCount),
+      const frame = d ? FF5.editingFrame(d.parameters.freeform, source2) : {
+        model: FF5.empty(profile.laneCount),
         offset: state2.table && [state2.table.x, state2.table.y].some((v) => Math.abs(v) > 4e4) ? [state2.table.x, state2.table.y] : [0, 0]
       };
       model = frame.model;
@@ -8480,7 +9635,7 @@
       table2.x -= editorOffset[0];
       table2.y -= editorOffset[1];
       baseKey = builderKey();
-      mark2 = d && state2.state.startFinish?.pieceId === source2.id ? FF3.locate(d, state2.state.startFinish.fraction) : null;
+      mark2 = d && state2.state.startFinish?.pieceId === source2.id ? FF5.locate(d, state2.state.startFinish.fraction) : null;
       history = [];
       future = [];
       $5("ff-name").value = d ? state2.title : "My FreeForm circuit";
@@ -8497,15 +9652,15 @@
     }
     function enter() {
       const changedBuilder = editorActive && builderKey() !== baseKey, dirty = editorActive && documentSnapshot() !== cleanSnapshot;
-      const note = $5("ff-context-note");
-      note.hidden = !(changedBuilder && dirty);
-      note.textContent = changedBuilder && dirty ? "The builder track has changed. Your unsaved FreeForm draft is kept here. Save it to replace the builder track, or Discard drawing and reopen FreeForm to edit the current track." : "";
+      const note2 = $5("ff-context-note");
+      note2.hidden = !(changedBuilder && dirty);
+      note2.textContent = changedBuilder && dirty ? "The builder track has changed. Your unsaved FreeForm draft is kept here. Save it to replace the builder track, or Discard drawing and reopen FreeForm to edit the current track." : "";
       if (editorActive && (!changedBuilder || dirty)) {
         updateView();
         render2();
         return;
       }
-      const s = h.get(), p = s.items.length === 1 && s.defs[s.items[0].definitionId].parameters.type === FF3.TYPE ? s.items[0] : null;
+      const s = h.get(), p = s.items.length === 1 && s.defs[s.items[0].definitionId].parameters.type === FF5.TYPE ? s.items[0] : null;
       try {
         open6(p);
       } catch (e) {
@@ -8535,8 +9690,8 @@
         finish3(false);
         const name2 = $5("ff-name").value.trim();
         if (!name2 || name2.length > 100) throw Error("Enter a track name.");
-        F4.validateSpaceGuide(table2);
-        FF3.validate(model);
+        F5.validateSpaceGuide(table2);
+        FF5.validate(model);
         const commit = (useSource) => {
           h.apply(
             model,
@@ -8559,17 +9714,17 @@
     };
     for (const tool of ["draw", "edit", "insert"]) $5("ff-" + tool).onclick = () => chooseTool(tool);
     $5("ff-close").onclick = () => act(() => {
-      model = FF3.close(model);
+      model = FF5.close(model);
       mode2 = "edit";
     });
     $5("ff-reopen").onclick = () => act(() => {
       model = { ...model, closed: false };
-      model = FF3.automatic(model);
+      model = FF5.automatic(model);
       mode2 = "draw";
     });
     $5("ff-count").oninput = refs;
     $5("ff-generate").onclick = () => act(() => {
-      model = FF3.configure(
+      model = FF5.configure(
         model,
         Number($5("ff-count").value),
         Number($5("ff-reference").value),
@@ -8579,7 +9734,7 @@
       profile = R2.settings({ ...profile, laneCount: model.laneCount, laneSpacingMm: spacing2 });
     });
     $5("ff-elevation-settings").onclick = () => act(() => {
-      model.elevation = F4.Elevation.settings({
+      model.elevation = F5.Elevation.settings({
         version: 1,
         startMm: 0,
         endMm: 0,
@@ -8593,7 +9748,7 @@
       render2();
     };
     $5("ff-set-height").onclick = () => act(() => {
-      const value = F4.Elevation.height(number2("ff-height")), ids2 = new Set(selectedIds.length ? selectedIds : [selected]);
+      const value = F5.Elevation.height(number2("ff-height")), ids2 = new Set(selectedIds.length ? selectedIds : [selected]);
       if (model.nodes.some((n3) => ids2.has(n3.id) && n3.locked))
         throw Error("Unlock selected points before changing height.");
       for (const n3 of model.nodes) if (ids2.has(n3.id)) n3.heightMm = value;
@@ -8608,7 +9763,7 @@
     };
     $5("ff-squeeze-apply").onclick = () => act(() => {
       const n3 = node2();
-      n3.squeeze = FF3.squeeze(
+      n3.squeeze = FF5.squeeze(
         {
           ...$5("ff-squeeze-mode").value === "spread" ? { version: 2, mode: "spread" } : { version: 1 },
           spacingMm: number2("ff-squeeze-spacing"),
@@ -8616,7 +9771,7 @@
         },
         model.laneCount
       );
-      FF3.parameters(model, profile);
+      FF5.parameters(model, profile);
     });
     $5("ff-squeeze-remove").onclick = () => act(() => {
       delete node2().squeeze;
@@ -8626,7 +9781,7 @@
       for (const n3 of model.nodes) delete n3.squeeze;
     });
     $5("ff-reverse").onclick = () => act(() => {
-      model = FF3.reverseNumbers(model);
+      model = FF5.reverseNumbers(model);
     });
     $5("ff-construction").onclick = () => act(() => {
       profile = R2.settings({
@@ -8636,8 +9791,8 @@
       });
       const next = { ...table2, lengthMm: number2("ff-table-length"), widthMm: number2("ff-table-width") };
       delete next.shape;
-      const shape4 = tableShape.read();
-      table2 = F4.validateSpaceGuide({ ...next, ...shape4 ? { shape: shape4 } : {} });
+      const shape5 = tableShape.read();
+      table2 = F5.validateSpaceGuide({ ...next, ...shape5 ? { shape: shape5 } : {} });
     });
     function number2(id2) {
       const value = $5(id2).value.trim();
@@ -8645,14 +9800,14 @@
       return Number(value);
     }
     $5("ff-oval").onclick = () => act(() => {
-      model = FF3.oval(profile);
+      model = FF5.oval(profile);
       mark2 = null;
       selected = null;
       selectedIds = [];
       mode2 = "edit";
     });
     $5("ff-eight").onclick = () => act(() => {
-      model = FF3.figureEight(profile, table2);
+      model = FF5.figureEight(profile, table2);
       mark2 = null;
       selected = null;
       selectedIds = [];
@@ -8674,19 +9829,19 @@
     $5("ff-position").onclick = () => act(() => {
       const n3 = node2();
       n3.p = [number2("ff-x"), number2("ff-y")];
-      FF3.validate(model);
-      model = FF3.automatic(model);
+      FF5.validate(model);
+      model = FF5.automatic(model);
     });
     $5("ff-smooth").onclick = () => act(() => {
       node2().mode = "auto";
-      model = FF3.automatic(model);
+      model = FF5.automatic(model);
     });
     $5("ff-linked").onchange = () => act(() => {
       const n3 = node2();
       n3.mode = $5("ff-linked").checked ? "smooth" : "manual";
       if (n3.mode === "smooth") {
-        const v = n3.out, len3 = Math.hypot(...v) || 1, other = Math.hypot(...n3.in);
-        n3.in = v.map((c) => -c / len3 * other);
+        const v = n3.out, len4 = Math.hypot(...v) || 1, other = Math.hypot(...n3.in);
+        n3.in = v.map((c) => -c / len4 * other);
       }
     });
     $5("ff-lock").onclick = () => act(() => {
@@ -8706,7 +9861,7 @@
         mark2 = null;
         h.message("The timing stretch was deleted. Set start/finish again after applying.");
       }
-      for (let i = model.nodes.length - 1; i >= 0; i--) if (ids2.has(model.nodes[i].id)) model = FF3.remove(model, i);
+      for (let i = model.nodes.length - 1; i >= 0; i--) if (ids2.has(model.nodes[i].id)) model = FF5.remove(model, i);
       selected = null;
       selectedIds = [];
     });
@@ -8725,12 +9880,12 @@
       n3.in = [number2("ff-in-x"), number2("ff-in-y")];
       n3.out = [number2("ff-out-x"), number2("ff-out-y")];
       n3.mode = "manual";
-      FF3.validate(model);
+      FF5.validate(model);
     });
     function nearest(pos) {
       let best = null;
       for (let i = 0; i < model.nodes.length - (model.closed ? 0 : 1); i++) {
-        const c = FF3.controls(model, i);
+        const c = FF5.controls(model, i);
         for (let j = 1; j < 64; j++) {
           const t = j / 64, u = 1 - t, p = [0, 1].map((k) => u ** 3 * c[0][k] + 3 * u * u * t * c[1][k] + 3 * u * t * t * c[2][k] + t ** 3 * c[3][k]), d = Math.hypot(p[0] - pos[0], p[1] - pos[1]);
           if (!best || d < best.d) best = { index: i, t, d };
@@ -8746,7 +9901,7 @@
         gesture = { type: "pan", start: pos, client: [e.clientX, e.clientY], view: { ...view } };
       } else if (id2 && mode2 === "draw" && id2 === model.nodes[0]?.id && model.nodes.length >= 3 && !handle) {
         act(() => {
-          model = FF3.close(model);
+          model = FF5.close(model);
           mode2 = "edit";
         });
         return;
@@ -8776,7 +9931,7 @@
         act(() => {
           const hit = nearest(pos);
           if (!hit || hit.d > view.w / svg7.clientWidth * 24) throw Error("Click closer to the blue reference slot.");
-          const result = FF3.split(model, hit.index, hit.t);
+          const result = FF5.split(model, hit.index, hit.t);
           if (mark2?.nodeId === model.nodes[hit.index].id) {
             if (mark2.t <= hit.t) mark2.t /= hit.t;
             else mark2 = { nodeId: result.nodeId, t: (mark2.t - hit.t) / (1 - hit.t) };
@@ -8795,7 +9950,7 @@
         lastDrawDown = { time: e.timeStamp, x: e.clientX, y: e.clientY };
         const before = snapshot();
         try {
-          model = FF3.append(model, snap3(pos));
+          model = FF5.append(model, snap3(pos));
           selected = model.nodes.at(-1).id;
           selectedIds = [selected];
           gesture = { type: "draw", before, start: pos, original: structuredClone(node2()) };
@@ -8840,14 +9995,14 @@
             const target = model.nodes.find((n4) => n4.id === old.id);
             target.p = snap3(old.p.map((v, i) => Math.max(-5e4, Math.min(5e4, v + delta[i]))));
           }
-          model = FF3.automatic(model);
+          model = FF5.automatic(model);
         } else if (gesture.type === "handle" || gesture.type === "draw") {
           if (gesture.type === "draw" && Math.hypot(pos[0] - gesture.start[0], pos[1] - gesture.start[1]) < view.w / svg7.clientWidth * 3)
             return;
-          const key = gesture.handle || "out", other = key === "in" ? "out" : "in", v = pos.map((c, i) => Math.max(-5e4, Math.min(5e4, c - n3.p[i]))), len3 = Math.hypot(...v), oldLen = gesture.type === "draw" ? len3 : Math.hypot(...n3[other]);
+          const key = gesture.handle || "out", other = key === "in" ? "out" : "in", v = pos.map((c, i) => Math.max(-5e4, Math.min(5e4, c - n3.p[i]))), len4 = Math.hypot(...v), oldLen = gesture.type === "draw" ? len4 : Math.hypot(...n3[other]);
           n3[key] = v;
           if (n3.mode !== "manual" || gesture.type === "draw") {
-            n3[other] = v.map((c) => -c / (len3 || 1) * oldLen);
+            n3[other] = v.map((c) => -c / (len4 || 1) * oldLen);
             n3.mode = "smooth";
           }
         }
@@ -8986,40 +10141,78 @@
       reference: () => h.reference({
         get: () => ({ planning }),
         commit: (next) => act(() => {
-          planning = F4.Planning.validate(next.planning);
+          planning = F5.Planning.validate(next.planning);
         })
       }),
       measure: (a, b) => act(() => {
         planning.measurements.push({
-          id: F4.uid(),
+          id: F5.uid(),
           a: a.map((v, i) => v + editorOffset[i]),
           b: b.map((v, i) => v + editorOffset[i]),
           label: "",
           print: false
         });
-        planning = F4.Planning.validate(planning);
+        planning = F5.Planning.validate(planning);
       }),
       apply: (next, token, splits = []) => {
         if (JSON.stringify(model) !== token) throw Error("The drawing changed. Preview again.");
-        const validated = FF3.validate(next);
+        const validated = FF5.validate(next);
         act(() => {
           model = validated;
           mark2 = remapMark(mark2, splits);
         });
       }
     });
+    const note = (text2 = "") => {
+      $5("ff-context-note").hidden = !text2;
+      $5("ff-context-note").textContent = text2;
+    };
+    exact = init3({
+      get: () => ({ model, profile, table: table2, selected, selectedIds }),
+      apply: (next, text2 = "", splits = []) => {
+        const validated = FF5.validate(next);
+        act(() => {
+          model = validated;
+          mark2 = remapMark(mark2, splits);
+        });
+        note(model === validated ? text2 : $5("ff-error").textContent);
+      },
+      imported: (next, laneSpacingMm, size) => {
+        const validated = FF5.validate(next);
+        act(() => {
+          model = validated;
+          profile = R2.settings({ ...profile, laneSpacingMm, laneCount: validated.laneCount });
+          if (size) {
+            const resized2 = { ...table2, ...size };
+            delete resized2.shape;
+            table2 = F5.validateSpaceGuide(resized2);
+          }
+          mark2 = null;
+          selected = null;
+          selectedIds = [];
+          mode2 = "edit";
+        });
+        if (model !== validated) return note($5("ff-error").textContent);
+        note(
+          "Imported " + validated.nodes.length + " points. Click a dimension to change it, or use Height\u2026 to lift a section over a crossing."
+        );
+        fit2();
+      },
+      error,
+      render: render2
+    });
     {
-      const shape4 = dialog3.querySelector(".ff-shape");
+      const shape5 = dialog3.querySelector(".ff-shape");
       const stretch = $5("ff-stretch-tools"), smoothJoins = $5("ff-smooth-selection");
       if (stretch) {
         stretch.textContent = "Stretch\u2026";
         stretch.title = "Stretch lane spacing or build a ramp along a stretch";
-        shape4.append(stretch);
+        shape5.append(stretch);
       }
       if (smoothJoins) {
         smoothJoins.textContent = "Smooth joins\u2026";
         smoothJoins.title = "Smooth the joins between the selected points";
-        shape4.append(smoothJoins);
+        shape5.append(smoothJoins);
       }
       const toolbar = dialog3.querySelector(".ff-toolbar");
       toolbar.append($5("ff-snap"));
@@ -9068,7 +10261,7 @@
       act(() => {
         if (!model.nodes.length) throw Error("Draw or start a shape first.");
         if (model.nodes.some((n3) => n3.locked)) throw Error("Unlock all points before moving the whole drawing.");
-        const b = FF3.definition(model, profile).geometry.boundsMm, c = [b[0] + b[2] / 2, b[1] + b[3] / 2], shift = [table2.x + table2.lengthMm / 2 - c[0], table2.y + table2.widthMm / 2 - c[1]];
+        const b = FF5.definition(model, profile).geometry.boundsMm, c = [b[0] + b[2] / 2, b[1] + b[3] / 2], shift2 = [table2.x + table2.lengthMm / 2 - c[0], table2.y + table2.widthMm / 2 - c[1]];
         for (const n3 of model.nodes) {
           if (kind2 === "mirror") {
             n3.p = [2 * c[0] - n3.p[0], n3.p[1]];
@@ -9079,11 +10272,11 @@
             n3.p = [c[0] - d[1], c[1] + d[0]];
             n3.in = [-n3.in[1], n3.in[0]];
             n3.out = [-n3.out[1], n3.out[0]];
-          } else n3.p = [n3.p[0] + shift[0], n3.p[1] + shift[1]];
+          } else n3.p = [n3.p[0] + shift2[0], n3.p[1] + shift2[1]];
         }
         if (kind2 === "mirror") model.side = -model.side;
-        model = FF3.automatic(model);
-        FF3.validate(model);
+        model = FF5.automatic(model);
+        FF5.validate(model);
       });
     }
     function zoomBy(factor) {
@@ -9500,7 +10693,7 @@
     document.querySelector(".catalogue-panel").append(summary2);
     const api = {
       render() {
-        const s = h.get(), p = s.items.find((p2) => s.defs[p2.definitionId].parameters.type === FF3.TYPE), d = p && s.defs[p.definitionId];
+        const s = h.get(), p = s.items.find((p2) => s.defs[p2.definitionId].parameters.type === FF5.TYPE), d = p && s.defs[p.definitionId];
         editButton.hidden = !p;
         summary2.hidden = !p;
         document.body.dataset.freeform = String(!!p);
@@ -9518,10 +10711,10 @@
   }
 
   // app/routed-curve-editor.ts
-  function init4({ change }) {
-    const R2 = routed_exports, S4 = R2.Spline, $5 = (id2) => document.getElementById(id2), form = $5("routed-section-form"), f = form.elements;
+  function init5({ change }) {
+    const R2 = routed_exports, S5 = R2.Spline, $5 = (id2) => document.getElementById(id2), form = $5("routed-section-form"), f = form.elements;
     const option = document.createElement("option");
-    option.value = S4.TYPE;
+    option.value = S5.TYPE;
     option.textContent = "Flowing curve / S-bend";
     f.shape.append(option);
     const fields2 = document.createElement("div");
@@ -9555,7 +10748,7 @@
       const value = number2(key), old = directions[key];
       return old && old.shown === value ? old.exact : value;
     };
-    const number2 = (key) => f[key].value.trim() === "" ? NaN : Number(f[key].value), round2 = (v) => Math.round(v * 10) / 10;
+    const number2 = (key) => f[key].value.trim() === "" ? NaN : Number(f[key].value), round3 = (v) => Math.round(v * 10) / 10;
     function write(points, angles = true) {
       for (const [key, value] of Object.entries({
         handle1X: points[1][0],
@@ -9598,7 +10791,7 @@
         p[1] = [h1 * Math.cos(a), h1 * Math.sin(a)];
         p[2] = [p[3][0] - h2 * Math.cos(b), p[3][1] - h2 * Math.sin(b)];
       }
-      return { type: S4.TYPE, controlPointsMm: S4.curve(p) };
+      return { type: S5.TYPE, controlPointsMm: S5.curve(p) };
     }
     function activate() {
       profile = R2.settings({
@@ -9606,7 +10799,7 @@
         ...f.constructionMode ? { constructionMode: f.constructionMode.value } : {}
       });
       const next = f.shape.value;
-      if (lastShape === "curve" && next === S4.TYPE) {
+      if (lastShape === "curve" && next === S5.TYPE) {
         conversionError = null;
         try {
           const converted = R2.flowingFromCurve(
@@ -9623,16 +10816,16 @@
         }
       } else if (lastShape === "straight" && next === "curve" || lastShape === "curve" && next === "straight") {
         f.turn.value = f.turn.value === "left" ? "right" : "left";
-      } else if (lastShape === S4.TYPE && next === "curve") {
+      } else if (lastShape === S5.TYPE && next === "curve") {
         try {
-          const k = S4.evaluate(read5().controlPointsMm, 0.5).curvature * mirrorSign();
+          const k = S5.evaluate(read5().controlPointsMm, 0.5).curvature * mirrorSign();
           if (Math.abs(k) > 1e-9) f.turn.value = k > 0 ? "right" : "left";
         } catch {
         }
         conversionError = null;
       }
       lastShape = next;
-      const active2 = f.shape.value === S4.TYPE;
+      const active2 = f.shape.value === S5.TYPE;
       fields2.hidden = !active2;
       for (const input of fields2.querySelectorAll("input,select"))
         input.disabled = !active2 || fixed && ["lockTangents", "flowPreset"].includes(input.name);
@@ -9640,7 +10833,7 @@
       fields2.querySelector(".routed-preset-row").hidden = fixed;
       return active2;
     }
-    function open6(shape4, s, fixEnds = false) {
+    function open6(shape5, s, fixEnds = false) {
       profile = s;
       drag = null;
       view = null;
@@ -9650,10 +10843,10 @@
       conversionError = null;
       for (const key of ["startDirection", "endDirection", "endX", "endY"]) f[key].readOnly = fixed;
       f.lockTangents.checked = true;
-      f.flowPreset.value = shape4?.type === S4.TYPE ? "custom" : "bend";
+      f.flowPreset.value = shape5?.type === S5.TYPE ? "custom" : "bend";
       const starter = R2.startingShape("bend", s);
-      if (!shape4) f.turn.value = starter.flip ? "left" : "right";
-      write(shape4?.type === S4.TYPE ? shape4.controlPointsMm : starter.shape.controlPointsMm);
+      if (!shape5) f.turn.value = starter.flip ? "left" : "right";
+      write(shape5?.type === S5.TYPE ? shape5.controlPointsMm : starter.shape.controlPointsMm);
       activate();
     }
     function move(index, q) {
@@ -9671,7 +10864,7 @@
         ];
         if (!p.flat().every(Number.isFinite)) return;
       }
-      q = q.map((v) => round2(Math.max(-1e4, Math.min(1e4, v))));
+      q = q.map((v) => round3(Math.max(-1e4, Math.min(1e4, v))));
       if (index === 3) {
         const dx = q[0] - p[3][0], dy = q[1] - p[3][1];
         p[2] = [p[2][0] + dx, p[2][1] + dy];
@@ -9748,7 +10941,7 @@
     }
     function render2(draft) {
       activate();
-      if (f.shape.value !== S4.TYPE) return;
+      if (f.shape.value !== S5.TYPE) return;
       const host = $5("routed-section-preview");
       if (!svg7 || !host.contains(svg7)) {
         host.replaceChildren();
@@ -9774,11 +10967,11 @@
           return;
         }
       }
-      const flip = f.turn.value === "left", sign = flip ? -1 : 1, bounds4 = draft?.geometry.boundsMm, all = [
+      const flip = f.turn.value === "left", sign = flip ? -1 : 1, bounds5 = draft?.geometry.boundsMm, all = [
         ...c,
-        ...bounds4 ? [
-          [bounds4[0], bounds4[1]],
-          [bounds4[0] + bounds4[2], bounds4[1] + bounds4[3]]
+        ...bounds5 ? [
+          [bounds5[0], bounds5[1]],
+          [bounds5[0] + bounds5[2], bounds5[1] + bounds5[3]]
         ] : []
       ], xs = all.map((p) => p[0]), ys = all.map((p) => p[1] * sign), size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 100), pad = size * 0.12;
       if (!drag || !view)
@@ -9810,7 +11003,7 @@
       change();
     };
     convert2.onclick = () => {
-      f.shape.value = S4.TYPE;
+      f.shape.value = S5.TYPE;
       activate();
       view = null;
       change();
@@ -9848,8 +11041,8 @@
   }
 
   // app/routed-editor.ts
-  function init5(h) {
-    const F4 = core_exports, R2 = routed_exports, C = routed_checks_exports, $5 = (id2) => document.getElementById(id2), G = F4.G;
+  function init6(h) {
+    const F5 = core_exports, R2 = routed_exports, C = routed_checks_exports, $5 = (id2) => document.getElementById(id2), G = F5.G;
     const fields2 = [
       ["laneCount", "Lanes", 1, 8, 1],
       ["laneSpacingMm", "Slot spacing \xB7 mm", 10, 300, 0.1],
@@ -9877,7 +11070,7 @@
     const catalogueFoot = document.querySelector(".catalogue-panel .panel-foot"), plasticFoot = catalogueFoot.textContent;
     const metres2 = (v) => (v / 1e3).toFixed(2) + " m";
     let editing = null, draft = null, bridge = null, autoName = false, lastReportKey = null, lastReport = null, lastSavedPack = null, saving = false;
-    const curveEditor = init4({ change: () => sectionPreview() });
+    const curveEditor = init5({ change: () => sectionPreview() });
     const foldField = document.createElement("label");
     foldField.id = "routed-fold-override-field";
     foldField.className = "field";
@@ -10132,7 +11325,7 @@
       if (!f.newPackName.value.trim()) f.newPackName.value = "My routed sections";
       saveFields();
     }
-    function squeezeOpen(z2, s, length2 = 1e3) {
+    function squeezeOpen(z2, s, length3 = 1e3) {
       const f = $5("routed-section-form").elements;
       f.squeezeEnabled.checked = !!z2;
       f.squeezeMode.value = z2?.version === 3 ? "spread" : "squeeze";
@@ -10141,7 +11334,7 @@
       f.squeezeSpacing.value = String(
         z2?.spacingMm ?? Math.max(2 * (s.slotWidthMm / 2 + s.conductorGapMm + s.conductorWidthMm) + 1, s.laneSpacingMm * 0.8)
       );
-      f.squeezeTransition.value = String(z2?.transitionMm ?? Math.max(10, Math.min(200, length2 / 4)));
+      f.squeezeTransition.value = String(z2?.transitionMm ?? Math.max(10, Math.min(200, length3 / 4)));
       f.squeezeAnchor.replaceChildren();
       for (const [value, label] of [
         ["centre", "Bundle centre"],
@@ -10172,16 +11365,16 @@
       $5("routed-squeeze-transition-field").hidden = apex;
       f.shape.disabled = !!bridge || enabled;
       if (enabled && f.shape.value === "straight") {
-        const length2 = Number(f.lengthMm.value);
+        const length3 = Number(f.lengthMm.value);
         f.shape.value = "routed-spline";
         curveEditor.open(
           {
             type: "routed-spline",
             controlPointsMm: [
               [0, 0],
-              [length2 / 3, 0],
-              [length2 * 2 / 3, 0],
-              [length2, 0]
+              [length3 / 3, 0],
+              [length3 * 2 / 3, 0],
+              [length3, 0]
             ]
           },
           JSON.parse($5("routed-section-form").dataset.profile)
@@ -10248,7 +11441,7 @@
         });
         $5("routed-section-profile").textContent = (s.constructionMode === "table" ? "Tabletop routing" : "Individual piece") + " \xB7 " + s.laneCount + " lanes \xB7 " + s.laneSpacingMm + " mm spacing. Edge clearance: Lane 1 " + s.innerClearanceMm + " mm / Lane " + s.laneCount + " " + s.outerClearanceMm + " mm. Preferred radius " + s.minRadiusMm + " mm (advisory).";
         const number2 = (key) => f[key].value.trim() === "" ? NaN : Number(f[key].value);
-        draft = F4.validateDefinition(
+        draft = F5.validateDefinition(
           R2.definition(
             s,
             flowing ? {
@@ -10272,12 +11465,12 @@
           )
         );
         if (autoName) f.sectionName.value = draft.name;
-        const left = !flowing && f.turn.value === "left", bounds4 = draft.geometry.boundsMm;
+        const left = !flowing && f.turn.value === "left", bounds5 = draft.geometry.boundsMm;
         if (flowing) curveEditor.render(draft);
         else
           $5("routed-section-preview").innerHTML = G.svg(
             left ? '<g transform="scale(1,-1)">' + R2.draw(draft) + "</g>" : R2.draw(draft),
-            left ? [bounds4[0], -bounds4[1] - bounds4[3], bounds4[2], bounds4[3]] : bounds4,
+            left ? [bounds5[0], -bounds5[1] - bounds5[3], bounds5[2], bounds5[3]] : bounds5,
             draft.name
           );
         $5("routed-slot-radii").textContent = draft?.parameters.foldOverride ? "Planning-only fold override. The drawing is not validated for routing; slot lengths and minimum radii are not reported." : flowing ? "Smallest sampled radius per lane: " + draft.geometry.minRadiiMm.map(
@@ -10305,9 +11498,9 @@
             const old = model.defs[p.definitionId], q = old.parameters;
             if (!q.routed) continue;
             if (q.type === "freeform") throw Error("Edit the construction profile in Edit FreeForm for this circuit.");
-            const shape4 = R2.shapeOf(q);
+            const shape5 = R2.shapeOf(q);
             if (!byDefinition.has(old.id))
-              byDefinition.set(old.id, F4.validateDefinition(R2.definition(s, shape4, "routed:" + F4.uid(), old.name)));
+              byDefinition.set(old.id, F5.validateDefinition(R2.definition(s, shape5, "routed:" + F5.uid(), old.name)));
             replacements.set(p.id, byDefinition.get(old.id));
           }
         if (!replacements.size && JSON.stringify(s) === JSON.stringify(model.routed.settings)) return;
@@ -10345,7 +11538,7 @@
       let controls2 = null;
       try {
         if (bridge?.closeLoop && !saveOnly) {
-          const d = F4.validateDefinition({ ...draft, id: "routed:" + F4.uid() }), result = C.applyClosure(model.items, model.defs, bridge, d);
+          const d = F5.validateDefinition({ ...draft, id: "routed:" + F5.uid() }), result = C.applyClosure(model.items, model.defs, bridge, d);
           if (bridge.replaceId) {
             h.commit(result);
             h.message("Routed loop closed by reshaping the selected section. Other sections stayed in place.");
@@ -10356,22 +11549,22 @@
         if (editing && !saveOnly) {
           const p = model.items.find((p2) => p2.id === editing);
           if (!p) throw Error("This section is no longer in the layout.");
-          const d = F4.validateDefinition({ ...draft, id: "routed:" + F4.uid() }), result = C.reflow(model.items, model.defs, /* @__PURE__ */ new Map([[editing, d]]), editing, /* @__PURE__ */ new Map([[editing, flip]]));
+          const d = F5.validateDefinition({ ...draft, id: "routed:" + F5.uid() }), result = C.reflow(model.items, model.defs, /* @__PURE__ */ new Map([[editing, d]]), editing, /* @__PURE__ */ new Map([[editing, flip]]));
           h.commit(result);
           h.message("Section updated. Check any open ends after changing its shape.");
           $5("routed-section-dialog").close();
           return;
         }
-        if (!saveOnly && model.items.length >= F4.MAX_PIECES)
+        if (!saveOnly && model.items.length >= F5.MAX_PIECES)
           throw Error(
-            `The layout already has ${F4.MAX_PIECES} pieces. Choose Save to pack to keep this section without placing it.`
+            `The layout already has ${F5.MAX_PIECES} pieces. Choose Save to pack to keep this section without placing it.`
           );
         let placement = null;
         if (bridge && !saveOnly) {
           placement = C.connectionPlacement(model.items, model.defs, bridge, draft);
-          const allDefs = { ...model.defs, [draft.id]: draft }, ports2 = F4.ports(placement, allDefs);
+          const allDefs = { ...model.defs, [draft.id]: draft }, ports2 = F5.ports(placement, allDefs);
           for (let i = 0; i < 2; i++)
-            if (F4.dist(ports2[i].position, bridge.targets[i].position) > 0.1 || Math.abs(Math.abs(F4.wrap(ports2[i].angle - bridge.targets[i].angle)) - 180) > 0.1 || !F4.slotsMatch(ports2[i], bridge.targets[i], 0.1))
+            if (F5.dist(ports2[i].position, bridge.targets[i].position) > 0.1 || Math.abs(Math.abs(F5.wrap(ports2[i].angle - bridge.targets[i].angle)) - 180) > 0.1 || !F5.slotsMatch(ports2[i], bridge.targets[i], 0.1))
               throw Error("The curve no longer matches both selected ends. Restore its endpoint and tangent directions.");
         }
         const packId = f.savePack.value, packName = f.newPackName.value;
@@ -10607,20 +11800,20 @@
       }
     }
   ];
-  var num = (f, key) => Number(f[key]?.value);
+  var num2 = (f, key) => Number(f[key]?.value);
   var trim = (v) => String(Math.round(v * 100) / 100);
   function summary(id2, f) {
     if (id2 === "lanes") {
-      const n3 = num(f, "laneCount");
-      return n3 + (n3 === 1 ? " lane" : " lanes") + (n3 > 1 ? " \xB7 " + trim(num(f, "laneSpacingMm")) + " mm apart" : "");
+      const n3 = num2(f, "laneCount");
+      return n3 + (n3 === 1 ? " lane" : " lanes") + (n3 > 1 ? " \xB7 " + trim(num2(f, "laneSpacingMm")) + " mm apart" : "");
     }
-    if (id2 === "slot") return trim(num(f, "slotWidthMm")) + " \xD7 " + trim(num(f, "slotDepthMm")) + " mm";
+    if (id2 === "slot") return trim(num2(f, "slotWidthMm")) + " \xD7 " + trim(num2(f, "slotDepthMm")) + " mm";
     if (id2 === "conductors")
-      return (f.conductor.value === "tape" ? "copper tape " : "recessed braid ") + trim(num(f, "conductorWidthMm")) + " mm";
-    return trim(num(f, "boardThicknessMm")) + " mm \xB7 " + (f.constructionMode.value === "table" ? "tabletop" : "pieces");
+      return (f.conductor.value === "tape" ? "copper tape " : "recessed braid ") + trim(num2(f, "conductorWidthMm")) + " mm";
+    return trim(num2(f, "boardThicknessMm")) + " mm \xB7 " + (f.constructionMode.value === "table" ? "tabletop" : "pieces");
   }
   function section2(f) {
-    const lanes2 = num(f, "laneCount"), n3 = Number.isInteger(lanes2) && lanes2 >= 1 && lanes2 <= 8 ? lanes2 : NaN, spacing2 = num(f, "laneSpacingMm"), inner = num(f, "innerClearanceMm"), outer = num(f, "outerClearanceMm"), t = num(f, "boardThicknessMm"), sw = num(f, "slotWidthMm"), sd = Math.min(num(f, "slotDepthMm"), t), cw = num(f, "conductorWidthMm"), gap = num(f, "conductorGapMm"), recess = num(f, "recessDepthMm"), tape = f.conductor.value === "tape", width2 = inner + spacing2 * (n3 - 1) + outer;
+    const lanes2 = num2(f, "laneCount"), n3 = Number.isInteger(lanes2) && lanes2 >= 1 && lanes2 <= 8 ? lanes2 : NaN, spacing2 = num2(f, "laneSpacingMm"), inner = num2(f, "innerClearanceMm"), outer = num2(f, "outerClearanceMm"), t = num2(f, "boardThicknessMm"), sw = num2(f, "slotWidthMm"), sd = Math.min(num2(f, "slotDepthMm"), t), cw = num2(f, "conductorWidthMm"), gap = num2(f, "conductorGapMm"), recess = num2(f, "recessDepthMm"), tape = f.conductor.value === "tape", width2 = inner + spacing2 * (n3 - 1) + outer;
     if (![n3, spacing2, inner, outer, t, sw, sd, cw, gap, recess, width2].every(Number.isFinite) || width2 <= 0 || t <= 0)
       return { svg: '<p class="rb-meta">Enter the profile to draw the board.</p>', scale: "" };
     const left = 30, top = 54, sx = 680 / width2, sy = Math.max(sx, Math.min(110 / t, sx * 30)), X = (mm2) => left + mm2 * sx, Y = (mm2) => top + mm2 * sy, copper = "#c47a35", parts3 = [];
@@ -10647,8 +11840,8 @@
       if (b - a > 44)
         dims += `<text x="${(a + b) / 2}" y="20" text-anchor="middle">${trim(marks2[i + 1] - marks2[i])} mm</text>`;
     }
-    const right = X(width2) + 14;
-    dims += `<path d="M${right - 5} ${Y(0)}h10M${right - 5} ${Y(t)}h10M${right} ${Y(0)}V${Y(t)}"/><text x="${right + 10}" y="${(Y(0) + Y(t)) / 2 + 4}">${trim(t)} mm</text>`;
+    const right2 = X(width2) + 14;
+    dims += `<path d="M${right2 - 5} ${Y(0)}h10M${right2 - 5} ${Y(t)}h10M${right2} ${Y(0)}V${Y(t)}"/><text x="${right2 + 10}" y="${(Y(0) + Y(t)) / 2 + 4}">${trim(t)} mm</text>`;
     const notes = [
       `<path d="M${X(centres[0])} ${Y(sd) + 2}L${X(centres[0]) + 24} ${Y(t) + 30}"/><text x="${X(centres[0]) + 28}" y="${Y(t) + 34}">slot ${trim(sw)} \xD7 ${trim(sd)} mm</text>`
     ];
@@ -10921,7 +12114,7 @@
     reconcile: () => reconcile,
     travelPlan: () => travelPlan
   });
-  var VERSION = "0.11.1";
+  var VERSION = "0.12.0";
   var CONTRACT = "1.0.0-draft.2";
   var ROUTED_CONTRACT = "1.0.0-draft.3";
   var FLOWING_CONTRACT = "1.0.0-draft.4";
@@ -10954,8 +12147,8 @@
     view.setUint32(size - 8, Math.floor(bytes.length / 2 ** 29));
     view.setUint32(size - 4, bytes.length * 8 >>> 0);
     const rotr = (x, n3) => x >>> n3 | x << 32 - n3, w = new Int32Array(64);
-    for (let offset2 = 0; offset2 < size; offset2 += 64) {
-      for (let i = 0; i < 16; i++) w[i] = view.getInt32(offset2 + 4 * i);
+    for (let offset3 = 0; offset3 < size; offset3 += 64) {
+      for (let i = 0; i < 16; i++) w[i] = view.getInt32(offset3 + 4 * i);
       for (let i = 16; i < 64; i++) {
         const x = w[i - 15], y = w[i - 2];
         w[i] = w[i - 16] + (rotr(x, 7) ^ rotr(x, 18) ^ x >>> 3) + w[i - 7] + (rotr(y, 17) ^ rotr(y, 19) ^ y >>> 10) | 0;
@@ -11059,13 +12252,13 @@
     state2.requiresLaneRemap = !!t.requiresLaneRemap;
     return state2;
   }
-  function network(pieces, defs2) {
+  function network(pieces2, defs2) {
     const net = routes(
-      [...pieces].sort((a, b) => compare(a.id, b.id)),
+      [...pieces2].sort((a, b) => compare(a.id, b.id)),
       defs2
     );
     for (const r2 of net.routes) {
-      const d = defs2[pieces.find((p) => p.id === r2.sections[0].pieceId).definitionId];
+      const d = defs2[pieces2.find((p) => p.id === r2.sections[0].pieceId).definitionId];
       r2.id = "route-" + hash(
         canonical(
           d.parameters.type === "freeform" ? ["freeform", d.parameters.freeform.id, d.parameters.freeform.laneIds[r2.sections[0].laneIndex]] : r2.sections.map((s) => [s.pieceId, s.laneIndex, s.reverse])
@@ -11073,7 +12266,7 @@
       );
     }
     const routeIds = net.routes.map((r2) => r2.id);
-    if (pieces.some((p) => defs2[p.definitionId].parameters.type === "freeform")) routeIds.sort();
+    if (pieces2.some((p) => defs2[p.definitionId].parameters.type === "freeform")) routeIds.sort();
     net.mappingRevision = net.closed ? hash(canonical(routeIds)) : null;
     return net;
   }
@@ -11091,10 +12284,10 @@
       (k) => p[k] !== void 0
     );
   }
-  function laps(pieces, defs2) {
-    const whole = network(pieces, defs2);
-    if (whole.closed || !pieces.length) return { ...whole, loops: whole.closed ? 1 : 0 };
-    const roads = pieces.filter((p) => defs2[p.definitionId].geometry.connectors.length >= 2), net = connections(roads, defs2);
+  function laps(pieces2, defs2) {
+    const whole = network(pieces2, defs2);
+    if (whole.closed || !pieces2.length) return { ...whole, loops: whole.closed ? 1 : 0 };
+    const roads = pieces2.filter((p) => defs2[p.definitionId].geometry.connectors.length >= 2), net = connections(roads, defs2);
     if (!roads.length || net.open.some((q) => !q.branch) || net.ambiguous.size) return { ...whole, loops: 0 };
     const byId3 = new Map(roads.map((p) => [p.id, p])), left = new Set(byId3.keys()), found = [];
     for (const id2 of byId3.keys()) {
@@ -11102,8 +12295,8 @@
       const loop = [id2];
       left.delete(id2);
       for (let i = 0; i < loop.length; i++)
-        for (const end of defs2[byId3.get(loop[i]).definitionId].geometry.connectors.keys()) {
-          const next = net.links.get(loop[i] + ":" + end)?.pieceId;
+        for (const end2 of defs2[byId3.get(loop[i]).definitionId].geometry.connectors.keys()) {
+          const next = net.links.get(loop[i] + ":" + end2)?.pieceId;
           if (next && left.delete(next)) loop.push(next);
         }
       const one = network(
@@ -11151,11 +12344,11 @@
       ] : [];
     });
   }
-  function atTravel(route, distance3, offset2 = 0, direction2 = 1) {
-    const q = at4(route, offset2 + direction2 * distance3);
+  function atTravel(route, distance3, offset3 = 0, direction2 = 1) {
+    const q = at4(route, offset3 + direction2 * distance3);
     return { ...q, heading: q.heading + (direction2 === -1 ? 180 : 0), curvature: q.curvature * direction2 };
   }
-  function travelPlan(route, profile, offset2 = 0, direction2 = 1) {
+  function travelPlan(route, profile, offset3 = 0, direction2 = 1) {
     const sections = [], segments2 = [];
     let total = 0;
     const order = direction2 === 1 ? route.sections.map((_s, i) => i) : route.sections.map((_s, i) => i).reverse();
@@ -11179,10 +12372,10 @@
       total += s.lengthMm;
     }
     const speed = speedPlan({ ...route, sections, segments: segments2 }, profile);
-    return (d) => speed(d + direction2 * offset2);
+    return (d) => speed(d + direction2 * offset3);
   }
-  function compatibility(pieces, defs2, net, startFinish) {
-    const issues6 = [], roads = pieces.filter(
+  function compatibility(pieces2, defs2, net, startFinish) {
+    const issues6 = [], roads = pieces2.filter(
       (p) => defs2[p.definitionId].geometry.connectors.length || defs2[p.definitionId].parameters.type === "freeform"
     ), con = connections(roads, defs2), visited = /* @__PURE__ */ new Set();
     let components = 0;
@@ -11200,71 +12393,71 @@
         }
       }
     }
-    const add3 = (code, severity, message) => issues6.push({ code, severity, message });
-    if (pieces.some((p) => defs2[p.definitionId].parameters.foldOverride))
-      add3(
+    const add4 = (code, severity, message) => issues6.push({ code, severity, message });
+    if (pieces2.some((p) => defs2[p.definitionId].parameters.foldOverride))
+      add4(
         "fold-override",
         "error",
         "Planning-only fold overrides require draft.13 and do not provide racing routes or manufacturing geometry. Repair them and turn off the override first."
       );
-    if (!roads.length) add3("empty-layout", "error", "Add road pieces before using Live Tracker.");
+    if (!roads.length) add4("empty-layout", "error", "Add road pieces before using Live Tracker.");
     if (con.open.some((q) => !q.branch))
-      add3("open-circuit", "error", "Unconnected road ends: no usable lap lengths are exported.");
-    if (components > 1) add3("disconnected-circuits", "error", "This integration supports one connected circuit only.");
-    if (con.ambiguous.size) add3("ambiguous-connections", "error", "More than one road matches a connector.");
+      add4("open-circuit", "error", "Unconnected road ends: no usable lap lengths are exported.");
+    if (components > 1) add4("disconnected-circuits", "error", "This integration supports one connected circuit only.");
+    if (con.ambiguous.size) add4("ambiguous-connections", "error", "More than one road matches a connector.");
     if (roads.length && !net.closed && !con.open.length && components === 1 && !con.ambiguous.size)
-      add3("unsupported-route-geometry", "error", net.reason);
-    if (pieces.some((p) => defs2[p.definitionId].parameters.type === "freeform"))
-      add3(
+      add4("unsupported-route-geometry", "error", net.reason);
+    if (pieces2.some((p) => defs2[p.definitionId].parameters.type === "freeform"))
+      add4(
         "freeform-runtime",
         "warning",
         "FreeForm uses draft.8. Timing needs the FreeForm-aware runtime; open or invalid drafts do not supply racing routes."
       );
-    if (pieces.some((p) => defs2[p.definitionId].parameters.freeform?.nodes.some((n3) => n3.squeeze?.version === 3)))
-      add3(
+    if (pieces2.some((p) => defs2[p.definitionId].parameters.freeform?.nodes.some((n3) => n3.squeeze?.version === 3)))
+      add4(
         "stretch-runtime",
         "warning",
         "Continuous spacing envelopes require integration contract 1.0.0-draft.15 and its updated shared runtime."
       );
-    if (pieces.some(
+    if (pieces2.some(
       (p) => defs2[p.definitionId].parameters.squeeze?.version === 3 || defs2[p.definitionId].parameters.freeform?.nodes.some((n3) => n3.squeeze?.version === 2)
     ))
-      add3(
+      add4(
         "spread-runtime",
         "warning",
         "Lane Spread uses integration contract 1.0.0-draft.12. SlotForge Timing needs the spread-aware shared runtime to preserve widened slot paths."
       );
-    if (pieces.some((p) => defs2[p.definitionId].parameters.routed) && !pieces.some((p) => defs2[p.definitionId].parameters.type === "freeform"))
-      add3(
+    if (pieces2.some((p) => defs2[p.definitionId].parameters.routed) && !pieces2.some((p) => defs2[p.definitionId].parameters.type === "freeform"))
+      add4(
         "routed-runtime",
         "warning",
-        pieces.some((p) => defs2[p.definitionId].parameters.squeeze?.version === 3) ? "Widened lanes use integration contract 1.0.0-draft.12; slot spacing varies smoothly along the section." : pieces.some((p) => defs2[p.definitionId].parameters.squeeze?.version === 2) ? "Smooth apex squeezes use integration contract 1.0.0-draft.7. Timing needs the apex-aware runtime to preserve the gradual spacing profile." : pieces.some((p) => defs2[p.definitionId].parameters.squeeze) ? "Squeezed lanes use integration contract 1.0.0-draft.6. Timing needs the squeeze-aware shared runtime; slot spacing varies along the section." : pieces.some((p) => defs2[p.definitionId].parameters.routed?.constructionMode === "table") ? "Tabletop routing uses integration contract 1.0.0-draft.5. Timing needs the tabletop-aware runtime; wood clearances apply to the table boundary." : pieces.some((p) => defs2[p.definitionId].parameters.type === "routed-spline") ? "Flowing curves use integration contract 1.0.0-draft.4. Timing needs the flowing-curve runtime; normal offsets use adaptive sampled geometry." : "Routed layouts use integration contract 1.0.0-draft.3. Timing needs the routed-aware shared runtime; lengths follow user-entered geometry."
+        pieces2.some((p) => defs2[p.definitionId].parameters.squeeze?.version === 3) ? "Widened lanes use integration contract 1.0.0-draft.12; slot spacing varies smoothly along the section." : pieces2.some((p) => defs2[p.definitionId].parameters.squeeze?.version === 2) ? "Smooth apex squeezes use integration contract 1.0.0-draft.7. Timing needs the apex-aware runtime to preserve the gradual spacing profile." : pieces2.some((p) => defs2[p.definitionId].parameters.squeeze) ? "Squeezed lanes use integration contract 1.0.0-draft.6. Timing needs the squeeze-aware shared runtime; slot spacing varies along the section." : pieces2.some((p) => defs2[p.definitionId].parameters.routed?.constructionMode === "table") ? "Tabletop routing uses integration contract 1.0.0-draft.5. Timing needs the tabletop-aware runtime; wood clearances apply to the table boundary." : pieces2.some((p) => defs2[p.definitionId].parameters.type === "routed-spline") ? "Flowing curves use integration contract 1.0.0-draft.4. Timing needs the flowing-curve runtime; normal offsets use adaptive sampled geometry." : "Routed layouts use integration contract 1.0.0-draft.3. Timing needs the routed-aware shared runtime; lengths follow user-entered geometry."
       );
-    if (pieces.some((p) => defs2[p.definitionId].parameters.laneChange))
-      add3(
+    if (pieces2.some((p) => defs2[p.definitionId].parameters.laneChange))
+      add4(
         "lane-changing-branches",
         "warning",
         "Branches are drawn and preserved; Live Tracker follows through routes. Digital switching and pit tracking are unsupported."
       );
-    if (elevation_exports.active(pieces, defs2)) {
-      add3(
+    if (elevation_exports.active(pieces2, defs2)) {
+      add4(
         "elevation-planning",
         "warning",
         "Surface heights and sampled clearance checks are preserved. Lengths and CAD remain plan-view measurements; ramp buildability and car/support clearance are not verified."
       );
-      for (const issue of elevation_exports.checks(pieces, defs2, core_exports)) add3(issue.code, "warning", issue.message);
+      for (const issue of elevation_exports.checks(pieces2, defs2, core_exports)) add4(issue.code, "warning", issue.message);
     } else
-      add3(
+      add4(
         "elevation-order-unavailable",
         "warning",
         "This is a flat drawing. Elevation, bridges and crossing order are not modelled."
       );
     if (!roads.some((p) => p.id === startFinish?.pieceId) || offsets(net, startFinish).length !== net.routes.length)
-      add3("start-finish-unset", "warning", "Set or confirm a timing line before Live Tracker playback in Timing.");
+      add4("start-finish-unset", "warning", "Set or confirm a timing line before Live Tracker playback in Timing.");
     return {
       liveTracker: net.closed ? "through-routes" : "unavailable",
       components,
-      openEnds: pieces.some((p) => defs2[p.definitionId].parameters.type === "freeform") ? net.openEnds : con.open.length,
+      openEnds: pieces2.some((p) => defs2[p.definitionId].parameters.type === "freeform") ? net.openEnds : con.open.length,
       ambiguousEnds: con.ambiguous.size,
       issues: issues6
     };
@@ -11283,7 +12476,7 @@
     };
   }
   function prepare(raw, state2, withGeometry = true) {
-    const incoming = readState(raw), clean = validateLayout(raw), pieces = withJoints(clean.pieces, []), defs2 = clean.definitions, joints = slackJoints(clean.pieces, defs2), net = timingNetwork(network(pieces, defs2)), lap = net.closed ? null : laps(clean.pieces, defs2), s = reconcile(state2 || incoming, net);
+    const incoming = readState(raw), clean = validateLayout(raw), pieces2 = withJoints(clean.pieces, []), defs2 = clean.definitions, joints = slackJoints(clean.pieces, defs2), net = timingNetwork(network(pieces2, defs2)), lap = net.closed ? null : laps(clean.pieces, defs2), s = reconcile(state2 || incoming, net);
     const timing = {
       version: 1,
       direction: s.direction,
@@ -11298,14 +12491,14 @@
       format: "slotforge.layout",
       version: 1,
       title: clean.title,
-      pieces,
+      pieces: pieces2,
       definitions: Object.values(defs2).sort((a, b) => compare(a.id, b.id)).map(definition3),
       profile: clean.profile,
       units: "mm",
-      precision: pieces.some((p) => ["routed-spline", "freeform"].includes(defs2[p.definitionId].parameters.type)) ? "User-entered geometry; flowing normal offsets use adaptive samples (0.025 mm target); not verified construction measurements." : "Nominal or user-entered dimensions; not verified mould measurements.",
+      precision: pieces2.some((p) => ["routed-spline", "freeform"].includes(defs2[p.definitionId].parameters.type)) ? "User-entered geometry; flowing normal offsets use adaptive samples (0.025 mm target); not verified construction measurements." : "Nominal or user-entered dimensions; not verified mould measurements.",
       timing
     };
-    const tabletop = pieces.some((p) => defs2[p.definitionId].parameters.routed?.constructionMode === "table"), guide = clean.workspace?.spaceGuide, physicalTable = guide?.kind === "table" ? {
+    const tabletop = pieces2.some((p) => defs2[p.definitionId].parameters.routed?.constructionMode === "table"), guide = clean.workspace?.spaceGuide, physicalTable = guide?.kind === "table" ? {
       x: guide.x,
       y: guide.y,
       lengthMm: guide.lengthMm,
@@ -11353,18 +12546,18 @@
         target: "SlotForge Timing",
         contractVersion: model.definitions.some((d) => newPieceShape(d.parameters)) ? PIECES_CONTRACT : model.definitions.some((d) => d.parameters.freeform?.nodes.some((n3) => n3.squeeze?.version === 3)) ? STRETCH_CONTRACT : model.definitions.some((d) => d.parameters.laneAdjustment) ? PLASTIC_CONTRACT : model.definitions.some((d) => d.parameters.foldOverride) ? FOLD_CONTRACT : model.definitions.some(
           (d) => d.parameters.squeeze?.version === 3 || d.parameters.freeform?.nodes.some((n3) => n3.squeeze?.version === 2)
-        ) ? SPREAD_CONTRACT : clean.workspace?.spaceGuide?.shape?.type === "boards" ? PANELS_CONTRACT : clean.workspace?.spaceGuide?.shape || model.definitions.some((d) => d.parameters.freeform?.nodes.some((n3) => n3.squeeze)) ? SHAPES_CONTRACT : pieces.some((p) => p.elevation !== void 0) || model.definitions.some(
+        ) ? SPREAD_CONTRACT : clean.workspace?.spaceGuide?.shape?.type === "boards" ? PANELS_CONTRACT : clean.workspace?.spaceGuide?.shape || model.definitions.some((d) => d.parameters.freeform?.nodes.some((n3) => n3.squeeze)) ? SHAPES_CONTRACT : pieces2.some((p) => p.elevation !== void 0) || model.definitions.some(
           (d) => d.parameters.freeform?.elevation !== void 0 || d.parameters.freeform?.nodes.some((n3) => n3.heightMm !== void 0)
         ) ? ELEVATION_CONTRACT : model.definitions.some((d) => d.parameters.type === "freeform") ? FREEFORM_CONTRACT : model.definitions.some((d) => d.parameters.squeeze?.version === 2) ? APEX_CONTRACT : model.definitions.some((d) => d.parameters.squeeze) ? SQUEEZE_CONTRACT : clean.workspace?.routed?.settings.constructionMode === "table" || model.definitions.some((d) => d.parameters.routed?.constructionMode === "table") ? TABLETOP_CONTRACT : model.definitions.some((d) => d.parameters.type === "routed-spline") ? FLOWING_CONTRACT : model.definitions.some((d) => d.parameters.routed) ? ROUTED_CONTRACT : CONTRACT,
         status: "draft-for-coordination",
         profilePurpose: "illustrative-animation",
         image: "optional-separate-png"
       },
-      compatibility: compatibility(pieces, defs2, net, s.startFinish),
+      compatibility: compatibility(pieces2, defs2, net, s.startFinish),
       track: {
         laneCount: net.closed ? net.routes.length : null,
         slotCountsInDrawing: [
-          ...new Set(pieces.map((p) => defs2[p.definitionId].geometry.lanePaths.length).filter(Boolean))
+          ...new Set(pieces2.map((p) => defs2[p.definitionId].geometry.lanePaths.length).filter(Boolean))
         ].sort((a, b) => a - b),
         validClosedRouteCount: net.routes.length,
         lanes: net.routes.map((r2, i) => ({
@@ -11379,15 +12572,15 @@
       ...result,
       preparedGeometry: {
         closed: net.closed,
-        boundsMm: bounds2(pieces, defs2),
-        surfaces: pieces.map((p) => ({
+        boundsMm: bounds2(pieces2, defs2),
+        surfaces: pieces2.map((p) => ({
           pieceId: p.id,
           outline: defs2[p.definitionId].geometry.outlineSvgPath,
           transform: { x: p.x, y: p.y, angleDeg: p.angle, reflectY: p.flip },
           kind: defs2[p.definitionId].parameters.type
         })),
         routes: net.routes.map((r2) => ({ id: r2.id, lengthMm: r2.lengthMm, segments: r2.segments, sections: r2.sections })),
-        alternateRoutes: alternateRoutes(pieces, defs2)
+        alternateRoutes: alternateRoutes(pieces2, defs2)
       }
     };
   }
@@ -11401,18 +12594,18 @@
     padding = 24
   } = {}) {
     validateEnvelope(raw);
-    const clean = validateLayout(raw), defs2 = clean.definitions, pieces = clean.pieces.filter((p) => borders || !defs2[p.definitionId].parameters.type.endsWith("border"));
-    if (!pieces.length) throw Error("Add pieces before exporting a track picture.");
-    const limit = Math.floor(Math.max(64, Math.min(2048, Number.isFinite(maxDimension) ? maxDimension : 1600))), pad = Math.max(4, Math.min(64, (limit - 1) / 2, Number.isFinite(padding) ? padding : 24)), table2 = pieces.some((p) => defs2[p.definitionId].parameters.routed) ? clean.workspace?.spaceGuide : null, b = routed_exports.tableBounds(bounds2(pieces, defs2), table2), scale = (limit - 2 * pad) / Math.max(b[2], b[3], 1), width2 = Math.min(limit, Math.max(1, Math.ceil(b[2] * scale + 2 * pad))), height2 = Math.min(limit, Math.max(1, Math.ceil(b[3] * scale + 2 * pad)));
+    const clean = validateLayout(raw), defs2 = clean.definitions, pieces2 = clean.pieces.filter((p) => borders || !defs2[p.definitionId].parameters.type.endsWith("border"));
+    if (!pieces2.length) throw Error("Add pieces before exporting a track picture.");
+    const limit = Math.floor(Math.max(64, Math.min(2048, Number.isFinite(maxDimension) ? maxDimension : 1600))), pad = Math.max(4, Math.min(64, (limit - 1) / 2, Number.isFinite(padding) ? padding : 24)), table2 = pieces2.some((p) => defs2[p.definitionId].parameters.routed) ? clean.workspace?.spaceGuide : null, b = routed_exports.tableBounds(bounds2(pieces2, defs2), table2), scale2 = (limit - 2 * pad) / Math.max(b[2], b[3], 1), width2 = Math.min(limit, Math.max(1, Math.ceil(b[2] * scale2 + 2 * pad))), height2 = Math.min(limit, Math.max(1, Math.ceil(b[3] * scale2 + 2 * pad)));
     let body = routed_exports.drawTable(table2);
-    for (const p of pieces) {
+    for (const p of pieces2) {
       const d = defs2[p.definitionId];
       body += `<g transform="translate(${p.x} ${p.y}) rotate(${p.angle}) scale(1 ${p.flip ? -1 : 1})">${drawBody(d)}</g>`;
     }
     return {
       width: width2,
       height: height2,
-      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width2}" height="${height2}" viewBox="${b[0] - pad / scale} ${b[1] - pad / scale} ${width2 / scale} ${height2 / scale}">${body}</svg>`
+      svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${width2}" height="${height2}" viewBox="${b[0] - pad / scale2} ${b[1] - pad / scale2} ${width2 / scale2} ${height2 / scale2}">${body}</svg>`
     };
   }
 
@@ -11528,7 +12721,7 @@
       ids2.add(p.id);
       total += p.pieces.length;
       if (total > MAX_CUSTOM) throw Error(`The custom library supports up to ${MAX_CUSTOM} pieces.`);
-      const pieces = p.pieces.map((d) => {
+      const pieces2 = p.pieces.map((d) => {
         const clean = validatePiece(d);
         if (!clean.id.startsWith("custom:") || pieceIds.has(clean.id))
           throw Error("Invalid or duplicate custom piece ID.");
@@ -11539,7 +12732,7 @@
         id: p.id,
         name: name(p.name),
         inLibrary: p.inLibrary,
-        pieces,
+        pieces: pieces2,
         ...p.curveFamily ? { curveFamily: curveParameters(p.curveFamily) } : {}
       };
     });
@@ -11660,12 +12853,12 @@
     if (p.type === "straight" || /straight/i.test(name2) || cat === "Straights") return "Straights";
     return "Extras";
   }
-  function length(d) {
+  function length2(d) {
     return d.parameters?.lengthMm ?? Number(d.name?.match(/(\d+(?:\.\d+)?)\s*mm\b/i)?.[1] || 0);
   }
   function compare2(group3, a, b) {
     if (group3 === "Straights") {
-      const delta = length(b) - length(a);
+      const delta = length2(b) - length2(a);
       if (delta) return delta;
     }
     if (group3 === "Corners") {
@@ -11679,10 +12872,10 @@
     }
     return collator.compare(a.name, b.name) || collator.compare(a.sku || "", b.sku || "") || collator.compare(a.id, b.id);
   }
-  function group2(pieces) {
+  function group2(pieces2) {
     return names.map((name2) => ({
       name: name2,
-      pieces: pieces.filter((d) => category(d) === name2).slice().sort((a, b) => compare2(name2, a, b))
+      pieces: pieces2.filter((d) => category(d) === name2).slice().sort((a, b) => compare2(name2, a, b))
     }));
   }
 
@@ -11866,10 +13059,10 @@
     }
     return rows.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.id.localeCompare(b.id));
   }
-  async function page({ query = "", offset: offset2 = 0, limit = 24 } = {}) {
-    if (backend) return backend.page({ query, offset: offset2, limit });
+  async function page({ query = "", offset: offset3 = 0, limit = 24 } = {}) {
+    if (backend) return backend.page({ query, offset: offset3, limit });
     const all = (await summaries()).filter((r2) => r2.title.toLowerCase().includes(query.toLowerCase()));
-    return { items: all.slice(offset2, offset2 + limit), total: all.length, offset: offset2, limit };
+    return { items: all.slice(offset3, offset3 + limit), total: all.length, offset: offset3, limit };
   }
   var previewCache = /* @__PURE__ */ new Map();
   async function preview(id2) {
@@ -12067,7 +13260,7 @@
       if (waiting2 === tail) return;
     }
   }
-  async function init6() {
+  async function init7() {
     if (globalThis.SLOTFORGE_BROWSER_ONLY === true) return;
     if (!/^https?:$/.test(location.protocol)) return;
     try {
@@ -12152,7 +13345,7 @@
     return queue(() => request("design-purge", "POST", { id: id2, deletedAt }));
   }
   var LocalWorkspace = {
-    init: init6,
+    init: init7,
     get mode() {
       return mode;
     },
@@ -12242,36 +13435,36 @@
     resolveSource: () => resolveSource
   });
   function build2(raw) {
-    const layout = prepare(raw), clean = validateLayout(layout), pieces = clean.pieces, definitions = clean.definitions, inventory2 = /* @__PURE__ */ new Map();
-    let roads = 0, borders = 0, scenery3 = 0, planning = 0, length2 = 0;
-    for (const p of pieces) {
+    const layout = prepare(raw), clean = validateLayout(layout), pieces2 = clean.pieces, definitions = clean.definitions, inventory2 = /* @__PURE__ */ new Map();
+    let roads = 0, borders = 0, scenery3 = 0, planning = 0, length3 = 0;
+    for (const p of pieces2) {
       const d = definitions[p.definitionId];
       if (!inventory2.has(d.id)) inventory2.set(d.id, { d, count: 0 });
       inventory2.get(d.id).count++;
       if (d.parameters.foldOverride) planning++;
       else if (d.geometry.lanePaths.length) {
         roads++;
-        length2 += d.geometry.centrelineLengthMm;
+        length3 += d.geometry.centrelineLengthMm;
       } else if (d.parameters.type.endsWith("border")) borders++;
       else if (d.parameters.type === "scenery") scenery3++;
     }
     return {
-      routed: routed_exports.materials(pieces, definitions),
+      routed: routed_exports.materials(pieces2, definitions),
       layout,
       title: clean.title,
-      pieces,
+      pieces: pieces2,
       definitions,
-      network: laps(pieces, definitions),
+      network: laps(pieces2, definitions),
       inventory: [...inventory2.values()],
       summary: {
         roads,
         borders,
         scenery: scenery3,
         planning,
-        length: length2,
-        ...pieces.some((p) => definitions[p.definitionId].parameters.type === "freeform") ? { freeform: true } : {},
-        bounds: bounds2(pieces, definitions),
-        ...pieces.some(
+        length: length3,
+        ...pieces2.some((p) => definitions[p.definitionId].parameters.type === "freeform") ? { freeform: true } : {},
+        bounds: bounds2(pieces2, definitions),
+        ...pieces2.some(
           (p) => definitions[p.definitionId].parameters.type === "freeform" && !definitions[p.definitionId].geometry.valid
         ) ? { invalidFreeform: true } : {}
       }
@@ -12334,7 +13527,7 @@
   var cad_export_exports = {};
   __export(cad_export_exports, {
     arc: () => arc,
-    bounds: () => bounds3,
+    bounds: () => bounds4,
     build: () => build3,
     defaults: () => defaults3,
     dxf: () => dxf,
@@ -12361,9 +13554,9 @@
     const out = [];
     for (let i = 0; i < points.length; i++) {
       out.push(points[i]);
-      const bulge = bulges[i];
-      if (!bulge || i === points.length - 1) continue;
-      const a = points[i], b = points[i + 1], h = (1 - bulge * bulge) / (4 * bulge), center = [(a[0] + b[0]) / 2 - (b[1] - a[1]) * h, (a[1] + b[1]) / 2 + (b[0] - a[0]) * h], radius = dist2(a, center), start4 = Math.atan2(a[1] - center[1], a[0] - center[0]), sweep = 4 * Math.atan(bulge), n3 = Math.max(1, Math.ceil(Math.abs(sweep) / step(radius)));
+      const bulge2 = bulges[i];
+      if (!bulge2 || i === points.length - 1) continue;
+      const a = points[i], b = points[i + 1], h = (1 - bulge2 * bulge2) / (4 * bulge2), center = [(a[0] + b[0]) / 2 - (b[1] - a[1]) * h, (a[1] + b[1]) / 2 + (b[0] - a[0]) * h], radius = dist2(a, center), start4 = Math.atan2(a[1] - center[1], a[0] - center[0]), sweep = 4 * Math.atan(bulge2), n3 = Math.max(1, Math.ceil(Math.abs(sweep) / step(radius)));
       for (let k = 1; k < n3; k++) {
         const t = start4 + sweep * k / n3;
         out.push([center[0] + radius * Math.cos(t), center[1] + radius * Math.sin(t)]);
@@ -12371,7 +13564,7 @@
     }
     return out;
   }
-  function circle(a, b, c) {
+  function circle2(a, b, c) {
     const bx = b[0] - a[0], by = b[1] - a[1], cx = c[0] - a[0], cy = c[1] - a[1], d = 2 * (bx * cy - by * cx);
     if (Math.abs(d) < 1e-9) return null;
     const x = (cy * (bx * bx + by * by) - by * (cx * cx + cy * cy)) / d, y = (bx * (cx * cx + cy * cy) - cx * (bx * bx + by * by)) / d;
@@ -12386,7 +13579,7 @@
     }
     if (straight) return 0;
     if (j - i < 4) return null;
-    const c = circle(a, p[i + j >> 1], b);
+    const c = circle2(a, p[i + j >> 1], b);
     if (!c || c.radius > 1e5) return null;
     let sweep = 0;
     for (let k = i; k < j; k++) {
@@ -12403,12 +13596,12 @@
     return Math.abs(sweep) <= Math.PI ? Math.tan(sweep / 4) : null;
   }
   function reach(p, i, last2) {
-    let good = i + 1, bulge = 0, size = 4;
+    let good = i + 1, bulge2 = 0, size = 4;
     while (i + size <= last2) {
       const b = fit(p, i, i + size);
       if (b === null) break;
       good = i + size;
-      bulge = b;
+      bulge2 = b;
       size *= 2;
     }
     let lo = good, hi = Math.min(last2, i + size);
@@ -12421,10 +13614,10 @@
       if (b === null) hi = mid;
       else {
         lo = mid;
-        bulge = b;
+        bulge2 = b;
       }
     }
-    return [lo, bulge];
+    return [lo, bulge2];
   }
   function refit(polygon2) {
     if (polygon2.length < 3) return { points: polygon2, bulges: polygon2.map(() => 0) };
@@ -12432,10 +13625,10 @@
     p.push(p[0]);
     const points = [], bulges = [];
     for (let i = 0; i < p.length - 1; ) {
-      const [end, bulge] = reach(p, i, p.length - 1);
+      const [end2, bulge2] = reach(p, i, p.length - 1);
       points.push(p[i]);
-      bulges.push(bulge);
-      i = end;
+      bulges.push(bulge2);
+      i = end2;
     }
     return { points, bulges };
   }
@@ -12491,7 +13684,7 @@
 
   // app/cad-export.ts
   var R = routed_exports;
-  var S3 = R.Spline;
+  var S4 = R.Spline;
   var TOL = 1e-5;
   var defaults3 = {
     slots: true,
@@ -12541,21 +13734,21 @@
     }
     return out;
   }
-  function edge2(d, offset2) {
+  function edge2(d, offset3) {
     const p = d.parameters;
     if (p.type === "straight")
       return {
         points: [
-          [0, offset2],
-          [p.lengthMm, offset2]
+          [0, offset3],
+          [p.lengthMm, offset3]
         ],
         bulges: [0, 0]
       };
     if (p.type === "curve") {
-      const r2 = p.innerRadiusMm + offset2;
+      const r2 = p.innerRadiusMm + offset3;
       return { points: [geometry_exports.pt(r2, 0), geometry_exports.pt(r2, rad3(p.angleDeg))], bulges: [Math.tan(rad3(p.angleDeg) / 4), 0] };
     }
-    const points = S3.edgePoints(p, d.geometry, offset2);
+    const points = S4.edgePoints(p, d.geometry, offset3);
     return { points, bulges: points.map(() => 0) };
   }
   var PROFILE_FIELDS = [
@@ -12583,11 +13776,11 @@
   }
   var HEIGHT_TOLERANCE_MM = 0.25;
   var HEIGHT_SPACING_MM = 150;
-  function byDistance(points, heightAt) {
+  function byDistance(points, heightAt2) {
     const run2 = [0];
     for (let i = 1; i < points.length; i++) run2.push(run2[i - 1] + dist2(points[i - 1], points[i]));
     const total = run2.at(-1) || 1;
-    return run2.map((r2) => heightAt(r2 / total));
+    return run2.map((r2) => heightAt2(r2 / total));
   }
   function pieceHeights(placement, d) {
     const p = d.parameters, g = d.geometry, lanes2 = [];
@@ -12608,19 +13801,19 @@
       }
     } else {
       const s = elevation_exports.settings(placement.elevation, p.routed.boardThicknessMm || 10), at5 = (t) => elevation_exports.at(s, t);
-      for (const offset2 of p.laneOffsetsMm) {
+      for (const offset3 of p.laneOffsetsMm) {
         if (p.type === "straight" || p.type === "curve") {
-          const length2 = p.type === "straight" ? p.lengthMm : rad3(p.angleDeg) * (p.innerRadiusMm + offset2), n3 = Math.max(1, Math.ceil(length2 / HEIGHT_SPACING_MM)), points = [], heights = [];
+          const length3 = p.type === "straight" ? p.lengthMm : rad3(p.angleDeg) * (p.innerRadiusMm + offset3), n3 = Math.max(1, Math.ceil(length3 / HEIGHT_SPACING_MM)), points = [], heights = [];
           for (let k = 0; k <= n3; k++) {
             const t = k / n3;
             points.push(
-              p.type === "straight" ? [p.lengthMm * t, offset2] : geometry_exports.pt(p.innerRadiusMm + offset2, rad3(p.angleDeg * t))
+              p.type === "straight" ? [p.lengthMm * t, offset3] : geometry_exports.pt(p.innerRadiusMm + offset3, rad3(p.angleDeg * t))
             );
             heights.push(at5(t));
           }
           lanes2.push({ points, heights });
         } else {
-          const points = edge2(d, offset2).points;
+          const points = edge2(d, offset3).points;
           lanes2.push({
             points,
             heights: g.parametersT?.length === points.length ? g.parametersT.map(at5) : byDistance(points, at5)
@@ -12649,16 +13842,16 @@
     if (n3 > 1) keep.push(n3 - 1);
     return keep;
   }
-  var round = (v) => Math.round(v * 1e3) / 1e3 || 0;
+  var round2 = (v) => Math.round(v * 1e3) / 1e3 || 0;
   function spotHeights(roads, defs2) {
     const out = [];
     for (const placement of roads)
       for (const lane of pieceHeights(placement, defs2[placement.definitionId]))
         for (const i of thin(lane.points, lane.heights))
-          out.push([round(lane.points[i][0]), round(lane.points[i][1]), round(lane.heights[i])]);
+          out.push([round2(lane.points[i][0]), round2(lane.points[i][1]), round2(lane.heights[i])]);
     return out;
   }
-  function reverse(path5) {
+  function reverse2(path5) {
     const n3 = path5.points.length;
     return {
       ...path5,
@@ -12671,10 +13864,10 @@
   }
   function simplify(path5) {
     if (path5.closed || path5.points.length < 3 || path5.bulges.some(Boolean)) return path5;
-    const a = path5.points[0], b = path5.points.at(-1), length2 = dist2(a, b);
-    if (!length2) return path5;
+    const a = path5.points[0], b = path5.points.at(-1), length3 = dist2(a, b);
+    if (!length3) return path5;
     if (path5.points.some(
-      (p) => Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / length2 > 1e-7 || (p[0] - a[0]) * (p[0] - b[0]) + (p[1] - a[1]) * (p[1] - b[1]) > 0
+      (p) => Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / length3 > 1e-7 || (p[0] - a[0]) * (p[0] - b[0]) + (p[1] - a[1]) * (p[1] - b[1]) > 0
     ))
       return path5;
     return { ...path5, points: [a, b], bulges: [0, 0] };
@@ -12683,7 +13876,7 @@
     const seen2 = /* @__PURE__ */ new Set(), unique = [];
     let duplicates = 0;
     for (const input of paths) {
-      const p = simplify(input), a = signature(p), b = signature(reverse(p));
+      const p = simplify(input), a = signature(p), b = signature(reverse2(p));
       if (seen2.has(a) || seen2.has(b)) {
         duplicates++;
         continue;
@@ -12705,7 +13898,7 @@
       buckets.get(key).push(i);
       return i;
     }
-    const ends = open6.map((p, i) => {
+    const ends2 = open6.map((p, i) => {
       const a = node2(p.points[0], p.layer), b = node2(p.points.at(-1), p.layer);
       for (const n3 of [a, b]) {
         if (!adj.has(n3)) adj.set(n3, []);
@@ -12719,7 +13912,7 @@
       const origin = start4;
       while (!used2.has(current2)) {
         used2.add(current2);
-        const [a, b] = ends[current2], part = a === at5 ? open6[current2] : reverse(open6[current2]), next = a === at5 ? b : a;
+        const [a, b] = ends2[current2], part = a === at5 ? open6[current2] : reverse2(open6[current2]), next = a === at5 ? b : a;
         if (!out) out = { ...part, points: part.points.slice(), bulges: part.bulges.slice() };
         else {
           out.bulges[out.bulges.length - 1] = part.bulges[0];
@@ -12742,34 +13935,34 @@
     }
     for (let i = 0; i < open6.length; i++)
       if (!used2.has(i)) {
-        const [a, b] = ends[i];
+        const [a, b] = ends2[i];
         if (adj.get(a).length !== 2 || adj.get(b).length !== 2) trace(i, adj.get(a).length !== 2 ? a : b);
       }
-    for (let i = 0; i < open6.length; i++) if (!used2.has(i)) trace(i, ends[i][0]);
+    for (let i = 0; i < open6.length; i++) if (!used2.has(i)) trace(i, ends2[i][0]);
     return { paths: result, duplicates, junctions: [...adj.values()].filter((v) => v.length > 2).length };
   }
-  function arc(a, b, bulge) {
-    const chord2 = dist2(a, b), radius = chord2 * (1 + bulge * bulge) / (4 * Math.abs(bulge)), dx = b[0] - a[0], dy = b[1] - a[1], h = (1 - bulge * bulge) / (4 * bulge);
-    return { radius, center: [(a[0] + b[0]) / 2 - dy * h, (a[1] + b[1]) / 2 + dx * h], sweep: 4 * Math.atan(bulge) };
+  function arc(a, b, bulge2) {
+    const chord2 = dist2(a, b), radius = chord2 * (1 + bulge2 * bulge2) / (4 * Math.abs(bulge2)), dx = b[0] - a[0], dy = b[1] - a[1], h = (1 - bulge2 * bulge2) / (4 * bulge2);
+    return { radius, center: [(a[0] + b[0]) / 2 - dy * h, (a[1] + b[1]) / 2 + dx * h], sweep: 4 * Math.atan(bulge2) };
   }
-  function bounds3(paths) {
+  function bounds4(paths) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    const add3 = (p) => {
+    const add4 = (p) => {
       x0 = Math.min(x0, p[0]);
       y0 = Math.min(y0, p[1]);
       x1 = Math.max(x1, p[0]);
       y1 = Math.max(y1, p[1]);
     };
     for (const p of paths) {
-      p.points.forEach(add3);
+      p.points.forEach(add4);
       for (let i = 0; i < p.points.length - (p.closed ? 0 : 1); i++) {
-        const bulge = p.bulges[i];
-        if (!bulge) continue;
-        const a = p.points[i], b = p.points[(i + 1) % p.points.length], c = arc(a, b, bulge), start4 = Math.atan2(a[1] - c.center[1], a[0] - c.center[0]);
+        const bulge2 = p.bulges[i];
+        if (!bulge2) continue;
+        const a = p.points[i], b = p.points[(i + 1) % p.points.length], c = arc(a, b, bulge2), start4 = Math.atan2(a[1] - c.center[1], a[0] - c.center[0]);
         for (const angle of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
           const delta = (Math.sign(c.sweep) * (angle - start4) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
           if (delta <= Math.abs(c.sweep) + 1e-10)
-            add3([c.center[0] + c.radius * Math.cos(angle), c.center[1] + c.radius * Math.sin(angle)]);
+            add4([c.center[0] + c.radius * Math.cos(angle), c.center[1] + c.radius * Math.sin(angle)]);
         }
       }
     }
@@ -12792,7 +13985,7 @@
     };
   }
   function build3(raw, requested) {
-    const model = build2(raw), config = options(requested), { pieces, definitions: defs2 } = model, roads = pieces.filter((p) => defs2[p.definitionId].parameters.routed);
+    const model = build2(raw), config = options(requested), { pieces: pieces2, definitions: defs2 } = model, roads = pieces2.filter((p) => defs2[p.definitionId].parameters.routed);
     if (!roads.length) throw Error("SVG / DXF construction export needs at least one routed section.");
     if (roads.some((p) => defs2[p.definitionId].parameters.foldOverride))
       throw Error(
@@ -12806,7 +13999,7 @@
       paths.push(path5);
     }, net = connections(roads, defs2), byId3 = new Map(roads.map((p) => [p.id, p]));
     let removedCaps = 0;
-    const add3 = (local, placement, layer, closed = false) => push({
+    const add4 = (local, placement, layer, closed = false) => push({
       layer,
       points: local.points.map((p) => point3(p, placement)),
       bulges: local.bulges.map((b) => b * (placement.flip ? -1 : 1)),
@@ -12840,7 +14033,7 @@
         const closed = p.freeform.closed, put2 = (i, delta, layer) => {
           let points = freeform_exports.edge(d, i, delta);
           if (closed) points = points.slice(0, -1);
-          add3({ points, bulges: points.map(() => 0) }, placement, layer, closed);
+          add4({ points, bulges: points.map(() => 0) }, placement, layer, closed);
         };
         for (let i = 0; i < d.geometry.lanePaths.length; i++) {
           if (config.slots) put2(i, 0, "SLOT_CENTRES");
@@ -12855,38 +14048,38 @@
                   s.conductor === "braid" ? "BRAID_EDGES" : "TAPE_EDGES"
                 );
           }
-          for (const [offset2, layer] of grooves(s)) put2(i, offset2, layer);
+          for (const [offset3, layer] of grooves(s)) put2(i, offset3, layer);
         }
         continue;
       }
-      for (const offset2 of p.laneOffsetsMm) {
-        if (config.slots) add3(edge2(d, offset2), placement, "SLOT_CENTRES");
+      for (const offset3 of p.laneOffsetsMm) {
+        if (config.slots) add4(edge2(d, offset3), placement, "SLOT_CENTRES");
         if (config.slotEdges)
-          for (const side of [-1, 1]) add3(edge2(d, offset2 + side * s.slotWidthMm / 2), placement, "SLOT_EDGES");
+          for (const side of [-1, 1]) add4(edge2(d, offset3 + side * s.slotWidthMm / 2), placement, "SLOT_EDGES");
         if (config.conductors) {
           const delta = s.slotWidthMm / 2 + s.conductorGapMm + s.conductorWidthMm / 2;
           for (const side of [-1, 1])
             for (const boundary of [-1, 1])
-              add3(
-                edge2(d, offset2 + side * delta + boundary * s.conductorWidthMm / 2),
+              add4(
+                edge2(d, offset3 + side * delta + boundary * s.conductorWidthMm / 2),
                 placement,
                 s.conductor === "braid" ? "BRAID_EDGES" : "TAPE_EDGES"
               );
         }
-        for (const [delta, layer] of grooves(s)) add3(edge2(d, offset2 + delta), placement, layer);
+        for (const [delta, layer] of grooves(s)) add4(edge2(d, offset3 + delta), placement, layer);
       }
       if ((config.outline || config.cuts) && s.constructionMode !== "table")
         footprints.push(footprint(edge2(d, 0), edge2(d, p.widthMm)).map((q) => point3(q, placement)));
       if (config.surfaces && s.constructionMode !== "table") {
-        add3(edge2(d, 0), placement, "SURFACE_EDGES");
-        add3(edge2(d, p.widthMm), placement, "SURFACE_EDGES");
+        add4(edge2(d, 0), placement, "SURFACE_EDGES");
+        add4(edge2(d, p.widthMm), placement, "SURFACE_EDGES");
         for (const index of [0, 1]) {
-          const ends = cap2(placement, index), link = net.links.get(placement.id + ":" + index), other = link && defs2[byId3.get(link.pieceId).definitionId].parameters.routed.constructionMode !== "table" ? cap2(byId3.get(link.pieceId), link.index) : null;
-          if (other && (dist2(ends[0], other[0]) < TOL && dist2(ends[1], other[1]) < TOL || dist2(ends[0], other[1]) < TOL && dist2(ends[1], other[0]) < TOL)) {
+          const ends2 = cap2(placement, index), link = net.links.get(placement.id + ":" + index), other = link && defs2[byId3.get(link.pieceId).definitionId].parameters.routed.constructionMode !== "table" ? cap2(byId3.get(link.pieceId), link.index) : null;
+          if (other && (dist2(ends2[0], other[0]) < TOL && dist2(ends2[1], other[1]) < TOL || dist2(ends2[0], other[1]) < TOL && dist2(ends2[1], other[0]) < TOL)) {
             removedCaps++;
             continue;
           }
-          push({ layer: "SURFACE_EDGES", points: ends, bulges: [0, 0], closed: false });
+          push({ layer: "SURFACE_EDGES", points: ends2, bulges: [0, 0], closed: false });
         }
       }
     }
@@ -12910,22 +14103,22 @@
     const timing = model.layout.timing.startFinish, piece = timing && byId3.get(timing.pieceId);
     let timingAvailable = !!piece;
     if (config.timing && piece) {
-      const d = defs2[piece.definitionId], p = d.parameters, f = timing.fraction, ends = p.type === "freeform" ? (
+      const d = defs2[piece.definitionId], p = d.parameters, f = timing.fraction, ends2 = p.type === "freeform" ? (
         // Valid: an invalid FreeForm draft stopped the export above.
         freeform_exports.crossSection(d, f)
-      ) : p.type === "routed-spline" ? S3.crossSection(p, d.geometry, f) : p.type === "straight" ? [
+      ) : p.type === "routed-spline" ? S4.crossSection(p, d.geometry, f) : p.type === "straight" ? [
         [f * p.lengthMm, 0],
         [f * p.lengthMm, p.widthMm]
       ] : [
         geometry_exports.pt(p.innerRadiusMm, rad3(p.angleDeg * f)),
         geometry_exports.pt(p.innerRadiusMm + p.widthMm, rad3(p.angleDeg * f))
       ];
-      add3({ points: ends, bulges: [0, 0] }, piece, "TIMING_LINE");
+      add4({ points: ends2, bulges: [0, 0] }, piece, "TIMING_LINE");
     }
     if (!paths.length) throw Error("Choose at least one available geometry layer.");
     const joined = join2(paths), drawing = joined.paths;
     if (config.scale) {
-      const b = bounds3(drawing), x = b[0], y = b[1] + b[3] + 20;
+      const b = bounds4(drawing), x = b[0], y = b[1] + b[3] + 20;
       for (const points of [
         [
           [x, y],
@@ -12942,12 +14135,12 @@
       ])
         drawing.push({ layer: "SCALE_CHECK", points, bulges: [0, 0], closed: false });
     }
-    const extent2 = bounds3(drawing), messages = checks2(roads, defs2, tableAvailable ? table2 : null).filter((i) => i.code !== "conductor-height").map((i) => i.message), excluded = pieces.length - roads.length;
-    const elevated = elevation_exports.active(pieces, defs2);
+    const extent2 = bounds4(drawing), messages = checks2(roads, defs2, tableAvailable ? table2 : null).filter((i) => i.code !== "conductor-height").map((i) => i.message), excluded = pieces2.length - roads.length;
+    const elevated = elevation_exports.active(pieces2, defs2);
     if (elevated)
       messages.push(
         "Height plan exported as XY projection only. Do not route overlapping bridge paths into a single flat board. Heights, ramp lengths and slopes are not encoded as 3D CAD; spot heights are carried in the file metadata for SlotForge Foundry.",
-        ...elevation_exports.checks(pieces, defs2, core_exports).map((i) => i.message)
+        ...elevation_exports.checks(pieces2, defs2, core_exports).map((i) => i.message)
       );
     if (roads.some((p) => defs2[p.definitionId].parameters.routed.constructionMode === "table"))
       messages.unshift(
@@ -13002,10 +14195,10 @@
   function pathData(p) {
     let d = "M " + p.points[0].map(number).join(" ");
     for (let i = 0; i < p.points.length - (p.closed ? 0 : 1); i++) {
-      const a = p.points[i], b = p.points[(i + 1) % p.points.length], bulge = p.bulges[i];
-      if (bulge) {
-        const r2 = arc(a, b, bulge).radius;
-        d += " A " + number(r2) + " " + number(r2) + " 0 " + (Math.abs(bulge) > 1 ? 1 : 0) + " " + (bulge > 0 ? 1 : 0) + " " + b.map(number).join(" ");
+      const a = p.points[i], b = p.points[(i + 1) % p.points.length], bulge2 = p.bulges[i];
+      if (bulge2) {
+        const r2 = arc(a, b, bulge2).radius;
+        d += " A " + number(r2) + " " + number(r2) + " 0 " + (Math.abs(bulge2) > 1 ? 1 : 0) + " " + (bulge2 > 0 ? 1 : 0) + " " + b.map(number).join(" ");
       } else d += " L " + b.map(number).join(" ");
     }
     return d + (p.closed ? " Z" : "");
@@ -13571,8 +14764,8 @@
     );
     return header + codes(0, "SECTION", 2, "CLASSES", 0, "ENDSEC") + tables + blocks + entities + objects + codes(0, "EOF");
   }
-  function svg5(raw, config, scale = 1, appearance = "black") {
-    return serializeSVG(build3(raw, config), false, scale, appearance);
+  function svg5(raw, config, scale2 = 1, appearance = "black") {
+    return serializeSVG(build3(raw, config), false, scale2, appearance);
   }
   function dxf(raw, config) {
     return serializeDXF(build3(raw, config));
@@ -13584,12 +14777,12 @@
   // app/table-panel-export.ts
   var B2 = routed_exports.Table.Boards;
   var EPS4 = 1e-8;
-  var TAU = 2 * Math.PI;
+  var TAU2 = 2 * Math.PI;
   var inside2 = (p, r2) => p[0] >= r2.x - EPS4 && p[1] >= r2.y - EPS4 && p[0] <= r2.x + r2.lengthMm + EPS4 && p[1] <= r2.y + r2.widthMm + EPS4;
-  function clipSegment(a, b, bulge, r2) {
+  function clipSegment(a, b, bulge2, r2) {
     const cuts = [0, 1];
     let at5;
-    if (!bulge) {
+    if (!bulge2) {
       at5 = (t) => a.map((v, i) => v + (b[i] - v) * t);
       for (const [axis, values] of [
         [0, [r2.x, r2.x + r2.lengthMm]],
@@ -13601,29 +14794,29 @@
             if (t > 0 && t < 1) cuts.push(t);
           }
     } else {
-      const arc2 = arc(a, b, bulge), start4 = Math.atan2(a[1] - arc2.center[1], a[0] - arc2.center[0]);
+      const arc2 = arc(a, b, bulge2), start4 = Math.atan2(a[1] - arc2.center[1], a[0] - arc2.center[0]);
       at5 = (t) => t === 0 ? a : t === 1 ? b : [
         arc2.center[0] + arc2.radius * Math.cos(start4 + arc2.sweep * t),
         arc2.center[1] + arc2.radius * Math.sin(start4 + arc2.sweep * t)
       ];
-      const add3 = (angle) => {
-        const delta = (Math.sign(arc2.sweep) * (angle - start4) % TAU + TAU) % TAU, t = delta / Math.abs(arc2.sweep);
+      const add4 = (angle) => {
+        const delta = (Math.sign(arc2.sweep) * (angle - start4) % TAU2 + TAU2) % TAU2, t = delta / Math.abs(arc2.sweep);
         if (t > EPS4 && t < 1 - EPS4) cuts.push(t);
       };
       for (const x of [r2.x, r2.x + r2.lengthMm]) {
         const n3 = (x - arc2.center[0]) / arc2.radius;
         if (n3 >= -1 - EPS4 && n3 <= 1 + EPS4) {
           const angle = Math.acos(Math.max(-1, Math.min(1, n3)));
-          add3(angle);
-          add3(-angle);
+          add4(angle);
+          add4(-angle);
         }
       }
       for (const y of [r2.y, r2.y + r2.widthMm]) {
         const n3 = (y - arc2.center[1]) / arc2.radius;
         if (n3 >= -1 - EPS4 && n3 <= 1 + EPS4) {
           const angle = Math.asin(Math.max(-1, Math.min(1, n3)));
-          add3(angle);
-          add3(Math.PI - angle);
+          add4(angle);
+          add4(Math.PI - angle);
         }
       }
     }
@@ -13638,7 +14831,7 @@
       if (!inside2(at5((t0 + t1) / 2), r2)) continue;
       const from = snap3(at5(t0)), to = snap3(at5(t1));
       if (dist2(from, to) < EPS4) continue;
-      out.push({ points: [from, to], bulges: [bulge ? Math.tan(Math.atan(bulge) * (t1 - t0)) : 0, 0], closed: false });
+      out.push({ points: [from, to], bulges: [bulge2 ? Math.tan(Math.atan(bulge2) * (t1 - t0)) : 0, 0], closed: false });
     }
     return out;
   }
@@ -13700,7 +14893,7 @@
   }
   function zip(files) {
     const enc = new TextEncoder(), chunks = [], central = [];
-    let offset2 = 0;
+    let offset3 = 0;
     const crcTable = Array.from({ length: 256 }, (_, i) => {
       for (let j = 0; j < 8; j++) i = i >>> 1 ^ (i & 1 ? 3988292384 : 0);
       return i >>> 0;
@@ -13720,7 +14913,7 @@
         throw Error("Invalid or duplicate ZIP filename.");
       names2.add(f.name);
       const name2 = enc.encode(f.name), data = typeof f.data === "string" ? enc.encode(f.data) : f.data instanceof Uint8Array ? f.data : new Uint8Array(f.data);
-      if (offset2 + data.length > 128 * 1024 * 1024) throw Error("Panel ZIP exceeds 128 MB. Export panels individually.");
+      if (offset3 + data.length > 128 * 1024 * 1024) throw Error("Panel ZIP exceeds 128 MB. Export panels individually.");
       const checksum = crc(data), h = bytes(30 + name2.length), c = bytes(46 + name2.length);
       h.v.setUint32(0, 67324752, true);
       h.v.setUint16(4, 20, true);
@@ -13740,21 +14933,21 @@
       c.v.setUint32(20, data.length, true);
       c.v.setUint32(24, data.length, true);
       c.v.setUint16(28, name2.length, true);
-      c.v.setUint32(42, offset2, true);
+      c.v.setUint32(42, offset3, true);
       c.data.set(name2, 46);
       chunks.push(h.data, data);
       central.push(c.data);
-      offset2 += h.data.length + data.length;
+      offset3 += h.data.length + data.length;
     }
-    const size = central.reduce((n3, a) => n3 + a.length, 0), end = bytes(22);
-    end.v.setUint32(0, 101010256, true);
-    end.v.setUint16(8, files.length, true);
-    end.v.setUint16(10, files.length, true);
-    end.v.setUint32(12, size, true);
-    end.v.setUint32(16, offset2, true);
-    const output = new Uint8Array(offset2 + size + 22);
+    const size = central.reduce((n3, a) => n3 + a.length, 0), end2 = bytes(22);
+    end2.v.setUint32(0, 101010256, true);
+    end2.v.setUint16(8, files.length, true);
+    end2.v.setUint16(10, files.length, true);
+    end2.v.setUint32(12, size, true);
+    end2.v.setUint32(16, offset3, true);
+    const output = new Uint8Array(offset3 + size + 22);
     let pos = 0;
-    for (const chunk of [...chunks, ...central, end.data]) {
+    for (const chunk of [...chunks, ...central, end2.data]) {
       output.set(chunk, pos);
       pos += chunk.length;
     }
@@ -13901,13 +15094,13 @@
       doc.setDrawColor(210, 215, 220);
       doc.line(14, 46, 283, 46);
     }
-    function scene(paths, bounds4, boards2 = []) {
-      const scale = Math.min(263 / Math.max(1, bounds4[2]), 123 / Math.max(1, bounds4[3])), ox = 148.5 - bounds4[2] * scale / 2 - bounds4[0] * scale, oy = 111 - bounds4[3] * scale / 2 - bounds4[1] * scale;
+    function scene(paths, bounds5, boards2 = []) {
+      const scale2 = Math.min(263 / Math.max(1, bounds5[2]), 123 / Math.max(1, bounds5[3])), ox = 148.5 - bounds5[2] * scale2 / 2 - bounds5[0] * scale2, oy = 111 - bounds5[3] * scale2 / 2 - bounds5[1] * scale2;
       for (const b of boards2) {
         doc.setFillColor(249, 247, 241);
         doc.setDrawColor(120, 120, 120);
         doc.setLineWidth(0.25);
-        doc.rect(ox + b.x * scale, oy + b.y * scale, b.lengthMm * scale, b.widthMm * scale, "FD");
+        doc.rect(ox + b.x * scale2, oy + b.y * scale2, b.lengthMm * scale2, b.widthMm * scale2, "FD");
       }
       for (const p of paths) {
         const colour = layers[p.layer]?.color || "#444444";
@@ -13915,10 +15108,10 @@
         doc.setLineWidth(p.layer === "TABLE" ? 0.35 : 0.15);
         const points = [p.points[0]];
         for (let i = 0; i < p.points.length - (p.closed ? 0 : 1); i++) {
-          const a = p.points[i], b = p.points[(i + 1) % p.points.length], bulge = p.bulges[i];
-          if (!bulge) points.push(b);
+          const a = p.points[i], b = p.points[(i + 1) % p.points.length], bulge2 = p.bulges[i];
+          if (!bulge2) points.push(b);
           else {
-            const arc2 = arc(a, b, bulge), start4 = Math.atan2(a[1] - arc2.center[1], a[0] - arc2.center[0]), steps = Math.max(2, Math.ceil(Math.abs(arc2.sweep) * arc2.radius * scale / 1.5));
+            const arc2 = arc(a, b, bulge2), start4 = Math.atan2(a[1] - arc2.center[1], a[0] - arc2.center[0]), steps = Math.max(2, Math.ceil(Math.abs(arc2.sweep) * arc2.radius * scale2 / 1.5));
             for (let j = 1; j <= steps; j++)
               points.push(
                 j === steps ? b : [
@@ -13928,11 +15121,11 @@
               );
           }
         }
-        const deltas = points.slice(1).map((p2, i) => [(p2[0] - points[i][0]) * scale, (p2[1] - points[i][1]) * scale]);
-        if (deltas.length) doc.lines(deltas, ox + points[0][0] * scale, oy + points[0][1] * scale, [1, 1], "S", false);
+        const deltas = points.slice(1).map((p2, i) => [(p2[0] - points[i][0]) * scale2, (p2[1] - points[i][1]) * scale2]);
+        if (deltas.length) doc.lines(deltas, ox + points[0][0] * scale2, oy + points[0][1] * scale2, [1, 1], "S", false);
       }
       boards2.forEach((b, i) => {
-        const x = ox + b.x * scale + 2, y = oy + b.y * scale + 2;
+        const x = ox + b.x * scale2 + 2, y = oy + b.y * scale2 + 2;
         doc.setFillColor(255, 255, 255);
         doc.rect(x, y, 12, 6, "F");
         text2("P" + (b.number || i + 1), x + 1, y + 4.5, 10, true);
@@ -14011,7 +15204,7 @@
   }
 
   // app/cad-export-ui.ts
-  function init7(host) {
+  function init8(host) {
     const CAD = cad_export_exports, $5 = (id2) => document.getElementById(id2);
     let snapshot = null, drawing = null, prepared = null, exportGeneration = 0;
     const fields2 = [
@@ -14222,13 +15415,13 @@
   }
 
   // app/track-drawing.ts
-  var NS2 = "http://www.w3.org/2000/svg";
+  var NS3 = "http://www.w3.org/2000/svg";
   function transform(p) {
     return `translate(${p.x} ${p.y}) rotate(${p.angle}) scale(1 ${p.flip ? -1 : 1})`;
   }
   var drawBody2 = drawBody;
-  function measurementBounds(bounds4, planning) {
-    let [x, y, w, h] = bounds4, x2 = x + w, y2 = y + h;
+  function measurementBounds(bounds5, planning) {
+    let [x, y, w, h] = bounds5, x2 = x + w, y2 = y + h;
     for (const m of planning?.measurements || [])
       if (m.print)
         for (const p of [m.a, m.b]) {
@@ -14246,12 +15439,12 @@
     return power_exports.svg(power_exports.marks(a, model.network, at4));
   }
   function pdfDiagram(raw) {
-    const model = build2(raw), table2 = model.routed.sections || model.routed.planningSections ? model.layout.workspace?.spaceGuide : null, b = measurementBounds(routed_exports.tableBounds(model.summary.bounds, table2), model.layout.workspace?.planning), limit = 2400, pad = 30, scale = (limit - pad * 2) / Math.max(b[2], b[3], 1), width2 = Math.max(1, Math.ceil(b[2] * scale + pad * 2)), height2 = Math.max(1, Math.ceil(b[3] * scale + pad * 2));
+    const model = build2(raw), table2 = model.routed.sections || model.routed.planningSections ? model.layout.workspace?.spaceGuide : null, b = measurementBounds(routed_exports.tableBounds(model.summary.bounds, table2), model.layout.workspace?.planning), limit = 2400, pad = 30, scale2 = (limit - pad * 2) / Math.max(b[2], b[3], 1), width2 = Math.max(1, Math.ceil(b[2] * scale2 + pad * 2)), height2 = Math.max(1, Math.ceil(b[3] * scale2 + pad * 2));
     const scene = routed_exports.drawTable(table2, true) + model.pieces.map((p) => `<g transform="${transform(p)}">${drawBody2(model.definitions[p.definitionId], true)}</g>`).join("") + planning_data_exports.draw(model.layout.workspace?.planning, true) + powerMarks(model);
     return {
       width: width2,
       height: height2,
-      svg: `<svg xmlns="${NS2}" width="${width2}" height="${height2}" viewBox="${b[0] - pad / scale} ${b[1] - pad / scale} ${width2 / scale} ${height2 / scale}">${scene}</svg>`
+      svg: `<svg xmlns="${NS3}" width="${width2}" height="${height2}" viewBox="${b[0] - pad / scale2} ${b[1] - pad / scale2} ${width2 / scale2} ${height2 / scale2}">${scene}</svg>`
     };
   }
 
@@ -14295,7 +15488,7 @@
     const value = a / MM_PER_IN;
     return `${sign}${value < 1 ? value.toFixed(3) : value < 10 ? value.toFixed(2) : value.toFixed(1)} in`;
   }
-  var num2 = (s) => Number(String(s).replace(/,/g, ""));
+  var num3 = (s) => Number(String(s).replace(/,/g, ""));
   var N = String.raw`-?\d[\d,]*(?:\.\d+)?`;
   var LIST = new RegExp(String.raw`(${N}(?:\s*(?:×|x|→|–|to)\s*${N})+)\s?mm\b(?![²³])`, "g");
   var SPEED = /(-?\d+(?:\.\d+)?)\s?m\/s(²?)/g;
@@ -14303,7 +15496,7 @@
   var M = /(-?\d+(?:\.\d+)?)\s?m\b(?![²³/\w])/g;
   function convertText(text2) {
     if (typeof text2 !== "string" || !/\d\s?m/.test(text2)) return text2;
-    return text2.replace(LIST, (_, list3) => list3.replace(new RegExp(N, "g"), (v) => inches(num2(v)))).replace(SPEED, (_, v, sq) => `${(num2(v) * 3.28084).toFixed(1)} ft/s${sq}`).replace(MM, (_, v) => inches(num2(v))).replace(M, (_, v) => inches(num2(v) * 1e3));
+    return text2.replace(LIST, (_, list3) => list3.replace(new RegExp(N, "g"), (v) => inches(num3(v)))).replace(SPEED, (_, v, sq) => `${(num3(v) * 3.28084).toFixed(1)} ft/s${sq}`).replace(MM, (_, v) => inches(num3(v))).replace(M, (_, v) => inches(num3(v) * 1e3));
   }
   function format(mm2) {
     return system() === "imperial" ? inches(mm2) : `${trim2(mm2)} mm`;
@@ -14387,7 +15580,7 @@
   var metres = (n3) => (n3 / 1e3).toFixed(2) + " m";
   function fitNote(model) {
     if (!overlaps_exports.ready() || !model.pieces.length) return "";
-    const { pieces, definitions: defs2 } = model, space = model.layout.workspace?.spaceGuide || null, room = smallestRoom(pieces, defs2), surface = areas2(pieces, defs2, space), clashes = overlaps_exports.trouble(pieces, defs2, core_exports).length, over = space ? sticksOut(pieces, defs2, space) || [] : [], parts3 = [
+    const { pieces: pieces2, definitions: defs2 } = model, space = model.layout.workspace?.spaceGuide || null, room = smallestRoom(pieces2, defs2), surface = areas2(pieces2, defs2, space), clashes = overlaps_exports.trouble(pieces2, defs2, core_exports).length, over = space ? sticksOut(pieces2, defs2, space) || [] : [], parts3 = [
       clashes ? `${clashes} ${clashes === 1 ? "pair of pieces overlaps" : "pairs of pieces overlap"}: see Find problems in Circuit.` : "No pieces overlap.",
       room ? `Smallest room: ${Math.ceil(room.lengthMm - 0.01)} x ${Math.ceil(room.widthMm - 0.01)} mm` + (Math.round(room.angle) ? `, turned ${Math.round(room.angle)} degrees.` : ".") : "",
       surface ? `Track surface: ${(surface.trackMm2 / 1e6).toFixed(2)} m2.` : "",
@@ -14482,7 +15675,7 @@
       muted
     );
     y += 6;
-    const maxImageHeight = orientation === "portrait" ? model.routed.sections ? 90 : 102 : 65, scale = Math.min(width2 / diagram.width, maxImageHeight / diagram.height), iw = diagram.width * scale, ih = diagram.height * scale;
+    const maxImageHeight = orientation === "portrait" ? model.routed.sections ? 90 : 102 : 65, scale2 = Math.min(width2 / diagram.width, maxImageHeight / diagram.height), iw = diagram.width * scale2, ih = diagram.height * scale2;
     ensure(ih + 9);
     doc.addImage(diagram.data, "JPEG", margin + (width2 - iw) / 2, y, iw, ih, void 0, "FAST");
     y += ih + 5;
@@ -14649,8 +15842,8 @@
       y += 14;
     }
     const rowLines = ({ d, count }) => {
-      const length2 = pieceLength(d) === null ? "Not calculated" : d.parameters.type.endsWith("border") ? "Border" : d.geometry.centrelineLengthMm.toFixed(1) + " mm";
-      return [d.sku || "Custom", d.name, d.pack, String(count), length2].map((v, i) => wrapped(v, 8.5, columns[i] - 4));
+      const length3 = pieceLength(d) === null ? "Not calculated" : d.parameters.type.endsWith("border") ? "Border" : d.geometry.centrelineLengthMm.toFixed(1) + " mm";
+      return [d.sku || "Custom", d.name, d.pack, String(count), length3].map((v, i) => wrapped(v, 8.5, columns[i] - 4));
     };
     const rows = inventory2.map(rowLines);
     const rowHeight = (lines) => Math.max(...lines.map((l) => l.length)) * 4.2 + 5;
@@ -14693,8 +15886,8 @@
   }
 
   // app/elevation-editor.ts
-  function init8(h) {
-    const F4 = core_exports, H = F4.Elevation, $5 = (id2) => document.getElementById(id2);
+  function init9(h) {
+    const F5 = core_exports, H = F5.Elevation, $5 = (id2) => document.getElementById(id2);
     const section3 = document.createElement("section");
     section3.className = "inspector-section";
     section3.innerHTML = `<details class="inspector-folder" id="height-folder"><summary><span>Heights &amp; bridges</span><span id="height-checks-badge" class="inspector-badge"></span></summary><div class="inspector-folder-body"><p id="height-selection" class="fine"></p><div id="height-fields"><div class="form-grid"><label>Start surface \xB7 mm<input id="height-start" type="number" min="-5000" max="5000" step="any"></label><label>End surface \xB7 mm<input id="height-end" type="number" min="-5000" max="5000" step="any"></label><label>Deck thickness \xB7 mm<input id="height-thickness" type="number" min="0.1" max="500" step="any"></label><label>Required clearance \xB7 mm<input id="height-clearance" type="number" min="0" max="1000" step="any"></label></div><button class="btn primary small" id="height-apply">Apply heights</button><button class="btn small" id="height-reset">Reset heights</button></div><details class="inspector-subfolder"><summary>Height guidance &amp; limitations</summary><p class="fine">Zero is the table reference level. Start and end follow the piece's drawing direction (A \u2192 B), not racing direction. Applied to every selected piece; this does not build a ramp across the group. A default 10 mm deck is an estimate for manufactured pieces\u2014enter its actual thickness. Routed pieces default to their board thickness.</p><p class="fine">Clearance is below the upper deck. Lengths and footprints remain in plan view. Checks use sampled surfaces, not car bodies, supports or ramp bend limits. Use suitable physical ramp pieces; changing heights does not reshape a plastic piece.</p></details><p id="height-error" class="error" role="alert"></p><ul id="height-checks" class="routed-issues"></ul></div></details>`;
@@ -14724,7 +15917,7 @@
       $5("height-error").textContent = "";
     };
     function render2() {
-      const { pieces, defs: defs2, selected } = h.get(), group3 = pieces.filter((p2) => selected.has(p2.id)), p = group3[0], ff = p && defs2[p.definitionId].parameters.type === "freeform";
+      const { pieces: pieces2, defs: defs2, selected } = h.get(), group3 = pieces2.filter((p2) => selected.has(p2.id)), p = group3[0], ff = p && defs2[p.definitionId].parameters.type === "freeform";
       $5("height-fields").hidden = !p || ff;
       $5("height-selection").textContent = ff ? "Use Edit FreeForm \u2192 Points \u2192 Height & bridge to raise individual stretches." : p ? group3.length === 1 ? defs2[p.definitionId].name : group3.length + " pieces selected" : "Select track pieces to set their height.";
       if (p && !ff) {
@@ -14738,13 +15931,13 @@
           if (document.activeElement !== $5("height-" + id2))
             $5("height-" + id2).value = String(e[key]);
       }
-      $5("measurement-note").textContent = H.active(pieces, defs2) ? "Lengths and footprints are plan-view values. See Heights & bridges for sampled clearance checks; ramp length is not included." : "Lengths use nominal or user-entered geometry. Footprint is an approximate bounding box. Overlapping pieces are listed under Checks and in Find problems.";
+      $5("measurement-note").textContent = H.active(pieces2, defs2) ? "Lengths and footprints are plan-view values. See Heights & bridges for sampled clearance checks; ramp length is not included." : "Lengths use nominal or user-entered geometry. Footprint is an approximate bounding box. Overlapping pieces are listed under Checks and in Find problems.";
       $5("height-checks").replaceChildren();
-      const issues6 = H.checks(pieces, defs2, F4);
+      const issues6 = H.checks(pieces2, defs2, F5);
       const badge = $5("height-checks-badge");
       if (badge) {
         const warnings = issues6.filter((i) => i.code !== "overpass").length;
-        badge.textContent = warnings ? warnings + " to check" : issues6.length ? issues6.length + " clear" : H.active(pieces, defs2) ? "Set" : "";
+        badge.textContent = warnings ? warnings + " to check" : issues6.length ? issues6.length + " clear" : H.active(pieces2, defs2) ? "Set" : "";
         badge.classList.toggle("has-issues", warnings > 0);
       }
       for (const issue of issues6.slice(0, 40)) {
@@ -14758,7 +15951,7 @@
           li.append(b);
         } else li.textContent = issue.message;
         if (issue.pieceIds)
-          li.title = issue.pieceIds.map((id2) => defs2[pieces.find((p2) => p2.id === id2)?.definitionId]?.name || id2).join(" / ");
+          li.title = issue.pieceIds.map((id2) => defs2[pieces2.find((p2) => p2.id === id2)?.definitionId]?.name || id2).join(" / ");
         $5("height-checks").append(li);
       }
       if (issues6.length > 40) {
@@ -14768,7 +15961,7 @@
       }
       const old = $5("height-labels");
       old?.remove();
-      if (!H.active(pieces, defs2)) return;
+      if (!H.active(pieces2, defs2)) return;
       const ns = "http://www.w3.org/2000/svg", layer = document.createElementNS(ns, "g");
       layer.id = "height-labels";
       layer.setAttribute("pointer-events", "none");
@@ -14776,7 +15969,7 @@
       const view = $5("canvas").viewBox.baseVal, u = view.width / Math.max(1, $5("canvas").clientWidth);
       for (const item of group3) {
         if (defs2[item.definitionId].parameters.type === "freeform") continue;
-        const ports2 = F4.ports(item, defs2);
+        const ports2 = F5.ports(item, defs2);
         for (const [i, port] of ports2.entries()) {
           const label = document.createElementNS(ns, "text");
           label.setAttribute("x", String(port.position[0]));
@@ -14791,14 +15984,14 @@
         }
       }
       for (const issue of issues6.filter((i) => i.point)) {
-        const dot = document.createElementNS(ns, "circle");
-        dot.setAttribute("cx", String(issue.point[0]));
-        dot.setAttribute("cy", String(issue.point[1]));
-        dot.setAttribute("r", String(8 * u));
-        dot.setAttribute("fill", "none");
-        dot.setAttribute("stroke", issue.code === "overpass" ? "#238447" : "#d44848");
-        dot.setAttribute("stroke-width", String(2 * u));
-        layer.append(dot);
+        const dot2 = document.createElementNS(ns, "circle");
+        dot2.setAttribute("cx", String(issue.point[0]));
+        dot2.setAttribute("cy", String(issue.point[1]));
+        dot2.setAttribute("r", String(8 * u));
+        dot2.setAttribute("fill", "none");
+        dot2.setAttribute("stroke", issue.code === "overpass" ? "#238447" : "#d44848");
+        dot2.setAttribute("stroke-width", String(2 * u));
+        layer.append(dot2);
       }
     }
     render2();
@@ -14844,16 +16037,16 @@
     }
     return {
       colour: (d) => eligible2(d) ? colours.get(packKey(d) + "|" + sizeKey(d)) : void 0,
-      legend: (pieces) => {
-        const keys2 = new Set(pieces.filter(eligible2).map(packKey));
+      legend: (pieces2) => {
+        const keys2 = new Set(pieces2.filter(eligible2).map(packKey));
         return [...keys2].flatMap((k) => legends.get(k) || []);
       }
     };
   }
 
   // app/plastic-lanes-ui.ts
-  var F2 = core_exports;
-  var PL = F2.PlasticLanes;
+  var F3 = core_exports;
+  var PL = F3.PlasticLanes;
   function fields(host, onChange) {
     const box2 = document.createElement("fieldset");
     box2.className = "plastic-lane-fields";
@@ -14915,7 +16108,7 @@
       }
     };
   }
-  function init9({ apply: apply2, packs: packs2 }) {
+  function init10({ apply: apply2, packs: packs2 }) {
     const dialog3 = document.createElement("dialog");
     dialog3.className = "plastic-lane-dialog";
     dialog3.id = "plastic-lane-dialog";
@@ -14930,7 +16123,7 @@
         delete p.laneAdjustment;
         const z2 = controls2.read(p);
         if (z2) p.laneAdjustment = z2;
-        draft = F2.validateDefinition({
+        draft = F3.validateDefinition({
           ...source2,
           id: "custom:preview",
           name: el4(".lane-name").value,
@@ -14940,7 +16133,7 @@
         });
         const b = draft.geometry.boundsMm;
         el4(".lane-preview").setAttribute("viewBox", [b[0] - 20, b[1] - 20, b[2] + 40, b[3] + 40].join(" "));
-        el4(".lane-preview").innerHTML = F2.drawBody(draft);
+        el4(".lane-preview").innerHTML = F3.drawBody(draft);
         el4(".lane-lengths").textContent = "Slot lengths: " + draft.geometry.lanePaths.map((l) => l.lengthMm.toFixed(1) + " mm").join(" / ");
         el4(".lane-error").textContent = "";
         el4(".lane-apply").disabled = false;
@@ -14948,7 +16141,7 @@
         draft = null;
         el4(".lane-error").textContent = e.message;
         el4(".lane-lengths").textContent = "Showing the original piece. Fix the spacing to preview the change.";
-        el4(".lane-preview").innerHTML = F2.drawBody(source2);
+        el4(".lane-preview").innerHTML = F3.drawBody(source2);
         el4(".lane-apply").disabled = true;
       }
     }
@@ -15021,7 +16214,7 @@
   }
 
   // app/design-tools-ui.ts
-  var F3 = core_exports;
+  var F4 = core_exports;
   var T2 = design_tools_exports;
   var $2 = (id2) => document.getElementById(id2);
   var node = (tag, text2, cls) => {
@@ -15030,7 +16223,7 @@
     if (cls) e.className = cls;
     return e;
   };
-  function init10(h) {
+  function init11(h) {
     const section3 = node("section", null, "inspector-section");
     const folder = node("details", null, "inspector-folder");
     folder.id = "planning-tools";
@@ -15183,10 +16376,10 @@
       return p;
     }
     function savePlanning(next) {
-      h.commit({ planning: F3.Planning.validate(next) });
+      h.commit({ planning: F4.Planning.validate(next) });
     }
     function deleteLastMeasurement() {
-      const next = clone3(h.get().planning);
+      const next = clone4(h.get().planning);
       if (!next.measurements.length) return h.message("There are no measurements to delete.");
       next.measurements.pop();
       savePlanning(next);
@@ -15206,14 +16399,14 @@
       for (const m of s.planning.measurements) {
         const row2 = node("div", null, "tool-row");
         body.append(row2);
-        const q = F3.Planning.measurement(m);
+        const q = F4.Planning.measurement(m);
         row2.append(node("span", `${m.label || "Distance"}: ${q.lengthMm.toFixed(1)} mm \xB7 ${q.angleDeg.toFixed(1)}\xB0`));
         const label = field(row2, "Label", "text", m.label), print = field(row2, "PDF", "checkbox");
         print.checked = m.print;
         action(
           "Save",
           () => {
-            const next = clone3(h.get().planning), p = next.measurements.find((p2) => p2.id === m.id);
+            const next = clone4(h.get().planning), p = next.measurements.find((p2) => p2.id === m.id);
             if (!p) return;
             p.label = label.value;
             p.print = print.checked;
@@ -15232,7 +16425,7 @@
         action(
           "Delete",
           () => {
-            const next = clone3(h.get().planning);
+            const next = clone4(h.get().planning);
             next.measurements = next.measurements.filter((p) => p.id !== m.id);
             savePlanning(next);
             measurements();
@@ -15245,7 +16438,7 @@
     }
     async function reference2(access = h) {
       const body = open6("Calibrated reference image"), s = access.get();
-      const saveReference = (next) => access.commit({ planning: F3.Planning.validate(next) });
+      const saveReference = (next) => access.commit({ planning: F4.Planning.validate(next) });
       let loading3 = 0;
       let image2 = s.planning.reference?.image, ratio = s.planning.reference ? s.planning.reference.heightMm / s.planning.reference.widthMm : 1;
       body.append(
@@ -15275,9 +16468,9 @@
         await img.decode();
         if (token !== loading3 || !dialog3.open || !body.isConnected) return;
         ratio = img.height / img.width;
-        const canvas2 = document.createElement("canvas"), scale = Math.min(1, 1400 / Math.max(img.width, img.height));
-        canvas2.width = Math.round(img.width * scale);
-        canvas2.height = Math.round(img.height * scale);
+        const canvas2 = document.createElement("canvas"), scale2 = Math.min(1, 1400 / Math.max(img.width, img.height));
+        canvas2.width = Math.round(img.width * scale2);
+        canvas2.height = Math.round(img.height * scale2);
         canvas2.getContext("2d").drawImage(img, 0, 0, canvas2.width, canvas2.height);
         image2 = canvas2.toDataURL("image/jpeg", 0.85);
         pixels = canvas2;
@@ -15317,7 +16510,7 @@
           ctx.fill();
         }
         if (pick.length === 2) {
-          const px = F3.dist(pick[0], pick[1]);
+          const px = F4.dist(pick[0], pick[1]);
           if (px < 1 || !Number.isFinite(+known.value) || +known.value <= 0) {
             note.textContent = "Choose distinct points and a positive real distance.";
             return;
@@ -15338,7 +16531,7 @@
         "Apply image",
         () => {
           if (!image2) throw Error("Choose an image first.");
-          const next = clone3(access.get().planning);
+          const next = clone4(access.get().planning);
           next.reference = {
             image: image2,
             x: +x.value,
@@ -15357,7 +16550,7 @@
       action(
         "Show / hide",
         () => {
-          const next = clone3(access.get().planning);
+          const next = clone4(access.get().planning);
           if (next.reference) {
             next.reference.visible = !next.reference.visible;
             saveReference(next);
@@ -15368,7 +16561,7 @@
       action(
         "Remove image",
         () => {
-          const next = clone3(access.get().planning);
+          const next = clone4(access.get().planning);
           delete next.reference;
           saveReference(next);
           dialog3.close();
@@ -15383,7 +16576,7 @@
       if (focusPoint) h.message("The red ring marks the problem. Click the canvas or press Esc to clear it.");
     }
     function problems() {
-      const s = h.get(), body = open6("Find problems"), list3 = T2.issues(s.items, s.defs, s.table, F3.PreviewCar.dimensions(s.car));
+      const s = h.get(), body = open6("Find problems"), list3 = T2.issues(s.items, s.defs, s.table, F4.PreviewCar.dimensions(s.car));
       body.append(
         node("p", "Click a check to find its location. Checks without a unique point frame the affected pieces.", "fine")
       );
@@ -15393,7 +16586,7 @@
     async function fitSpace() {
       const s = h.get(), body = open6("Fit track in my space");
       if (!s.items.length) return void body.append(node("p", "Add some track pieces first."));
-      const room = smallestRoom(s.items, s.defs), size = (a, b) => `${Math.ceil(a - 0.01)} \xD7 ${Math.ceil(b - 0.01)} mm`, now = F3.bounds(s.items, s.defs);
+      const room = smallestRoom(s.items, s.defs), size = (a, b) => `${Math.ceil(a - 0.01)} \xD7 ${Math.ceil(b - 0.01)} mm`, now = F4.bounds(s.items, s.defs);
       body.append(
         node(
           "p",
@@ -15417,7 +16610,7 @@
       }
       const turn2 = Math.round(place2.angle * 4) / 4;
       note.textContent = `It fits${turn2 ? `, turned by ${turn2}\xB0` : " without turning it"}, with ${Math.floor(place2.spareMm)} mm to spare all round.`;
-      const next = moved(s.items, place2), planning = clone3(s.planning);
+      const next = moved(s.items, place2), planning = clone4(s.planning);
       for (const m of planning.measurements) {
         m.a = next.point(m.a);
         m.b = next.point(m.b);
@@ -15475,18 +16668,18 @@
         svg7.classList.add("tool-preview");
         body.append(svg7);
       }
-      const b = table2 ? [table2.x, table2.y, table2.lengthMm, table2.widthMm] : F3.bounds(proposal.items, proposal.definitions);
+      const b = table2 ? [table2.x, table2.y, table2.lengthMm, table2.widthMm] : F4.bounds(proposal.items, proposal.definitions);
       svg7.setAttribute("viewBox", [b[0] - 50, b[1] - 50, b[2] + 100, b[3] + 100].join(" "));
-      svg7.innerHTML = (table2 ? `<path d="${F3.Routed.Table.path(table2)}" class="tool-preview-space"/>` : "") + proposal.items.map(
-        (p) => `<g transform="translate(${p.x} ${p.y}) rotate(${p.angle}) scale(1 ${p.flip ? -1 : 1})">${F3.drawBody(proposal.definitions[p.definitionId])}</g>`
+      svg7.innerHTML = (table2 ? `<path d="${F4.Routed.Table.path(table2)}" class="tool-preview-space"/>` : "") + proposal.items.map(
+        (p) => `<g transform="translate(${p.x} ${p.y}) rotate(${p.angle}) scale(1 ${p.flip ? -1 : 1})">${F4.drawBody(proposal.definitions[p.definitionId])}</g>`
       ).join("");
     }
     function replacement() {
       const s = h.get();
       if (s.selected.length !== 1) throw Error("Select one road piece.");
       T2.editable(s.items, s.selected);
-      const body = open6("Replace selected piece"), choice = field(body, "Replacement", "select"), end = field(body, "Keep connection", "select");
-      options2(end, [
+      const body = open6("Replace selected piece"), choice = field(body, "Replacement", "select"), end2 = field(body, "Keep connection", "select");
+      options2(end2, [
         [0, "End A"],
         [1, "End B"]
       ]);
@@ -15503,7 +16696,7 @@
             s.defs,
             s.selected[0],
             candidates.find((d) => d.id === choice.value),
-            +end.value
+            +end2.value
           );
           message.textContent = "Other end moves " + proposed.gapMm.toFixed(1) + " mm; direction changes " + proposed.angleDeg.toFixed(1) + "\xB0. Neighbours stay in place.";
           preview4(body, proposed);
@@ -15512,7 +16705,7 @@
           message.textContent = e.message;
         }
       };
-      choice.onchange = end.onchange = run2;
+      choice.onchange = end2.onchange = run2;
       run2();
       action(
         "Apply replacement",
@@ -15534,7 +16727,7 @@
       return runs.map((r2) => (r2.n > 1 ? r2.n + " \xD7 " : "") + r2.name).join(" + ");
     }
     function gap() {
-      const s = h.get(), body = open6("Gap assistant"), ports2 = F3.connections(s.items, s.defs).open;
+      const s = h.get(), body = open6("Gap assistant"), ports2 = F4.connections(s.items, s.defs).open;
       if (ports2.length < 2) {
         body.append(node("p", "At least two open road ends are needed."));
         return;
@@ -15550,7 +16743,7 @@
       b.value = "1";
       const summary2 = result(body), results2 = node("div");
       body.append(results2);
-      const info3 = () => summary2.textContent = "Gap " + F3.dist(ports2[+a.value].position, ports2[+b.value].position).toFixed(1) + " mm \xB7 direction mismatch " + Math.abs(Math.abs(F3.wrap(ports2[+a.value].angle - ports2[+b.value].angle)) - 180).toFixed(1) + "\xB0";
+      const info3 = () => summary2.textContent = "Gap " + F4.dist(ports2[+a.value].position, ports2[+b.value].position).toFixed(1) + " mm \xB7 direction mismatch " + Math.abs(Math.abs(F4.wrap(ports2[+a.value].angle - ports2[+b.value].angle)) - 180).toFixed(1) + "\xB0";
       a.onchange = b.onchange = info3;
       info3();
       action(
@@ -15571,8 +16764,8 @@
             action(
               pieceList(found) + (found.overlaps ? " \xB7 overlaps the track" : ""),
               () => {
-                if (s.items.length + found.items.length > F3.MAX_PIECES)
-                  throw Error(`This would take the track past ${F3.MAX_PIECES} pieces.`);
+                if (s.items.length + found.items.length > F4.MAX_PIECES)
+                  throw Error(`This would take the track past ${F4.MAX_PIECES} pieces.`);
                 const proposal = { items: [...s.items, ...found.items], definitions: found.definitions };
                 preview4(results2, proposal);
                 results2.querySelector("[data-gap-apply]")?.remove();
@@ -15595,7 +16788,7 @@
     function ramp3() {
       const s = h.get();
       T2.editable(s.items, s.selected);
-      const ordered = T2.chain(s.items, s.defs, s.selected).order, first2 = ordered[0], port = F3.ports(first2.p, s.defs)[first2.entry];
+      const ordered = T2.chain(s.items, s.defs, s.selected).order, first2 = ordered[0], port = F4.ports(first2.p, s.defs)[first2.entry];
       const body = open6("Ramp across selected stretch");
       body.append(
         node(
@@ -15611,12 +16804,12 @@
         },
         body
       );
-      const start4 = field(body, "Starting height \xB7 mm", "number", 0), end = field(body, "Finishing height \xB7 mm", "number", 100), note = result(body);
+      const start4 = field(body, "Starting height \xB7 mm", "number", 0), end2 = field(body, "Finishing height \xB7 mm", "number", 100), note = result(body);
       let proposed;
       action(
         "Preview ramp",
         () => {
-          proposed = T2.ramp(s.items, s.defs, s.selected, +start4.value, +end.value);
+          proposed = T2.ramp(s.items, s.defs, s.selected, +start4.value, +end2.value);
           note.textContent = "Stretch " + proposed.lengthMm.toFixed(0) + " mm. Steepest piece: " + proposed.maxGradientPct.toFixed(1) + "%. Heights blend along the stretch; individual pieces remain straight ramps. Review bridge checks after applying.";
         },
         body
@@ -15630,13 +16823,13 @@
         },
         body
       );
-      start4.oninput = end.oninput = () => {
+      start4.oninput = end2.oninput = () => {
         proposed = null;
         note.textContent = "Preview the changed heights before applying.";
       };
     }
     function carEnvelope() {
-      const body = open6("Car clearance envelope"), s = h.get(), size = F3.PreviewCar.dimensions(s.car), extra = field(body, "Extra lateral drift allowance \xB7 mm", "number", driftMm);
+      const body = open6("Car clearance envelope"), s = h.get(), size = F4.PreviewCar.dimensions(s.car), extra = field(body, "Extra lateral drift allowance \xB7 mm", "number", driftMm);
       body.append(
         node(
           "p",
@@ -15700,25 +16893,25 @@
             return;
           }
           const other = s.items.find((q) => q.id === firstPiece);
-          const ends = other && T2.closestEnds(other, piece, s.defs);
-          if (!ends) return stopMeasuring("These pieces have no ends to measure between.");
-          const next = clone3(s.planning);
-          next.measurements.push({ id: F3.uid(), a: ends.a, b: ends.b, label: "", print: false });
+          const ends2 = other && T2.closestEnds(other, piece, s.defs);
+          if (!ends2) return stopMeasuring("These pieces have no ends to measure between.");
+          const next = clone4(s.planning);
+          next.measurements.push({ id: F4.uid(), a: ends2.a, b: ends2.b, label: "", print: false });
           try {
             savePlanning(next);
           } catch (err) {
             return h.message(err.message, true);
           }
-          const turn2 = Math.abs(ends.turnDeg) < 0.05 ? "the ends line up" : `the ends are ${Math.abs(ends.turnDeg).toFixed(1)}\xB0 off lining up`;
-          stopMeasuring(`${ends.lengthMm.toFixed(1)} mm between the closest ends; ${turn2}.`);
+          const turn2 = Math.abs(ends2.turnDeg) < 0.05 ? "the ends line up" : `the ends are ${Math.abs(ends2.turnDeg).toFixed(1)}\xB0 off lining up`;
+          stopMeasuring(`${ends2.lengthMm.toFixed(1)} mm between the closest ends; ${turn2}.`);
           return;
         }
         if (!first) {
           first = p;
           h.message("Choose the second measurement point.");
         } else {
-          const next = clone3(h.get().planning);
-          next.measurements.push({ id: F3.uid(), a: first, b: p, label: "", print: false });
+          const next = clone4(h.get().planning);
+          next.measurements.push({ id: F4.uid(), a: first, b: p, label: "", print: false });
           try {
             savePlanning(next);
           } catch (err) {
@@ -15741,11 +16934,11 @@
         const setLayer = (id2, html) => {
           if (drawn[id2] !== html) $2(id2).innerHTML = drawn[id2] = html;
         };
-        setLayer("reference-layer", F3.Planning.image(s.planning));
-        const size = F3.PreviewCar.dimensions(s.car);
+        setLayer("reference-layer", F4.Planning.image(s.planning));
+        const size = F4.PreviewCar.dimensions(s.car);
         setLayer(
           "design-overlay",
-          F3.Planning.draw(s.planning) + T2.overlay(s.items, s.defs, { curvature, envelope: envelope2, ...size, driftMm }) + (focusPoint ? `<circle cx="${focusPoint[0]}" cy="${focusPoint[1]}" r="30" fill="none" stroke="#ed4149" stroke-width="4"/>` : "")
+          F4.Planning.draw(s.planning) + T2.overlay(s.items, s.defs, { curvature, envelope: envelope2, ...size, driftMm }) + (focusPoint ? `<circle cx="${focusPoint[0]}" cy="${focusPoint[1]}" r="30" fill="none" stroke="#ed4149" stroke-width="4"/>` : "")
         );
         $2("curvature-tool").setAttribute("aria-pressed", String(curvature));
         legend.hidden = !curvature;
@@ -15759,23 +16952,23 @@
       referenceFor: reference2
     };
   }
-  var clone3 = (v) => structuredClone(v);
+  var clone4 = (v) => structuredClone(v);
 
   // app/power-ui.ts
   var $3 = ((id2) => document.getElementById(id2));
   var P = power_exports;
-  var esc2 = (s) => String(s).replace(
+  var esc3 = (s) => String(s).replace(
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
   );
-  var len2 = (mm2) => units_exports?.system?.() === "imperial" ? inches(mm2) : (mm2 / 1e3).toFixed(mm2 < 1e4 ? 2 : 1) + " m";
+  var len3 = (mm2) => units_exports?.system?.() === "imperial" ? inches(mm2) : (mm2 / 1e3).toFixed(mm2 < 1e4 ? 2 : 1) + " m";
   var laneName = (id2) => "Lane " + (String(id2).match(/\d+$/)?.[0] || id2);
   var KIND = {
     plastic: "plastic track",
     braid: "routed wood with braid",
     tape: "routed wood with copper tape"
   };
-  function init11(host) {
+  function init12(host) {
     const body = $3("power-body"), badge = $3("power-badge");
     if (!body) return { render() {
     } };
@@ -15808,19 +17001,19 @@
       badge.classList.toggle("has-issues", a.state === "problems");
       const plastic = a.kind === "plastic" || !a.kind;
       const feeds = (a.feeds || []).map(
-        (f) => `<li><button type="button" class="power-mark ${f.role}" data-focus="${esc2(f.pieceId)}">${f.label}</button><span>${f.role === "base" ? "Power base" : "Power tap"} \xB7 ${esc2(f.name)}</span><button type="button" class="power-remove" data-remove="${esc2(
+        (f) => `<li><button type="button" class="power-mark ${f.role}" data-focus="${esc3(f.pieceId)}">${f.label}</button><span>${f.role === "base" ? "Power base" : "Power tap"} \xB7 ${esc3(f.name)}</span><button type="button" class="power-remove" data-remove="${esc3(
           f.pieceId
         )}" aria-label="Remove ${f.label}" title="Remove">\xD7</button></li>`
       ).join("");
       const stretches = (a.stretches || []).map((x) => {
         const why = x.reasons.map((r2) => r2 === "metres" ? `over ${a.rules.maxMetres} m` : `over ${a.rules.maxJoints} joints`).join(" and ");
-        return `<li class="${x.tooLong ? "bad" : "ok"}"><button type="button" class="linklike" data-stretch="${esc2(
+        return `<li class="${x.tooLong ? "bad" : "ok"}"><button type="button" class="linklike" data-stretch="${esc3(
           x.from.pieceId
-        )}">${x.from.label} \u2192 ${x.to.label}</button> \xB7 ${len2(x.worst.mm)} \xB7 ${x.joints} ${x.joints === 1 ? "joint" : "joints"}${x.tooLong ? ` <strong>${why}</strong>` : ""}</li>`;
+        )}">${x.from.label} \u2192 ${x.to.label}</button> \xB7 ${len3(x.worst.mm)} \xB7 ${x.joints} ${x.joints === 1 ? "joint" : "joints"}${x.tooLong ? ` <strong>${why}</strong>` : ""}</li>`;
       }).join("");
       const role2 = sel ? P.role(s, sel) : null, canMark = ["ok", "problems", "none", "nobase"].includes(a.state);
       body.innerHTML = `
-        <p class="fine power-summary" id="power-summary">${esc2(a.message)}</p>
+        <p class="fine power-summary" id="power-summary">${esc3(a.message)}</p>
         ${canMark ? `<div class="power-actions">
           <button type="button" class="btn small" id="power-set-base" ${!sel || role2 === "base" ? "disabled" : ""}>Power base on selected piece</button>
           <button type="button" class="btn small" id="power-set-tap" ${!sel || role2 === "tap" ? "disabled" : ""}>Power tap on selected piece</button>
@@ -15853,11 +17046,11 @@
     function sheet(a, s) {
       const results2 = P.results(a, s), lanes2 = results2.map((lane) => {
         const rows = lane.rows.map(
-          (r2) => `<tr class="${r2.ok === false ? "bad" : r2.ok ? "ok" : ""}"><th scope="row"><button type="button" class="linklike" data-focus="${esc2(
+          (r2) => `<tr class="${r2.ok === false ? "bad" : r2.ok ? "ok" : ""}"><th scope="row"><button type="button" class="linklike" data-focus="${esc3(
             r2.stretch.test.pieceId
-          )}">${r2.stretch.test.label}</button></th><td>${len2(r2.stretch.test.afterBaseMm)}</td><td><input type="number" step="0.1" min="0" max="60" inputmode="decimal" aria-label="${laneName(
+          )}">${r2.stretch.test.label}</button></th><td>${len3(r2.stretch.test.afterBaseMm)}</td><td><input type="number" step="0.1" min="0" max="60" inputmode="decimal" aria-label="${laneName(
             lane.lane
-          )} ${r2.stretch.test.label} volts" data-lane="${esc2(lane.lane)}" data-point="${esc2(
+          )} ${r2.stretch.test.label} volts" data-lane="${esc3(lane.lane)}" data-point="${esc3(
             r2.stretch.test.pieceId
           )}" value="${r2.volts ?? ""}" data-units="raw" /></td><td>${r2.ok === null ? "" : r2.ok ? "OK" : `\u2212${r2.drop.toFixed(1)} V`}</td></tr>`
         ).join("");
@@ -15865,7 +17058,7 @@
               <thead><tr><th>Point</th><th>After base</th><th>Volts</th><th></th></tr></thead>
               <tbody><tr><th scope="row">B</th><td>0</td><td><input type="number" step="0.1" min="0" max="60" inputmode="decimal" aria-label="${laneName(
           lane.lane
-        )} power base volts" data-lane="${esc2(lane.lane)}" data-point="base" value="${lane.base ?? ""}" data-units="raw" /></td><td></td></tr>${rows}</tbody></table>`;
+        )} power base volts" data-lane="${esc3(lane.lane)}" data-point="base" value="${lane.base ?? ""}" data-units="raw" /></td><td></td></tr>${rows}</tbody></table>`;
       }).join("");
       return `<details class="inspector-subfolder" id="power-test" ${s.readings ? "open" : ""}>
         <summary>Test sheet</summary>
@@ -16588,9 +17781,9 @@
       full.setAttribute("aria-pressed", String(!state2.left && !state2.right));
       store("slotforge.builder-panels.v1", state2);
     }
-    const set2 = (left, right) => {
+    const set2 = (left, right2) => {
       state2.left = left;
-      state2.right = right;
+      state2.right = right2;
       apply2();
     };
     hideLeft.onclick = () => set2(false, state2.right);
@@ -17102,13 +18295,13 @@
       definitionIds: k.sequence(parts3).map((d) => d.id)
     }));
   }
-  function place(definitionIds, defs2, F4) {
+  function place(definitionIds, defs2, F5) {
     const items2 = [];
     let last2 = null;
     for (const id2 of definitionIds) {
       const d = defs2[id2];
-      let p = F4.pose(d, 0, 0);
-      if (last2) p = F4.join(p, d, 0, F4.ports(last2, defs2)[1]);
+      let p = F5.pose(d, 0, 0);
+      if (last2) p = F5.join(p, d, 0, F5.ports(last2, defs2)[1]);
       items2.push(p);
       last2 = p;
     }
@@ -17134,7 +18327,7 @@
     }
     /** The points that lie on the way from a to b, in order. */
     between(a, b) {
-      const [p, q] = [this.at[a], this.at[b]], dx = q[0] - p[0], dy = q[1] - p[1], length2 = Math.hypot(dx, dy), found = [], steps = Math.ceil(length2 / (this.cell / 2)), seen2 = /* @__PURE__ */ new Set();
+      const [p, q] = [this.at[a], this.at[b]], dx = q[0] - p[0], dy = q[1] - p[1], length3 = Math.hypot(dx, dy), found = [], steps = Math.ceil(length3 / (this.cell / 2)), seen2 = /* @__PURE__ */ new Set();
       for (let k = 0; k <= steps; k++) {
         const x = p[0] + dx * k / (steps || 1), y = p[1] + dy * k / (steps || 1);
         for (const ox of [-1, 0, 1])
@@ -17144,8 +18337,8 @@
             seen2.add(key);
             for (const i of this.cells.get(key) || []) {
               if (i === a || i === b) continue;
-              const u = this.at[i][0] - p[0], v = this.at[i][1] - p[1], along2 = (u * dx + v * dy) / length2;
-              if (along2 > 0 && along2 < length2 && Math.abs(u * dy - v * dx) / length2 < SAME) found.push([along2, i]);
+              const u = this.at[i][0] - p[0], v = this.at[i][1] - p[1], along2 = (u * dx + v * dy) / length3;
+              if (along2 > 0 && along2 < length3 && Math.abs(u * dy - v * dx) / length3 < SAME) found.push([along2, i]);
             }
           }
       }
@@ -17243,19 +18436,19 @@
       slotDepth = Math.max(slotDepth, s.slotDepthMm);
       if (s.conductor === "braid") recessDepth = Math.max(recessDepth, s.recessDepthMm);
       profiles.add([s.boardThicknessMm, s.slotDepthMm, s.conductor === "braid" ? s.recessDepthMm : 0].join());
-      const groove = (lane, offset2, middle, width2) => {
+      const groove = (lane, offset3, middle, width2) => {
         if (q.type !== "freeform")
-          return footprint(edge2(d, offset2 + middle - width2 / 2), edge2(d, offset2 + middle + width2 / 2));
+          return footprint(edge2(d, offset3 + middle - width2 / 2), edge2(d, offset3 + middle + width2 / 2));
         const a = freeform_exports.edge(d, lane, middle - width2 / 2), b2 = freeform_exports.edge(d, lane, middle + width2 / 2);
         return [...a, ...b2.reverse()];
       };
       const offsets2 = q.type === "freeform" ? d.geometry.lanePaths.map(() => 0) : q.laneOffsetsMm;
       if (q.type === "freeform" && !d.geometry.valid)
         throw Error("Repair the FreeForm drawing before making a 3D board.");
-      offsets2.forEach((offset2, lane) => {
-        slots.push(place2(groove(lane, offset2, 0, s.slotWidthMm)));
+      offsets2.forEach((offset3, lane) => {
+        slots.push(place2(groove(lane, offset3, 0, s.slotWidthMm)));
         if (s.conductor === "braid" && s.recessDepthMm > 0)
-          for (const side of [-1, 1]) recesses.push(place2(groove(lane, offset2, side * delta, s.conductorWidthMm)));
+          for (const side of [-1, 1]) recesses.push(place2(groove(lane, offset3, side * delta, s.conductorWidthMm)));
       });
       if (s.constructionMode !== "table") footprints.push(place2(footprint(edge2(d, 0), edge2(d, q.widthMm))));
     }
@@ -17282,12 +18475,12 @@
     const slot = merge(slots), recess = recesses.length ? merge(recesses) : null, cuts = [{ cs: slot, depth: slotDepth }, ...recess ? [{ cs: recess, depth: recessDepth }] : []].sort(
       (x, y) => y.depth - x.depth
     );
-    const routed = (shape4, origin) => {
-      const layers2 = [shape4];
+    const routed = (shape5, origin) => {
+      const layers2 = [shape5];
       for (const c of cuts) layers2.push(layers2.at(-1).subtract(c.cs));
       let done = layered(m, layers2, [...cuts.map((c) => thickness - c.depth), thickness]);
       if (!done) {
-        const block = shape4.extrude(thickness), tools = cuts.map((c) => {
+        const block = shape5.extrude(thickness), tools = cuts.map((c) => {
           const tool = c.cs.extrude(c.depth + PAST), at5 = tool.translate([0, 0, thickness - c.depth]);
           tool.delete();
           return at5;
@@ -17323,33 +18516,33 @@
   }
   function along(p, d, t) {
     const q = d.parameters, w = q.widthMm / 2;
-    let local, turn2, length2;
+    let local, turn2, length3;
     if (q.type.startsWith("curve")) {
       const r2 = q.innerRadiusMm + w;
       local = geometry_exports.pt(r2, rad3(q.angleDeg * t));
       turn2 = q.angleDeg * t;
-      length2 = r2 * rad3(q.angleDeg);
+      length3 = r2 * rad3(q.angleDeg);
     } else if (q.type === "routed-spline") {
       const outline3 = d.geometry.sampledOutline, n3 = outline3.length / 2, at5 = d.geometry.parametersT.findIndex((v) => v >= t), i = Math.max(0, Math.min(n3 - 2, at5)), middle = (k) => [0, 1].map((a) => (outline3[k][a] + outline3[outline3.length - 1 - k][a]) / 2);
       local = middle(i);
       const next = middle(i + 1);
       turn2 = deg3(Math.atan2(next[1] - local[1], next[0] - local[0]));
-      length2 = d.geometry.centrelineLengthMm;
+      length3 = d.geometry.centrelineLengthMm;
     } else if (q.type === "track" && q.roads.length === 1 && !q.outline) {
       const outline3 = d.geometry.sampledOutline, n3 = outline3.length / 2, i = Math.max(0, Math.min(n3 - 2, Math.floor(t * (n3 - 1)))), middle = (k) => [0, 1].map((a) => (outline3[k][a] + outline3[outline3.length - 1 - k][a]) / 2);
       local = middle(i);
       const next = middle(i + 1);
       turn2 = deg3(Math.atan2(next[1] - local[1], next[0] - local[0]));
-      length2 = d.geometry.centrelineLengthMm;
+      length3 = d.geometry.centrelineLengthMm;
     } else if (q.type === "track") {
       const [bx, by, bw, bh] = d.geometry.boundsMm;
       local = [bx + bw * t, by + bh / 2];
       turn2 = 0;
-      length2 = bw;
+      length3 = bw;
     } else {
       local = [q.lengthMm * t, w];
       turn2 = 0;
-      length2 = q.lengthMm;
+      length3 = q.lengthMm;
     }
     const e = elevation_exports.settings(p.elevation, q.routed?.boardThicknessMm || 10), [x, y] = point3(local, p);
     return {
@@ -17357,8 +18550,8 @@
       y,
       angle: wrap(p.angle + (p.flip ? -turn2 : turn2)),
       heightMm: elevation_exports.at(e, t) - e.thicknessMm,
-      slopePct: (e.endMm - e.startMm) / length2 * 100,
-      lengthMm: length2
+      slopePct: (e.endMm - e.startMm) / length3 * 100,
+      lengthMm: length3
     };
   }
   function stand(s, depthMm) {
@@ -17397,7 +18590,7 @@
       return free;
     };
     for (const p of raised) {
-      const d = defs2[p.definitionId], length2 = along(p, d, 0).lengthMm, n3 = Math.max(1, Math.ceil(length2 / everyMm));
+      const d = defs2[p.definitionId], length3 = along(p, d, 0).lengthMm, n3 = Math.max(1, Math.ceil(length3 / everyMm));
       for (let i = 0; i <= n3; i++) {
         const wanted = i / n3, room = 0.5 / n3;
         let found = null;
@@ -17450,10 +18643,10 @@
     return sloped;
   }
   function supports(raw, options2 = SUPPORT_DEFAULTS) {
-    const model = build2(raw), { definitions: defs2, pieces } = model;
-    if (pieces.some((p) => defs2[p.definitionId].parameters.type === "freeform"))
+    const model = build2(raw), { definitions: defs2, pieces: pieces2 } = model;
+    if (pieces2.some((p) => defs2[p.definitionId].parameters.type === "freeform"))
       throw Error("Supports are for track pieces. A FreeForm drawing has no separate pieces to hold up.");
-    const { supports: places, blocked: blocked2, raised } = plan(pieces, defs2, options2);
+    const { supports: places, blocked: blocked2, raised } = plan(pieces2, defs2, options2);
     if (!raised) throw Error("No piece is raised. Set heights first: select a piece and open Heights & bridges.");
     const kinds = /* @__PURE__ */ new Map();
     for (const s of places) {
@@ -17506,7 +18699,7 @@
       y0 = Math.min(y0, down);
       y1 = Math.max(y1, down);
     }
-    const scale = Math.min((canvas.width - 40) / (x1 - x0 || 1), (canvas.height - 40) / (y1 - y0 || 1)), ox = canvas.width / 2 - (x0 + x1) / 2 * scale, oy = canvas.height / 2 - (y0 + y1) / 2 * scale, faces = [];
+    const scale2 = Math.min((canvas.width - 40) / (x1 - x0 || 1), (canvas.height - 40) / (y1 - y0 || 1)), ox = canvas.width / 2 - (x0 + x1) / 2 * scale2, oy = canvas.height / 2 - (y0 + y1) / 2 * scale2, faces = [];
     for (let i = 0; i < solid2.triangles.length; i += 3) {
       const [a, b, c] = [0, 1, 2].map((k) => solid2.triangles[i + k] * 3), ux = seen2[b] - seen2[a], uy = seen2[b + 1] - seen2[a + 1], vx = seen2[c] - seen2[a], vy = seen2[c + 1] - seen2[a + 1];
       if (ux * vy - uy * vx >= 0) continue;
@@ -17524,7 +18717,7 @@
       g.beginPath();
       for (let k = 0; k < 3; k++) {
         const v = solid2.triangles[at5 + k] * 3;
-        g.lineTo(ox + seen2[v] * scale, oy + seen2[v + 1] * scale);
+        g.lineTo(ox + seen2[v] * scale2, oy + seen2[v + 1] * scale2);
       }
       g.closePath();
       g.fillStyle = g.strokeStyle = `rgb(${color.map((c) => Math.round(c * light)).join(" ")})`;
@@ -17543,7 +18736,7 @@
 
   // app/solids-ui.ts
   var MAP_COLOR = [150, 172, 196];
-  function init12(host) {
+  function init13(host) {
     const options2 = { kind: "board", ...SUPPORT_DEFAULTS };
     let model = null, made = null, shown = 0, asked = 0;
     const el4 = (tag, className = "", text2 = "") => {
@@ -18077,7 +19270,7 @@ STL files in millimetres, full size.\r
       title: "FreeForm Drawing",
       note: "Draw one slot as a smooth line. Circuit makes the other lanes beside it.",
       words: "curve bezier spline loop oval figure eight sketch steps",
-      related: ["ff-points", "ff-lanes", "ff-heights", "ff-check"],
+      related: ["ff-points", "ff-exact", "ff-lanes", "ff-heights", "ff-check"],
       tool: "freeform",
       body: `<p>The steps above the table take you through it:</p>
     <ol class="hg-howto">
@@ -18087,8 +19280,23 @@ STL files in millimetres, full size.\r
       <li><b>Heights:</b> raise points for a bridge, or skip this.</li>
       <li><b>Check &amp; use:</b> look at the checks, then choose <b>Use in builder</b>.</li>
     </ol>
-    <p>You can also start from an <b>Oval</b>, a <b>Figure eight</b>, or a <b>Reference image</b> to trace.</p>
+    <p>You can also start from an <b>Oval</b>, a <b>Figure eight</b>, a <b>Reference image</b> to trace, or a CAD sketch with <b>Import DXF\u2026</b>.</p>
     <p class="hg-tip"><b>Good to know:</b> your drawing stays here while you visit other pages. To keep it, choose <b>Use in builder</b> and then <b>Save to Library</b>. <b>Discard drawing</b> throws it away.</p>`
+    },
+    {
+      id: "ff-exact",
+      title: "Drawing by size, CAD import and bridges",
+      note: "Add straights and corners by their sizes, change them by number, import a DXF and raise a section over a crossing.",
+      words: "dxf fusion cad import dimension length radius exact straight corner bridge overpass ramp slope height section",
+      related: ["freeform", "ff-points", "ff-heights"],
+      tool: "freeform",
+      body: `<ul class="hg-list">
+      <li><b>Add pieces by size</b> (in the Point panel): choose where the first piece starts and which way it heads, then add straights by length and corners by radius, angle and side. Each one carries on from the end of the drawing. When the end meets the start, <b>Close loop</b> joins them exactly.</li>
+      <li><b>Dimensions</b> shows the length of each straight and the radius and angle of each corner. Click one to change it. In a closed loop Circuit lengthens or shortens another straight so the loop stays closed, and says which one it changed. When nothing can take up the change, it says so.</li>
+      <li><b>Import DXF\u2026</b> reads a sketch saved as DXF. In Fusion, right-click the sketch in the browser and choose <b>Save As DXF</b>. Circuit finds the lanes that run side by side, reads their spacing, and draws the track from one of them, with straights and corners at their exact sizes. Heights in a 3D sketch come across too.</li>
+      <li><b>Height\u2026</b> raises a section between two points to a height. Circuit adds a smooth ramp on each side, long enough to stay under the steepest slope you choose. Shift-click two points first to choose them.</li>
+      <li>Where the track crosses itself, the canvas shows the room under the bridge in green, or in red where it is too low.</li>
+    </ul>`
     },
     {
       id: "ff-points",
@@ -18338,7 +19546,7 @@ STL files in millimetres, full size.\r
   var TOPICS = GROUPS4.flatMap((g) => g.topics.map((t) => ({ ...t, group: g })));
   var byId2 = new Map(TOPICS.map((t) => [t.id, t]));
   var ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-  var esc3 = (s) => s.replace(/[&<>"']/g, (c) => ESCAPES[c]);
+  var esc4 = (s) => s.replace(/[&<>"']/g, (c) => ESCAPES[c]);
   var plain = (s) => s.replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
   var normal = (s) => plain(s).normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   var INDEX = TOPICS.map((t) => ({
@@ -18354,8 +19562,8 @@ STL files in millimetres, full size.\r
   }
   function marked(text2, query) {
     const terms = normal(query).split(" ").filter((w) => w.length > 1);
-    if (!terms.length) return esc3(text2);
-    return text2.split(new RegExp(`(${terms.join("|")})`, "gi")).map((part, i) => i % 2 ? `<mark>${esc3(part)}</mark>` : esc3(part)).join("");
+    if (!terms.length) return esc4(text2);
+    return text2.split(new RegExp(`(${terms.join("|")})`, "gi")).map((part, i) => i % 2 ? `<mark>${esc4(part)}</mark>` : esc4(part)).join("");
   }
   function snippet(t, query) {
     const text2 = plain(t.note + " " + t.body), low = text2.toLowerCase(), at5 = normal(query).split(" ").map((w) => low.indexOf(w)).find((n3) => n3 >= 0), from = Math.max(0, (at5 ?? 0) - 50);
@@ -18376,16 +19584,16 @@ STL files in millimetres, full size.\r
       if (byId2.has(id2)) state2.recent = [id2, ...state2.recent.filter((x) => x !== id2)];
     };
     const chips = (ids2) => {
-      const chip = (id2) => `<button class="hg-chip" type="button" data-guide-topic="${id2}">${esc3(byId2.get(id2).title)} \u2192</button>`;
+      const chip = (id2) => `<button class="hg-chip" type="button" data-guide-topic="${id2}">${esc4(byId2.get(id2).title)} \u2192</button>`;
       return `<div class="hg-chips">${ids2.map(chip).join("")}</div>`;
     };
     function rail3() {
       const current2 = state2.query.trim() ? "" : state2.topic, on = (id2) => id2 === current2 ? ' aria-current="page"' : "";
-      const topic = (t) => `<button type="button" class="hg-topic" data-guide-topic="${t.id}"${on(t.id)}>${esc3(t.title)}${t.id === state2.here ? '<span class="hg-herek">this page</span>' : ""}</button>`;
+      const topic = (t) => `<button type="button" class="hg-topic" data-guide-topic="${t.id}"${on(t.id)}>${esc4(t.title)}${t.id === state2.here ? '<span class="hg-herek">this page</span>' : ""}</button>`;
       const group3 = (g) => {
         const open7 = g.topics.some((t) => t.id === current2) || state2.open.has(g.id);
         return `<details class="hg-group" data-guide-group="${g.id}"${open7 ? " open" : ""}>
-        <summary>${esc3(g.title)}<em>${g.topics.length}</em></summary>${g.topics.map(topic).join("")}</details>`;
+        <summary>${esc4(g.title)}<em>${g.topics.length}</em></summary>${g.topics.map(topic).join("")}</details>`;
       };
       return `<button type="button" class="hg-topic hg-start" data-guide-topic="home"${on("home")}>Help home</button>
       ${GROUPS4.map(group3).join("")}
@@ -18399,11 +19607,11 @@ STL files in millimetres, full size.\r
       const steps = FIRST_STEPS.map(([title, line2, id2], i) => {
         const mark2 = flags[i] ? "\u2713 Done" : i === next ? "Next" : "Step " + (i + 1);
         return `<li class="${flags[i] ? "done" : i === next ? "next" : ""}"><button type="button" data-guide-topic="${id2}">
-        <i>${mark2}</i><b>${esc3(title)}</b><small>${esc3(line2)}</small></button></li>`;
+        <i>${mark2}</i><b>${esc4(title)}</b><small>${esc4(line2)}</small></button></li>`;
       });
       const tiles = GROUPS4.map(
         (g) => `<button type="button" class="hg-tile" data-guide-topic="${g.topics[0].id}">
-        <b>${esc3(g.title)}</b><em>${g.topics.length}</em><small>${esc3(g.words)}</small></button>`
+        <b>${esc4(g.title)}</b><em>${g.topics.length}</em><small>${esc4(g.words)}</small></button>`
       );
       return `<div class="hg-home">
       <section class="hg-startcard">
@@ -18421,12 +19629,12 @@ STL files in millimetres, full size.\r
     function article(t, full) {
       const i = TOPICS.indexOf(t);
       const step2 = (x, way) => x ? `<button type="button" class="hg-step ${way}" data-guide-topic="${x.id}">
-            <small>${way === "prev" ? "\u2190 Before" : "Next \u2192"}</small>${esc3(x.title)}</button>` : "<span></span>";
+            <small>${way === "prev" ? "\u2190 Before" : "Next \u2192"}</small>${esc4(x.title)}</button>` : "<span></span>";
       return `<article class="hg-article">
-      <div class="hg-crumb">Help / ${esc3(t.group.title)}</div>
-      <h3 tabindex="-1">${esc3(t.title)}</h3>
+      <div class="hg-crumb">Help / ${esc4(t.group.title)}</div>
+      <h3 tabindex="-1">${esc4(t.title)}</h3>
       ${t.id === state2.here ? '<span class="hg-here">About this page</span>' : ""}
-      <div class="hg-plain"><b>In plain words</b><p>${esc3(t.note)}</p></div>
+      <div class="hg-plain"><b>In plain words</b><p>${esc4(t.note)}</p></div>
       <div class="hg-body">${t.body}</div>
       ${full && t.tool ? `<div class="hg-actions"><button class="btn sm" type="button" data-guide-tool="${t.tool}">Show me \u2197</button></div>` : ""}
       ${t.related.length ? `<span class="hg-k">Related guides</span>${chips(t.related)}` : ""}
@@ -18438,11 +19646,11 @@ STL files in millimetres, full size.\r
     function hits(query) {
       const list3 = search(query);
       const hit = (t) => `<button type="button" class="hg-hit" data-guide-topic="${t.id}">
-      <strong>${marked(t.title, query)}</strong><small>${esc3(t.group.title)}</small>
+      <strong>${marked(t.title, query)}</strong><small>${esc4(t.group.title)}</small>
       <span>${marked(snippet(t, query), query)}</span></button>`;
       return `<div class="hg-crumb">Help / Search</div>
       <h3 tabindex="-1">Find an answer</h3>
-      <p class="hg-muted" role="status">${list3.length} ${list3.length === 1 ? "guide" : "guides"} matching \u201C${esc3(query)}\u201D</p>
+      <p class="hg-muted" role="status">${list3.length} ${list3.length === 1 ? "guide" : "guides"} matching \u201C${esc4(query)}\u201D</p>
       ${list3.map(hit).join("") || '<p class="hg-muted">Try other words, or browse the list.</p>'}`;
     }
     const input = (root) => root.querySelector("input[type=search]");
@@ -18677,7 +19885,7 @@ STL files in millimetres, full size.\r
       show3(t);
       persist();
     }
-    function add3(duplicate = false) {
+    function add4(duplicate = false) {
       if (tabs.length >= MAX_TABS) return host.say(`Up to ${MAX_TABS} track tabs can be open.`, true);
       stash();
       const from = current2(), title = duplicate ? (from.title + " copy").slice(0, 100) : "Untitled circuit", t = {
@@ -18764,12 +19972,12 @@ STL files in millimetres, full size.\r
       plus.textContent = "\uFF0B";
       plus.title = "New track tab";
       plus.setAttribute("aria-label", "New track tab");
-      plus.onclick = () => add3(false);
+      plus.onclick = () => add4(false);
       copy.className = "track-tab-add";
       copy.textContent = "\u29C9";
       copy.title = "Copy this track into a new tab";
       copy.setAttribute("aria-label", "Copy this track into a new tab");
-      copy.onclick = () => add3(true);
+      copy.onclick = () => add4(true);
       strip.append(plus, copy);
     }
     strip.addEventListener("keydown", (e) => {
@@ -18784,9 +19992,9 @@ STL files in millimetres, full size.\r
     });
     render2();
     return {
-      add: () => add3(false),
+      add: () => add4(false),
       open: open6,
-      duplicate: () => add3(true),
+      duplicate: () => add4(true),
       step: step2,
       closeActive: () => close2(active2),
       /** Redraws the tab names (the track in front was renamed). */
@@ -18852,17 +20060,17 @@ STL files in millimetres, full size.\r
           };
           keys2.append(chip);
         }
-        const add3 = el3("button", "btn small km-add", "\uFF0B Key");
-        add3.type = "button";
-        add3.setAttribute("aria-label", "Add a key for " + a.label);
-        add3.onclick = () => {
+        const add4 = el3("button", "btn small km-add", "\uFF0B Key");
+        add4.type = "button";
+        add4.setAttribute("aria-label", "Add a key for " + a.label);
+        add4.onclick = () => {
           stopListening();
-          listening = { id: a.id, button: add3 };
-          add3.textContent = "Press a key\u2026";
-          add3.classList.add("listening");
+          listening = { id: a.id, button: add4 };
+          add4.textContent = "Press a key\u2026";
+          add4.classList.add("listening");
           status.textContent = `Press the keys for ${a.label}. Esc cancels.`;
         };
-        keys2.append(add3);
+        keys2.append(add4);
         if (b[a.id]) {
           const back = el3("button", "btn small quiet", "Default");
           back.type = "button";
@@ -18929,9 +20137,9 @@ STL files in millimetres, full size.\r
     const p = d.parameters;
     return !!p && (p.type === "straight" || p.type === "curve") && !p.routed && !p.laneRoutes && !p.endFamily && !p.slotless;
   }
-  function packRoad(pieces) {
+  function packRoad(pieces2) {
     const counts = /* @__PURE__ */ new Map();
-    for (const d of pieces) {
+    for (const d of pieces2) {
       if (!hasRoad(d)) continue;
       const p = d.parameters, lanes2 = p.laneOffsetsMm?.length || p.laneCount || 2, spacing2 = p.laneOffsetsMm && p.laneOffsetsMm.length > 1 ? (p.laneOffsetsMm.at(-1) - p.laneOffsetsMm[0]) / (p.laneOffsetsMm.length - 1) : p.laneSpacingMm || p.widthMm / 2, road = { widthMm: p.widthMm, laneCount: lanes2, laneSpacingMm: spacing2 }, key = JSON.stringify(road), seen2 = counts.get(key);
       counts.set(key, { road, n: (seen2?.n || 0) + 1 });
@@ -19125,8 +20333,8 @@ STL files in millimetres, full size.\r
   function readState2(raw) {
     try {
       const v = JSON.parse(raw);
-      const num3 = (n3) => typeof n3 === "number" && Number.isFinite(n3) && n3 >= 0 && n3 < 1e5 ? n3 : null;
-      const x = num3(v?.x), y = num3(v?.y);
+      const num4 = (n3) => typeof n3 === "number" && Number.isFinite(n3) && n3 >= 0 && n3 < 1e5 ? n3 : null;
+      const x = num4(v?.x), y = num4(v?.y);
       return {
         x: x === null || y === null ? null : x,
         y: x === null || y === null ? null : y,
@@ -19192,16 +20400,16 @@ STL files in millimetres, full size.\r
         state2 = { ...state2, x, y };
         place2();
       };
-      const end = () => {
+      const end2 = () => {
         o.grip.removeEventListener("pointermove", move);
-        o.grip.removeEventListener("pointerup", end);
-        o.grip.removeEventListener("pointercancel", end);
+        o.grip.removeEventListener("pointerup", end2);
+        o.grip.removeEventListener("pointercancel", end2);
         o.bar.classList.remove("dragging");
         save3();
       };
       o.grip.addEventListener("pointermove", move);
-      o.grip.addEventListener("pointerup", end);
-      o.grip.addEventListener("pointercancel", end);
+      o.grip.addEventListener("pointerup", end2);
+      o.grip.addEventListener("pointercancel", end2);
     });
     const reset2 = () => {
       state2 = { ...state2, x: null, y: null };
@@ -19255,7 +20463,7 @@ STL files in millimetres, full size.\r
   // app/app.ts
   (async () => {
     "use strict";
-    const F4 = core_exports, I = integration_exports, CP = custom_packs_exports, CF = catalogue_folders_exports, DL = design_library_exports, XM = track_exports_exports, G = F4.G, $5 = ((id2) => document.getElementById(id2)), nearest = ((e, selector) => e.target.closest(selector)), E = G.attrs, NS3 = "http://www.w3.org/2000/svg", STORAGE2 = "slotforge.editor.v1", CUSTOM = "slotforge.custom.v1";
+    const F5 = core_exports, I = integration_exports, CP = custom_packs_exports, CF = catalogue_folders_exports, DL = design_library_exports, XM = track_exports_exports, G = F5.G, $5 = ((id2) => document.getElementById(id2)), nearest = ((e, selector) => e.target.closest(selector)), E = G.attrs, NS4 = "http://www.w3.org/2000/svg", STORAGE2 = "slotforge.editor.v1", CUSTOM = "slotforge.custom.v1";
     for (const el4 of document.querySelectorAll(".sf-version")) el4.textContent = "v" + I.VERSION;
     const DS = local_workspace_default;
     await DS.init();
@@ -19264,7 +20472,7 @@ STL files in millimetres, full size.\r
     const defs2 = /* @__PURE__ */ Object.create(null), packs2 = window.TRACK_PACKS;
     for (const pack3 of packs2)
       for (const d of pack3.pieces) if (d.parameters) defs2[d.id] = { ...d, geometry: G.derive(d.parameters) };
-    F4.useCatalogue((d) => {
+    F5.useCatalogue((d) => {
       const all = packs2.flatMap((p) => p.pieces).filter((x) => x.family === d.family);
       return all.find((x) => x.sku === d.sku && x.name === d.name) || all.find((x) => x.name === d.name) || null;
     });
@@ -19288,10 +20496,10 @@ STL files in millimetres, full size.\r
       el4.dataset.state = state2;
     }
     let exportChoice = "current", exportMenuGeneration = 0, exportSourceGeneration = 0;
-    let planning = F4.Planning.validate(), designToolsUI = null, keymap = load4(), trackTabs = null;
-    let power = F4.Power.empty(), powerCheck = null, powerUI = null;
-    let previewCar = F4.PreviewCar.settings(), routedState = F4.Routed.workspace(), routedUI = null;
-    const routedPack = F4.Routed.pack(routedState.settings);
+    let planning = F5.Planning.validate(), designToolsUI = null, keymap = load4(), trackTabs = null;
+    let power = F5.Power.empty(), powerCheck = null, powerUI = null;
+    let previewCar = F5.PreviewCar.settings(), routedState = F5.Routed.workspace(), routedUI = null;
+    const routedPack = F5.Routed.pack(routedState.settings);
     packs2.push(routedPack);
     let cadUI = null, freeformUI = null, elevationUI = null, exportCadAvailable = false, exportTrackAvailable = false;
     let guideOrigin = null, spaceGuide = null, librarySource = null, deleteDesignRevision = null;
@@ -19303,9 +20511,9 @@ STL files in millimetres, full size.\r
     }
     let selectedIds = /* @__PURE__ */ new Set(), mirrorNew = false, integrationState = I.newState();
     let customPieceSelection = /* @__PURE__ */ new Set(), deletePackPieces = null, deletePackBusy = false, browserPackBaseline;
-    let customLibrary = CP.empty(), customs = [], items2 = [], selected = null, title = "Club circuit", profile = { ...F4.presets.Balanced }, history = [], future = [], view = { x: -300, y: -600, w: 3500, h: 2300 }, network2 = { closed: false, routes: [] }, snapEnabled = true, playing = false, carDistances = [], speedPlans = [], lastTime = 0, drag = null, space = false, storageAvailable = true, browserPackUnsaved = false, toastTimer, confirmAction = null;
+    let customLibrary = CP.empty(), customs = [], items2 = [], selected = null, title = "Club circuit", profile = { ...F5.presets.Balanced }, history = [], future = [], view = { x: -300, y: -600, w: 3500, h: 2300 }, network2 = { closed: false, routes: [] }, snapEnabled = true, playing = false, carDistances = [], speedPlans = [], lastTime = 0, drag = null, space = false, storageAvailable = true, browserPackUnsaved = false, toastTimer, confirmAction = null;
     const svg7 = (tag, attrs2 = {}, parent) => {
-      const el4 = document.createElementNS(NS3, tag);
+      const el4 = document.createElementNS(NS4, tag);
       for (const [k, v] of Object.entries(attrs2)) el4.setAttribute(k, v);
       if (parent) parent.append(el4);
       return el4;
@@ -19334,7 +20542,7 @@ STL files in millimetres, full size.\r
       }
     }
     function snapshot() {
-      return F4.Planning.snapshotText({
+      return F5.Planning.snapshotText({
         items: items2,
         planning,
         previewCar,
@@ -19356,16 +20564,16 @@ STL files in millimetres, full size.\r
       future = [];
     }
     function restore3(s) {
-      const p = F4.Planning.snapshotValue(s);
+      const p = F5.Planning.snapshotValue(s);
       librarySource = librarySource?.id === p.integrationState?.designId ? librarySource : p.librarySource || null;
       items2 = p.items;
-      planning = F4.Planning.validate(p.planning);
-      previewCar = F4.PreviewCar.settings(p.previewCar);
-      power = F4.Power.settings(p.power);
-      routedState = F4.Routed.workspace(p.routedState);
+      planning = F5.Planning.validate(p.planning);
+      previewCar = F5.PreviewCar.settings(p.previewCar);
+      power = F5.Power.settings(p.power);
+      routedState = F5.Routed.workspace(p.routedState);
       syncRoutedPack();
       routedUI?.fill();
-      spaceGuide = F4.validateSpaceGuide(p.spaceGuide);
+      spaceGuide = F5.validateSpaceGuide(p.spaceGuide);
       title = p.title;
       setSelection(p.selectedIds || (p.selected ? [p.selected] : []), p.selected);
       rememberMirror(p.mirrorNew);
@@ -19518,7 +20726,7 @@ STL files in millimetres, full size.\r
             previewCar,
             routed: routedState,
             ...spaceGuide ? { spaceGuide } : {},
-            ...F4.Power.used(power) ? { power } : {}
+            ...F5.Power.used(power) ? { power } : {}
           }
         },
         integrationState,
@@ -19537,15 +20745,15 @@ STL files in millimetres, full size.\r
       if (!p) return;
       const d = defOf(p), q = d.parameters;
       if (!d.geometry.lanePaths.length) return;
-      const local = q.type === "freeform" ? F4.FreeForm.crossSection(d, ref.fraction) : q.type === "routed-spline" ? F4.Routed.Spline.crossSection(q, d.geometry, ref.fraction) : q.type === "straight" ? [
+      const local = q.type === "freeform" ? F5.FreeForm.crossSection(d, ref.fraction) : q.type === "routed-spline" ? F5.Routed.Spline.crossSection(q, d.geometry, ref.fraction) : q.type === "straight" ? [
         [q.lengthMm * ref.fraction, 0],
         [q.lengthMm * ref.fraction, q.widthMm]
       ] : [
-        G.pt(q.innerRadiusMm, F4.rad(q.angleDeg * ref.fraction)),
-        G.pt(q.innerRadiusMm + q.widthMm, F4.rad(q.angleDeg * ref.fraction))
+        G.pt(q.innerRadiusMm, F5.rad(q.angleDeg * ref.fraction)),
+        G.pt(q.innerRadiusMm + q.widthMm, F5.rad(q.angleDeg * ref.fraction))
       ];
       if (!local) return;
-      const [a, b] = local.map((v) => F4.point(v, p));
+      const [a, b] = local.map((v) => F5.point(v, p));
       svg7("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#fff", "stroke-width": 10 }, layer);
       svg7(
         "line",
@@ -19558,7 +20766,7 @@ STL files in millimetres, full size.\r
     function renderPower() {
       if (!powerUI) return;
       const layer = $5("power-layer");
-      layer.innerHTML = F4.Power.used(power) ? F4.Power.svg(F4.Power.marks(powerCheck, network2, F4.at), Math.max(1, portRadius() / 7.5)) : "";
+      layer.innerHTML = F5.Power.used(power) ? F5.Power.svg(F5.Power.marks(powerCheck, network2, F5.at), Math.max(1, portRadius() / 7.5)) : "";
     }
     function updateTimingControls() {
       const ref = integrationState.startFinish, p = items2.find((p2) => p2.id === ref?.pieceId);
@@ -19585,7 +20793,7 @@ STL files in millimetres, full size.\r
         label.append(input);
         $5("timing-lanes").append(label);
       }
-      const messages = I.compatibility(F4.withJoints(items2, []), defs2, network2, ref).issues.map((i) => i.message);
+      const messages = I.compatibility(F5.withJoints(items2, []), defs2, network2, ref).issues.map((i) => i.message);
       if (integrationState.requiresLaneRemap)
         messages.unshift("Route topology has changed. Reconfirm lane mapping in SlotForge Timing.");
       if (document.body.dataset.section !== "export" && $5("timing-compatibility"))
@@ -19670,16 +20878,16 @@ STL files in millimetres, full size.\r
       say2(source2 ? "Saved track opened." : "Track imported. Choose Save to Library to keep a named copy.");
     }
     function loadLayoutState(result, source2) {
-      const merged = F4.mergeDefinitions(result.definitions, result.pieces, defs2);
+      const merged = F5.mergeDefinitions(result.definitions, result.pieces, defs2);
       Object.assign(defs2, merged.definitions);
       librarySource = source2;
       items2 = merged.pieces;
-      planning = F4.Planning.validate(result.workspace?.planning);
-      previewCar = F4.PreviewCar.settings(result.workspace?.previewCar);
-      power = F4.Power.settings(result.workspace?.power);
-      routedState = F4.Routed.workspace(result.workspace?.routed);
+      planning = F5.Planning.validate(result.workspace?.planning);
+      previewCar = F5.PreviewCar.settings(result.workspace?.previewCar);
+      power = F5.Power.settings(result.workspace?.power);
+      routedState = F5.Routed.workspace(result.workspace?.routed);
       syncRoutedPack();
-      if (items2.length && items2.every((p) => defOf(p).parameters.routed)) $5("pack").value = F4.Routed.ID;
+      if (items2.length && items2.every((p) => defOf(p).parameters.routed)) $5("pack").value = F5.Routed.ID;
       spaceGuide = result.workspace?.spaceGuide || null;
       title = result.title;
       profile = result.profile;
@@ -19691,7 +20899,7 @@ STL files in millimetres, full size.\r
       updateCarControls();
       refresh();
     }
-    const drawBody3 = (d, print = false) => d.parameters.routed ? F4.Routed.draw(d, print, routedState.display) : drawBody2(
+    const drawBody3 = (d, print = false) => d.parameters.routed ? F5.Routed.draw(d, print, routedState.display) : drawBody2(
       !print && colourByPiece && pieceColourModel.colour(d) ? { ...d, color: pieceColourModel.colour(d) } : d,
       print
     );
@@ -19753,18 +20961,18 @@ STL files in millimetres, full size.\r
       svg7(
         "path",
         {
-          d: F4.Routed.Table.path(g),
+          d: F5.Routed.Table.path(g),
           class: "space-guide-area" + (g.kind === "table" ? " space-guide-table" : ""),
           "pointer-events": "none"
         },
         layer
       );
-      svg7("path", { d: F4.Routed.Table.path(g), class: "space-guide-edge", "data-guide": "move" }, layer);
+      svg7("path", { d: F5.Routed.Table.path(g), class: "space-guide-edge", "data-guide": "move" }, layer);
       if (g.shape?.type === "boards")
         svg7(
           "path",
           {
-            d: F4.Routed.Table.boardPath(g),
+            d: F5.Routed.Table.boardPath(g),
             fill: "none",
             stroke: "#a38c66",
             "stroke-width": 1,
@@ -19850,7 +21058,7 @@ STL files in millimetres, full size.\r
       try {
         const factor = Number($5("guide-scale").value) / 100;
         if (!Number.isFinite(factor) || factor <= 0) throw Error("Enter a positive scale percentage.");
-        const g = F4.validateSpaceGuide({
+        const g = F5.validateSpaceGuide({
           x: 0,
           y: 0,
           lengthMm: Number($5("guide-length").value) * factor,
@@ -19871,7 +21079,7 @@ STL files in millimetres, full size.\r
     $5("space-guide-form").onsubmit = (e) => {
       e.preventDefault();
       try {
-        const lengthMm = Number($5("guide-length").value), widthMm = Number($5("guide-width").value), g = F4.validateSpaceGuide({
+        const lengthMm = Number($5("guide-length").value), widthMm = Number($5("guide-width").value), g = F5.validateSpaceGuide({
           x: guideOrigin?.x ?? 0,
           y: guideOrigin?.y ?? 0,
           lengthMm,
@@ -19953,7 +21161,7 @@ STL files in millimetres, full size.\r
       if (key.length === laneLayerKey.length && key.every((v, i) => v === laneLayerKey[i])) return;
       laneLayerKey = key;
       $5("lane-layer").innerHTML = on ? network2.routes.map(
-        (r2, i) => `<path d="${path4(r2, (d) => F4.at(r2, d))}" fill="none" stroke="${of(laneColours, i)}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9" vector-effect="non-scaling-stroke"/>`
+        (r2, i) => `<path d="${path4(r2, (d) => F5.at(r2, d))}" fill="none" stroke="${of(laneColours, i)}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9" vector-effect="non-scaling-stroke"/>`
       ).join("") : "";
     }
     function setLaneColour(i, colour) {
@@ -19979,7 +21187,7 @@ STL files in millimetres, full size.\r
       renderOverlaps();
       renderTimingLine();
       renderPower();
-      const con = F4.connections(items2, defs2), portFragment = document.createDocumentFragment(), radius = portRadius();
+      const con = F5.connections(items2, defs2), portFragment = document.createDocumentFragment(), radius = portRadius();
       for (const port of con.open) {
         const c = svg7("circle", {
           cx: port.position[0],
@@ -19992,7 +21200,7 @@ STL files in millimetres, full size.\r
         });
         portFragment.append(c);
       }
-      for (const { a, b } of F4.slackJoints(items2, defs2))
+      for (const { a, b } of F5.slackJoints(items2, defs2))
         for (const [cx, cy] of [a.position, b.position])
           portFragment.append(svg7("circle", { cx, cy, r: radius, class: "port slack-joint" }));
       $5("ports").replaceChildren(portFragment);
@@ -20000,7 +21208,7 @@ STL files in millimetres, full size.\r
       if (designToolsUI) designToolsUI.render();
     }
     function renderJoints() {
-      const host = $5("ts-joints"), closed = F4.slackJoints(items2, defs2), near2 = F4.nearJoints(items2, defs2), say22 = (list3) => {
+      const host = $5("ts-joints"), closed = F5.slackJoints(items2, defs2), near2 = F5.nearJoints(items2, defs2), say22 = (list3) => {
         const gap = Math.max(...list3.map((j) => j.gapMm)), turn2 = Math.max(...list3.map((j) => j.turnDeg));
         return `${gap < 10 ? gap.toFixed(1) : Math.round(gap)} mm${turn2 >= 0.1 ? ` and ${turn2.toFixed(1)}\xB0` : ""}`;
       }, row2 = (text2, label, id2, joints, done) => {
@@ -20013,7 +21221,7 @@ STL files in millimetres, full size.\r
         b.textContent = label;
         b.onclick = () => {
           checkpoint();
-          items2 = F4.withJoints(items2, joints);
+          items2 = F5.withJoints(items2, joints);
           refresh();
           say2(done);
         };
@@ -20045,7 +21253,7 @@ STL files in millimetres, full size.\r
     }
     let overlapsDrawn = "";
     function renderOverlaps() {
-      const d = F4.Overlaps.trouble(items2, defs2, F4).slice(0, 300).flatMap((o) => o.polygons).map((p) => "M" + p.map((v) => v[0].toFixed(1) + " " + v[1].toFixed(1)).join("L") + "Z").join("");
+      const d = F5.Overlaps.trouble(items2, defs2, F5).slice(0, 300).flatMap((o) => o.polygons).map((p) => "M" + p.map((v) => v[0].toFixed(1) + " " + v[1].toFixed(1)).join("L") + "Z").join("");
       if (d === overlapsDrawn) return;
       overlapsDrawn = d;
       $5("overlap-layer").innerHTML = d ? `<path d="${d}"/>` : "";
@@ -20068,7 +21276,7 @@ STL files in millimetres, full size.\r
       view.h = view.w * (r2.height || 650) / (r2.width || 1e3);
       $5("canvas").setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
       const radius = portRadius();
-      for (const dot of $5("ports").children) dot.setAttribute("r", String(radius));
+      for (const dot2 of $5("ports").children) dot2.setAttribute("r", String(radius));
       for (const [k, v] of Object.entries({ x: view.x, y: view.y, width: view.w, height: view.h }))
         $5("grid-bg").setAttribute(k, String(v));
       $5("zoom-level").textContent = Math.round(100 * 1e3 / view.w) + "%";
@@ -20080,7 +21288,7 @@ STL files in millimetres, full size.\r
     function fit2() {
       const size = $5("canvas").getBoundingClientRect();
       fitPending = !size.width || !size.height;
-      let b = F4.bounds(items2, defs2);
+      let b = F5.bounds(items2, defs2);
       if (spaceGuide) {
         const g = spaceGuide, minX = items2.length ? Math.min(b[0], g.x) : g.x, minY = items2.length ? Math.min(b[1], g.y) : g.y, maxX = items2.length ? Math.max(b[0] + b[2], g.x + g.lengthMm) : g.x + g.lengthMm, maxY = items2.length ? Math.max(b[1] + b[3], g.y + g.widthMm) : g.y + g.widthMm;
         b = [minX, minY, maxX - minX, maxY - minY];
@@ -20099,7 +21307,7 @@ STL files in millimetres, full size.\r
     function fitSelection() {
       const group3 = selection();
       if (!group3.length) return fit2();
-      fitTo(F4.bounds(group3, defs2));
+      fitTo(F5.bounds(group3, defs2));
     }
     function zoom(factor, atPoint) {
       const center = atPoint || [view.x + view.w / 2, view.y + view.h / 2], u = (center[0] - view.x) / view.w, v = (center[1] - view.y) / view.h, ratio = view.h / view.w;
@@ -20126,20 +21334,20 @@ STL files in millimetres, full size.\r
       return [...map.values()];
     }
     function routedCatalogueDefinition(d) {
-      const clone4 = F4.validateDefinition({ ...d, id: "routed:" + F4.uid() }), signature2 = (v) => JSON.stringify({ ...exportDefinition(v), id: "" }), key = signature2(clone4), existing = Object.values(defs2).find((v) => v.parameters.routed && signature2(v) === key);
+      const clone5 = F5.validateDefinition({ ...d, id: "routed:" + F5.uid() }), signature2 = (v) => JSON.stringify({ ...exportDefinition(v), id: "" }), key = signature2(clone5), existing = Object.values(defs2).find((v) => v.parameters.routed && signature2(v) === key);
       if (existing) return existing;
-      defs2[clone4.id] = clone4;
-      return clone4;
+      defs2[clone5.id] = clone5;
+      return clone5;
     }
     function summary2() {
-      const roads = items2.filter((p) => defOf(p).geometry.lanePaths.length && !defOf(p).parameters.foldOverride), length2 = roads.reduce((sum, p) => sum + defOf(p).geometry.centrelineLengthMm, 0);
+      const roads = items2.filter((p) => defOf(p).geometry.lanePaths.length && !defOf(p).parameters.foldOverride), length3 = roads.reduce((sum, p) => sum + defOf(p).geometry.centrelineLengthMm, 0);
       return {
         planning: items2.filter((p) => defOf(p).parameters.foldOverride).length,
         roads: roads.length,
         borders: items2.filter((p) => defOf(p).parameters.type.endsWith("border")).length,
         scenery: items2.filter((p) => defOf(p).parameters.type === "scenery").length,
-        length: length2,
-        bounds: F4.bounds(items2, defs2)
+        length: length3,
+        bounds: F5.bounds(items2, defs2)
       };
     }
     function updateInspector() {
@@ -20185,7 +21393,7 @@ STL files in millimetres, full size.\r
         ).join("\n") : "";
       }
       const group3 = selection(), p = current2();
-      $5("adjust-plastic-lanes").hidden = group3.length !== 1 || !F4.PlasticLanes.supported(p && defOf(p).parameters);
+      $5("adjust-plastic-lanes").hidden = group3.length !== 1 || !F5.PlasticLanes.supported(p && defOf(p).parameters);
       $5("layer-order").disabled = !group3.length || group3.length === items2.length;
       $5("selection-empty").hidden = !!p;
       $5("selection").hidden = !p;
@@ -20259,9 +21467,9 @@ STL files in millimetres, full size.\r
       integrationState = I.reconcile(integrationState, network2);
       if (!network2.closed) stop();
       powerCheck = network2.loops > 1 ? {
-        ...F4.Power.analyse({ ...network2, closed: false, routes: [] }, items2, defs2, power),
+        ...F5.Power.analyse({ ...network2, closed: false, routes: [] }, items2, defs2, power),
         message: "Power taps look at one loop at a time. Put each loop in a tab of its own to check them."
-      } : F4.Power.analyse(network2, items2, defs2, power);
+      } : F5.Power.analyse(network2, items2, defs2, power);
       const visual = items2.some((p) => defOf(p).parameters.foldOverride), known = items2.some((p) => defOf(p).geometry.lanePaths.length), visualEnds = 0;
       $5("connection-state").textContent = items2.some((p) => defOf(p).parameters.foldOverride) ? "Planning-only fold override" : visual && !known ? "Visual layout \xB7 " + (visualEnds ? visualEnds + " open ends" : "ends aligned") : network2.closed ? network2.loops > 1 ? `\u25CF ${network2.loops} closed loops` : "\u25CF Closed circuit" + (items2.some((p) => p.joins?.length) ? " \xB7 by hand" : "") : network2.openEnds ? `${network2.openEnds} open ends` : items2.length ? "Separate circuits" : "Start a circuit";
       $5("connection-state").classList.toggle("open", !network2.closed);
@@ -20294,7 +21502,7 @@ STL files in millimetres, full size.\r
         };
         if (!network2.closed || !network2.routes.length) return note("Close the circuit to see lap times.");
         const laps2 = network2.routes.map((r2, i) => {
-          const all = F4.lapTime(I.travelPlan(r2, profile, timingOffset(r2.id), integrationState.direction), r2.lengthMm);
+          const all = F5.lapTime(I.travelPlan(r2, profile, timingOffset(r2.id), integrationState.direction), r2.lengthMm);
           return {
             label: integrationState.routeLabels?.[r2.id] || "Lane " + (i + 1),
             lap: all && { ...all, seconds: all.seconds / (r2.laps || 1) }
@@ -20365,7 +21573,7 @@ STL files in millimetres, full size.\r
         heights.innerHTML = svg2(profile2, { width: 300, height: 90 }) + `<p class="ts-note">Highest ${Math.round(profile2.maxMm)} mm \xB7 steepest ${profile2.steepestPct.toFixed(1)}%</p>`;
       else
         heights.innerHTML = `<p class="ts-note">${route ? "Flat: every piece is at table level." : "Join the track into one loop to see its heights."}</p>`;
-      const exact = F4.withJoints(items2, []), byHand = network2.closed && (network2.loops > 1 || items2.some((p) => p.joins?.length)), issues6 = !items2.length ? [] : byHand ? [
+      const exact = F5.withJoints(items2, []), byHand = network2.closed && (network2.loops > 1 || items2.some((p) => p.joins?.length)), issues6 = !items2.length ? [] : byHand ? [
         {
           message: network2.loops > 1 ? "SlotForge Timing takes one loop per track, so an export there has no lap lengths." : "SlotForge Timing needs joints that meet exactly, so an export there has no lap lengths."
         }
@@ -20378,13 +21586,13 @@ STL files in millimetres, full size.\r
         li.textContent = "The track is not one closed loop yet.";
         list3.append(li);
       }
-      if (F4.Power.used(power) && powerCheck?.state === "problems") {
+      if (F5.Power.used(power) && powerCheck?.state === "problems") {
         const li = document.createElement("li");
         li.textContent = "Power: " + powerCheck.message.charAt(0).toLowerCase() + powerCheck.message.slice(1);
         list3.append(li);
       }
       renderJoints();
-      const overlaps = F4.Overlaps.issues(items2, defs2, F4);
+      const overlaps = F5.Overlaps.issues(items2, defs2, F5);
       if (overlaps.length) {
         const li = document.createElement("li");
         li.textContent = overlaps.length === 1 ? overlaps[0].message : `${overlaps.length} pairs of pieces overlap. Find problems shows where.`;
@@ -20437,10 +21645,10 @@ STL files in millimetres, full size.\r
           table2.append(line2);
         }
       }
-      const short = rows.filter((r2) => r2.missing), pieces = short.reduce((n3, r2) => n3 + r2.missing, 0);
-      $5("ts-parts-summary").textContent = !rows.length ? "" : short.length ? "To buy: " + pieces + (pieces === 1 ? " piece" : " pieces") + " of " + short.length + (short.length === 1 ? " kind." : " kinds.") : "You own everything this track needs.";
+      const short = rows.filter((r2) => r2.missing), pieces2 = short.reduce((n3, r2) => n3 + r2.missing, 0);
+      $5("ts-parts-summary").textContent = !rows.length ? "" : short.length ? "To buy: " + pieces2 + (pieces2 === 1 ? " piece" : " pieces") + " of " + short.length + (short.length === 1 ? " kind." : " kinds.") : "You own everything this track needs.";
       $5("ts-copy-list").disabled = $5("ts-save-list").disabled = !short.length;
-      $5("ts-tab-parts").textContent = short.length ? "Parts \xB7 buy " + pieces : "Parts";
+      $5("ts-tab-parts").textContent = short.length ? "Parts \xB7 buy " + pieces2 : "Parts";
     }
     function trackSheetShopping() {
       return inventory(items2, defs2, ownedPieces()).filter((r2) => r2.missing);
@@ -20453,7 +21661,7 @@ STL files in millimetres, full size.\r
       if (planning.owned && key in planning.owned) {
         const owned = { ...planning.owned };
         delete owned[key];
-        planning = F4.Planning.validate({ ...planning, owned });
+        planning = F5.Planning.validate({ ...planning, owned });
         persist();
       }
       persistCustom();
@@ -20469,7 +21677,7 @@ STL files in millimetres, full size.\r
       $5("pack-card-name").textContent = p.name;
       const n3 = p.pieces.length;
       $5("pack-card-facts").textContent = [
-        p.id === F4.Routed.ID ? "Routed wood" : customLibrary.packs.includes(p) ? "Your pack" : p.modelScale,
+        p.id === F5.Routed.ID ? "Routed wood" : customLibrary.packs.includes(p) ? "Your pack" : p.modelScale,
         n3 + (n3 === 1 ? " piece" : " pieces")
       ].filter(Boolean).join(" \xB7 ");
       $5("pack-card").title = $5("pack-info").textContent;
@@ -20552,33 +21760,33 @@ STL files in millimetres, full size.\r
       renderCanvas();
       updateInspector();
     }
-    function add3(def, reflected = CP.preferredFlip(def, mirrorNew)) {
+    function add4(def, reflected = CP.preferredFlip(def, mirrorNew)) {
       if (items2.some((p2) => defOf(p2).parameters.type === "freeform")) {
         say2("FreeForm is one complete circuit. Use New track to begin a piece-based design.", true);
         return false;
       }
-      if (items2.length >= F4.MAX_PIECES) {
-        say2(`A track holds up to ${F4.MAX_PIECES} pieces.`, true);
+      if (items2.length >= F5.MAX_PIECES) {
+        say2(`A track holds up to ${F5.MAX_PIECES} pieces.`, true);
         return false;
       }
       checkpoint();
       stop();
-      let p = F4.pose(def, view.x + view.w / 2, view.y + view.h / 2), net = F4.connections(items2, defs2);
+      let p = F5.pose(def, view.x + view.w / 2, view.y + view.h / 2), net = F5.connections(items2, defs2);
       p.flip = !!def.mirror && reflected;
       const preferred = net.open.filter((c) => c.pieceId === selected).sort((a, b) => b.index - a.index), rest = net.open.filter((c) => c.pieceId !== selected).reverse();
-      const candidate = F4.ports(p, defs2)[0];
+      const candidate = F5.ports(p, defs2)[0];
       let attached = false;
       if (candidate && snapEnabled) {
         for (const target of [...preferred, ...rest]) {
-          if (!F4.compatible(candidate, target) || Math.abs(candidate.heightMm - target.heightMm) >= 0.15) continue;
+          if (!F5.compatible(candidate, target) || Math.abs(candidate.heightMm - target.heightMm) >= 0.15) continue;
           const targetPiece = items2.find((item) => item.id === target.pieceId), joined = joinStraight(
             p,
             def,
             0,
             { ...target, placement: targetPiece, definitionId: targetPiece?.definitionId },
             defs2
-          ), jp = F4.ports(joined, defs2)[0];
-          if (!F4.slotsMatch(jp, target, 0.1)) continue;
+          ), jp = F5.ports(joined, defs2)[0];
+          if (!F5.slotsMatch(jp, target, 0.1)) continue;
           p = joined;
           attached = true;
           break;
@@ -20628,7 +21836,7 @@ STL files in millimetres, full size.\r
       const text2 = [
         p.modelScale ? "Model scale " + p.modelScale : "",
         p.trackSystem === "slotless" ? "Slotless \xB7 cars follow the middle of the road" : nominal ? "Physical sizes in mm \xB7 nominal geometry" : "",
-        p.id === "slotforge.fleischmann-auto-rallye" ? "90 mm slot spacing assumed" : p.id === "slotforge.afx-racing" ? "Modern Tomy connectors" : ""
+        p.id === "slotforge.fleischmann-auto-rallye" ? "90 mm slot spacing assumed" : p.id === "slotforge.polistil" ? "Curve radii and 87.5 mm slot spacing estimated" : p.id === "slotforge.afx-racing" ? "Modern Tomy connectors" : ""
       ].filter(Boolean).join(" \xB7 ");
       $5("pack-info").textContent = text2;
       $5("pack-info").title = p.planningNote || "";
@@ -20659,13 +21867,13 @@ STL files in millimetres, full size.\r
     }
     function place2(d, pack3) {
       if (d.geometry) {
-        if (d.parameters.routed && pack3.id === F4.Routed.ID) {
-          if (items2.length >= F4.MAX_PIECES) {
-            say2(`A track holds up to ${F4.MAX_PIECES} pieces.`, true);
+        if (d.parameters.routed && pack3.id === F5.Routed.ID) {
+          if (items2.length >= F5.MAX_PIECES) {
+            say2(`A track holds up to ${F5.MAX_PIECES} pieces.`, true);
             return;
           }
-          add3(routedCatalogueDefinition(d), CP.preferredFlip(d, mirrorNew));
-        } else add3(d);
+          add4(routedCatalogueDefinition(d), CP.preferredFlip(d, mirrorNew));
+        } else add4(d);
       }
       rememberPiece(pack3.id, d.id);
       if (!$5("search").value.trim()) catalogue();
@@ -20694,7 +21902,7 @@ STL files in millimetres, full size.\r
       const matches = (d) => !query || (d.name + " " + d.sku).toLowerCase().includes(query);
       const list3 = pack3.pieces.filter(matches);
       const everywhere = query && $5("search-all").checked;
-      const folders = everywhere ? allPacks().filter((p) => p.id !== F4.Routed.ID).map((p) => ({ name: p.name, pieces: p.pieces.filter(matches), pack: p })).filter((f) => f.pieces.length) : CF.group(list3).map((f) => ({ ...f, pack: pack3 }));
+      const folders = everywhere ? allPacks().filter((p) => p.id !== F5.Routed.ID).map((p) => ({ name: p.name, pieces: p.pieces.filter(matches), pack: p })).filter((f) => f.pieces.length) : CF.group(list3).map((f) => ({ ...f, pack: pack3 }));
       const found = folders.reduce((n3, f) => n3 + f.pieces.length, 0);
       const tabbed = !query && !catalogueAll, tabs = tabbed ? folders.filter((f) => f.pieces.length) : [], tab = tabs.find((f) => f.name === catalogueTab) || tabs[0] || null;
       renderCatalogueTabs(tabs, tab?.name);
@@ -20781,7 +21989,7 @@ STL files in millimetres, full size.\r
       const host = document.getElementById("quick-pieces");
       if (!host) return;
       const byId3 = (id2) => list3.find((d) => d.id === id2), favourites = (favouritePieces[pack3.id] || []).map(byId3).filter(Boolean), recent = (recentPieces[pack3.id]?.slots || []).filter((id2) => !favourites.some((d) => d.id === id2)).map(byId3).filter(Boolean);
-      const row2 = (label, aria, pieces, cls) => {
+      const row2 = (label, aria, pieces2, cls) => {
         const box2 = document.createElement("div");
         box2.className = "recent-pieces " + cls;
         box2.setAttribute("role", "group");
@@ -20790,7 +21998,7 @@ STL files in millimetres, full size.\r
         title2.className = "recent-label";
         title2.textContent = label;
         box2.append(title2);
-        for (const d of pieces) {
+        for (const d of pieces2) {
           const b = document.createElement("button");
           b.type = "button";
           b.className = "recent-piece";
@@ -20842,7 +22050,7 @@ STL files in millimetres, full size.\r
     }
     function arrangeSelection(position) {
       if (!selectedIds.size || !["front", "back"].includes(position) || selectionLocked()) return;
-      const ordered = F4.arrange(items2, selectedIds, position);
+      const ordered = F5.arrange(items2, selectedIds, position);
       if (ordered.every((p, i) => p === items2[i])) {
         say2(position === "front" ? "Selection is already at the front." : "Selection is already at the back.");
         return;
@@ -20863,9 +22071,9 @@ STL files in millimetres, full size.\r
       if (!group3.length || selectionLocked()) return;
       checkpoint();
       stop();
-      const b = F4.bounds(group3, defs2), center = [b[0] + b[2] / 2, b[1] + b[3] / 2];
+      const b = F5.bounds(group3, defs2), center = [b[0] + b[2] / 2, b[1] + b[3] / 2];
       replaceGroup(
-        F4.repositionGroup(
+        F5.repositionGroup(
           group3,
           { x: center[0], y: center[1], angle: 0, flip: false },
           { x: center[0], y: center[1], angle: rotateStep * sign, flip: false }
@@ -20881,10 +22089,10 @@ STL files in millimetres, full size.\r
       const d = defOf(p), anchor = d.geometry.connectors[0]?.position || [
         d.geometry.boundsMm[0] + d.geometry.boundsMm[2] / 2,
         d.geometry.boundsMm[1] + d.geometry.boundsMm[3] / 2
-      ], before = F4.point(anchor, p), target = { ...p, flip: !p.flip }, after = F4.point(anchor, target);
+      ], before = F5.point(anchor, p), target = { ...p, flip: !p.flip }, after = F5.point(anchor, target);
       target.x += before[0] - after[0];
       target.y += before[1] - after[1];
-      replaceGroup(F4.repositionGroup(group3, p, target));
+      replaceGroup(F5.repositionGroup(group3, p, target));
       rememberMirror(target.flip !== !!d.catalogueFlip);
       refresh();
     }
@@ -20895,18 +22103,18 @@ STL files in millimetres, full size.\r
       }
       const group3 = selection();
       if (!group3.length) return;
-      if (items2.length + group3.length > F4.MAX_PIECES) {
-        say2(`A track holds up to ${F4.MAX_PIECES} pieces.`, true);
+      if (items2.length + group3.length > F5.MAX_PIECES) {
+        say2(`A track holds up to ${F5.MAX_PIECES} pieces.`, true);
         return;
       }
       checkpoint();
       stop();
       const groups = /* @__PURE__ */ new Map();
-      const copies = F4.withJoints(group3, []).map((p) => {
-        if (p.groupId && !groups.has(p.groupId)) groups.set(p.groupId, F4.uid());
+      const copies = F5.withJoints(group3, []).map((p) => {
+        if (p.groupId && !groups.has(p.groupId)) groups.set(p.groupId, F5.uid());
         return {
           ...p,
-          id: F4.uid(),
+          id: F5.uid(),
           locked: false,
           ...p.groupId ? { groupId: groups.get(p.groupId) } : {},
           x: p.x + 120,
@@ -20955,19 +22163,19 @@ STL files in millimetres, full size.\r
       } catch {
       }
       if (!data?.items?.length) return say2("Copy or cut pieces first.");
-      if (items2.length + data.items.length > F4.MAX_PIECES)
-        return say2(`A track holds up to ${F4.MAX_PIECES} pieces.`, true);
+      if (items2.length + data.items.length > F5.MAX_PIECES)
+        return say2(`A track holds up to ${F5.MAX_PIECES} pieces.`, true);
       let incoming;
       try {
         incoming = Object.fromEntries(
-          Object.values(data.definitions).map((d) => [d.id, F4.validateDefinition(d)])
+          Object.values(data.definitions).map((d) => [d.id, F5.validateDefinition(d)])
         );
       } catch {
         return say2("The clipboard could not be read. Copy the pieces again.", true);
       }
-      const merged = F4.mergeDefinitions(incoming, data.items, defs2);
+      const merged = F5.mergeDefinitions(incoming, data.items, defs2);
       Object.assign(defs2, merged.definitions);
-      const b = F4.bounds(merged.pieces, defs2), cx = view.x + view.w / 2, cy = view.y + view.h / 2;
+      const b = F5.bounds(merged.pieces, defs2), cx = view.x + view.w / 2, cy = view.y + view.h / 2;
       let dx = cx - (b[0] + b[2] / 2), dy = cy - (b[1] + b[3] / 2);
       if (Math.hypot(dx, dy) < 60) {
         dx += 120;
@@ -20976,11 +22184,11 @@ STL files in millimetres, full size.\r
       checkpoint();
       stop();
       const groups = /* @__PURE__ */ new Map(), copies = merged.pieces.map((p) => {
-        if (p.groupId && !groups.has(p.groupId)) groups.set(p.groupId, F4.uid());
+        if (p.groupId && !groups.has(p.groupId)) groups.set(p.groupId, F5.uid());
         const { locked: _locked, ...rest } = p;
         return {
           ...rest,
-          id: F4.uid(),
+          id: F5.uid(),
           ...p.groupId ? { groupId: groups.get(p.groupId) } : {},
           x: p.x + dx,
           y: p.y + dy
@@ -21004,10 +22212,10 @@ STL files in millimetres, full size.\r
       stop();
       librarySource = null;
       integrationState = I.newState();
-      planning = F4.Planning.validate();
-      power = F4.Power.empty();
+      planning = F5.Planning.validate();
+      power = F5.Power.empty();
       spaceGuide = null;
-      routedState = F4.Routed.workspace();
+      routedState = F5.Routed.workspace();
       syncRoutedPack();
       items2 = [];
       const seq = [
@@ -21019,15 +22227,15 @@ STL files in millimetres, full size.\r
       let last2;
       for (const id2 of seq) {
         const d = defs2[id2];
-        let p = F4.pose(d, 0, 0);
-        if (last2) p = F4.join(p, d, 0, F4.ports(last2, defs2)[1]);
+        let p = F5.pose(d, 0, 0);
+        if (last2) p = F5.join(p, d, 0, F5.ports(last2, defs2)[1]);
         items2.push(p);
         last2 = p;
       }
       title = "Club circuit";
       $5("track-name").value = title;
       setSelection([]);
-      profile = { ...F4.presets.Balanced };
+      profile = { ...F5.presets.Balanced };
       updateSliders();
       updateCarControls();
       refresh();
@@ -21038,10 +22246,10 @@ STL files in millimetres, full size.\r
       stop();
       librarySource = null;
       integrationState = I.newState();
-      planning = F4.Planning.validate();
-      power = F4.Power.empty();
+      planning = F5.Planning.validate();
+      power = F5.Power.empty();
       spaceGuide = null;
-      routedState = F4.Routed.workspace();
+      routedState = F5.Routed.workspace();
       syncRoutedPack();
       items2 = [];
       setSelection([]);
@@ -21052,7 +22260,7 @@ STL files in millimetres, full size.\r
     }
     function loadTemplate(template, pack3) {
       newTrack();
-      items2 = place(template.definitionIds, defs2, F4);
+      items2 = place(template.definitionIds, defs2, F5);
       title = template.name + " \xB7 " + pack3.name;
       $5("track-name").value = title;
       refresh();
@@ -21060,15 +22268,15 @@ STL files in millimetres, full size.\r
       say2(`${template.name} loaded from ${pack3.name}. Change it as you like, then Save to Library.`);
     }
     function templatePreview(definitionIds) {
-      const placed = place(definitionIds, defs2, F4), b = F4.bounds(placed, defs2), pad = Math.max(b[2], b[3]) * 0.06;
+      const placed = place(definitionIds, defs2, F5), b = F5.bounds(placed, defs2), pad = Math.max(b[2], b[3]) * 0.06;
       const body = placed.map(
-        (p) => `<g transform="translate(${p.x} ${p.y}) rotate(${p.angle}) scale(1 ${p.flip ? -1 : 1})">${F4.drawBody(defOf(p), true)}</g>`
+        (p) => `<g transform="translate(${p.x} ${p.y}) rotate(${p.angle}) scale(1 ${p.flip ? -1 : 1})">${F5.drawBody(defOf(p), true)}</g>`
       ).join("");
       return `<svg viewBox="${b[0] - pad} ${b[1] - pad} ${b[2] + pad * 2} ${b[3] + pad * 2}" aria-hidden="true">${body}</svg>`;
     }
     function openTemplates() {
       const dialog3 = $5("template-dialog"), select2 = $5("template-pack"), grid = $5("template-grid");
-      const plastic = packs2.filter((p) => p.id !== F4.Routed.ID);
+      const plastic = packs2.filter((p) => p.id !== F5.Routed.ID);
       select2.replaceChildren(...plastic.map((p) => new Option(p.name, p.id)));
       select2.value = plastic.some((p) => p.id === $5("pack").value) ? $5("pack").value : plastic[0].id;
       const render2 = () => {
@@ -21114,7 +22322,7 @@ STL files in millimetres, full size.\r
     function rebuildMotion() {
       speedPlans = network2.routes.map((r2) => I.travelPlan(r2, profile, timingOffset(r2.id), integrationState.direction));
     }
-    const motion = F4.animationLoop(requestAnimationFrame, cancelAnimationFrame, frame);
+    const motion = F5.animationLoop(requestAnimationFrame, cancelAnimationFrame, frame);
     function stop() {
       motion.stop();
       playing = false;
@@ -21145,7 +22353,7 @@ STL files in millimetres, full size.\r
         carDistances[i] = ((carDistances[i] || 0) + speedPlans[i](carDistances[i] || 0) * dt * factor) % r2.lengthMm;
         const q = I.atTravel(r2, carDistances[i], timingOffset(r2.id), integrationState.direction), drift = Math.sign(q.curvature) * profile.drift * Math.min(1, Math.abs(q.curvature) * 350);
         body.push(
-          `<g class="car" transform="translate(${q.x} ${q.y}) rotate(${q.heading})"><g transform="rotate(${drift})">${F4.PreviewCar.draw(previewCar, of(laneColours, i))}</g><circle r="2" fill="white"/></g>`
+          `<g class="car" transform="translate(${q.x} ${q.y}) rotate(${q.heading})"><g transform="rotate(${drift})">${F5.PreviewCar.draw(previewCar, of(laneColours, i))}</g><circle r="2" fill="white"/></g>`
         );
       }
       $5("cars").innerHTML = body.join("");
@@ -21158,7 +22366,7 @@ STL files in millimetres, full size.\r
       ["drift", "Visual drift", 0, 30, 1, (v) => v + "\xB0"]
     ];
     function updateCarControls() {
-      const s = previewCar, d = F4.PreviewCar.dimensions(s), custom = s.scale === "custom";
+      const s = previewCar, d = F5.PreviewCar.dimensions(s), custom = s.scale === "custom";
       $5("preview-car-scale").value = s.scale;
       for (const [key, id2] of [
         ["lengthMm", "preview-car-length"],
@@ -21173,7 +22381,7 @@ STL files in millimetres, full size.\r
     }
     function setCarSize(raw) {
       try {
-        const next = F4.PreviewCar.settings(raw);
+        const next = F5.PreviewCar.settings(raw);
         if (JSON.stringify(next) !== JSON.stringify(previewCar)) {
           checkpoint();
           previewCar = next;
@@ -21186,9 +22394,9 @@ STL files in millimetres, full size.\r
       }
     }
     $5("preview-car-scale").onchange = () => {
-      const scale = $5("preview-car-scale").value;
+      const scale2 = $5("preview-car-scale").value;
       setCarSize(
-        scale === "custom" ? { version: 1, scale, ...F4.PreviewCar.dimensions(previewCar) } : { version: 1, scale }
+        scale2 === "custom" ? { version: 1, scale: scale2, ...F5.PreviewCar.dimensions(previewCar) } : { version: 1, scale: scale2 }
       );
     };
     $5("preview-car-apply").onclick = () => setCarSize({
@@ -21211,8 +22419,8 @@ STL files in millimetres, full size.\r
           $5("value-" + k).textContent = label(profile[k]);
         }
       }
-      $5("preset").value = Object.keys(F4.presets).find(
-        (k) => JSON.stringify(F4.presets[k]) === JSON.stringify(profile)
+      $5("preset").value = Object.keys(F5.presets).find(
+        (k) => JSON.stringify(F5.presets[k]) === JSON.stringify(profile)
       ) || "Custom";
       renderLapTimes();
     }
@@ -21246,14 +22454,14 @@ STL files in millimetres, full size.\r
     const plasticCustomHost = document.createElement("div");
     $5("piece-form").querySelector("[name=family]").closest("label").after(plasticCustomHost);
     const plasticCustomFields = fields(plasticCustomHost, updateCustom);
-    const plasticUI = init9({
+    const plasticUI = init10({
       packs: () => customLibrary.packs,
       apply: async (draft, packId, token) => {
         const placement = items2.find((p) => p.id === token.pieceId);
         editable(items2, [token.pieceId]);
         if (integrationState.designId !== token.designId || placement?.definitionId !== token.definitionId)
           throw Error("The selected piece has changed. Reopen Lane spacing.");
-        let d = F4.validateDefinition({ ...draft, id: "custom:" + F4.uid() });
+        let d = F5.validateDefinition({ ...draft, id: "custom:" + F5.uid() });
         if (packId) {
           const next = CP.read(CP.serialize(customLibrary)), pack3 = next.packs.find((p) => p.id === packId);
           if (!pack3) throw Error("Choose an existing custom pack.");
@@ -21288,7 +22496,7 @@ STL files in millimetres, full size.\r
     });
     $5("adjust-plastic-lanes").onclick = () => {
       const p = current2();
-      if (p && selection().length === 1 && F4.PlasticLanes.supported(defOf(p).parameters))
+      if (p && selection().length === 1 && F5.PlasticLanes.supported(defOf(p).parameters))
         plasticUI.open(defOf(p), { pieceId: p.id, definitionId: p.definitionId, designId: integrationState.designId });
     };
     function familyDraft() {
@@ -21321,8 +22529,8 @@ STL files in millimetres, full size.\r
         f.name.value = "R" + selected2 + " curve \xB7 " + p.angleDeg + "\xB0";
       const count = Math.max(4, selected2), rows = [], paths = [], extent2 = base.innerRadiusMm + count * base.widthMm;
       for (let n3 = 1; n3 <= count; n3++) {
-        const r2 = base.innerRadiusMm + (n3 - 1) * base.widthMm, shape4 = G.derive({ ...base, innerRadiusMm: r2, angleDeg: 90 });
-        paths.push(G.path(shape4.outlineSvgPath, n3 === selected2 ? "#e5484d" : "#303a46", "#9da9b8", 2));
+        const r2 = base.innerRadiusMm + (n3 - 1) * base.widthMm, shape5 = G.derive({ ...base, innerRadiusMm: r2, angleDeg: 90 });
+        paths.push(G.path(shape5.outlineSvgPath, n3 === selected2 ? "#e5484d" : "#303a46", "#9da9b8", 2));
         paths.push(
           `<text x="${(r2 + base.widthMm / 2) * 0.707}" y="${-(r2 + base.widthMm / 2) * 0.707}" fill="white" text-anchor="middle" font-size="${extent2 / 28}">R${n3}</text>`
         );
@@ -21356,7 +22564,7 @@ STL files in millimetres, full size.\r
       }
       const laneAdjustment = plasticCustomFields.read(p);
       if (laneAdjustment) p.laneAdjustment = laneAdjustment;
-      return F4.validateDefinition({
+      return F5.validateDefinition({
         id: "custom:preview",
         name: f.name.value,
         ...customSku ? { sku: customSku } : {},
@@ -21462,7 +22670,7 @@ STL files in millimetres, full size.\r
         say2(`Your packs hold up to ${CP.MAX_CUSTOM} custom pieces.`, true);
         return;
       }
-      const d = { ...customDraft, id: "custom:" + F4.uid() };
+      const d = { ...customDraft, id: "custom:" + F5.uid() };
       if (matchingCurve()) activePack().curveFamily = familyDraft();
       const owned = Number($5("piece-form").elements.owned.value) || 0;
       if (owned || customLibrary.stock?.[inventoryKey(d)])
@@ -21483,7 +22691,7 @@ STL files in millimetres, full size.\r
         location.hash = "builder";
         routeSection();
         updateView();
-        add3(d);
+        add4(d);
       } else {
         renderCustomLibrary();
         say2(d.name + " added to " + activePack().name + ".");
@@ -21603,8 +22811,8 @@ STL files in millimetres, full size.\r
         if (customs.length + list3.length > CP.MAX_CUSTOM)
           throw Error(`Your packs hold up to ${CP.MAX_CUSTOM} custom pieces.`);
         const made = list3.map(
-          (s) => F4.validateDefinition({
-            id: "custom:" + F4.uid(),
+          (s) => F5.validateDefinition({
+            id: "custom:" + F5.uid(),
             name: s.name.replace(/ · [\d.]+ mm$/, ""),
             pack: pack3.name,
             family: "custom",
@@ -21771,7 +22979,7 @@ STL files in millimetres, full size.\r
             },
             { label: "Heights & bridges\u2026", disabled: !$5("height-folder"), action: () => openFolder("height-folder") },
             ...(() => {
-              const role2 = many ? null : F4.Power.role(power, id2), free = defOf(chosen[0]).parameters.type === "freeform";
+              const role2 = many ? null : F5.Power.role(power, id2), free = defOf(chosen[0]).parameters.type === "freeform";
               return [
                 {
                   label: role2 === "base" ? "Remove power base" : "Power base here",
@@ -21930,7 +23138,7 @@ STL files in millimetres, full size.\r
       if (drag.type === "guide") {
         const dx2 = pos[0] - drag.start[0], dy2 = pos[1] - drag.start[1];
         if (!drag.moved && Math.hypot(dx2, dy2) < 1) return;
-        spaceGuide = drag.resize ? F4.resizeSpaceGuide(drag.original, dx2, dy2, e.shiftKey) : F4.moveSpaceGuide(drag.original, dx2, dy2);
+        spaceGuide = drag.resize ? F5.resizeSpaceGuide(drag.original, dx2, dy2, e.shiftKey) : F5.moveSpaceGuide(drag.original, dx2, dy2);
         drag.moved = true;
         renderSpaceGuide();
         $5("status").textContent = "Available space: " + guideSize(spaceGuide);
@@ -21939,7 +23147,7 @@ STL files in millimetres, full size.\r
       if (drag.type === "select") {
         if (!drag.moved && Math.hypot(e.clientX - drag.startClient[0], e.clientY - drag.startClient[1]) < 3) return;
         drag.moved = true;
-        const hits = items2.filter((p) => F4.inSelectionBox(p, defOf(p), drag.start, pos)).map((p) => p.id), chosen = [...drag.base, ...hits], key = chosen.join(",");
+        const hits = items2.filter((p) => F5.inSelectionBox(p, defOf(p), drag.start, pos)).map((p) => p.id), chosen = [...drag.base, ...hits], key = chosen.join(",");
         if (key !== drag.hitKey) {
           drag.hitKey = key;
           setSelection(chosen);
@@ -21954,11 +23162,11 @@ STL files in millimetres, full size.\r
           height: height2
         }))
           box2.setAttribute(k, String(v));
-        const size = guideSize({ lengthMm: Math.round(width2), widthMm: Math.round(height2) }), tag = $5("selection-size"), wrap3 = tag.parentElement.getBoundingClientRect();
+        const size = guideSize({ lengthMm: Math.round(width2), widthMm: Math.round(height2) }), tag = $5("selection-size"), wrap4 = tag.parentElement.getBoundingClientRect();
         tag.textContent = size;
         tag.hidden = false;
-        tag.style.left = Math.min(wrap3.width - 150, e.clientX - wrap3.left + 14) + "px";
-        tag.style.top = Math.max(4, e.clientY - wrap3.top - 30) + "px";
+        tag.style.left = Math.min(wrap4.width - 150, e.clientX - wrap4.left + 14) + "px";
+        tag.style.top = Math.max(4, e.clientY - wrap4.top - 30) + "px";
         $5("status").textContent = selectedIds.size + " pieces selected \xB7 box " + size;
         return;
       }
@@ -21967,10 +23175,10 @@ STL files in millimetres, full size.\r
       drag.moved = true;
       let moved2 = drag.originals.map((p) => ({ ...p, x: p.x + dx, y: p.y + dy })), snapped = null;
       if (snapEnabled && !e.shiftKey) {
-        const remaining = items2.filter((p) => !selectedIds.has(p.id)), open6 = F4.connections(moved2, defs2).open, targets = F4.connections(remaining, defs2).open;
+        const remaining = items2.filter((p) => !selectedIds.has(p.id)), open6 = F5.connections(moved2, defs2).open, targets = F5.connections(remaining, defs2).open;
         for (const candidate of moved2) {
           const allowed = open6.filter((p) => p.pieceId === candidate.id).map((p) => p.index);
-          const result = F4.snap(
+          const result = F5.snap(
             candidate,
             remaining,
             defs2,
@@ -21978,18 +23186,18 @@ STL files in millimetres, full size.\r
             allowed,
             targets
           );
-          if (result && (!snapped || result.score < snapped.score) && (result.kind === "side" || allowed.some((i) => F4.dist(F4.ports(result.pose, defs2)[i].position, result.target.position) < 0.15)))
+          if (result && (!snapped || result.score < snapped.score) && (result.kind === "side" || allowed.some((i) => F5.dist(F5.ports(result.pose, defs2)[i].position, result.target.position) < 0.15)))
             snapped = { ...result, original: candidate };
         }
       }
-      if (snapped) moved2 = F4.repositionGroup(moved2, snapped.original, snapped.pose);
+      if (snapped) moved2 = F5.repositionGroup(moved2, snapped.original, snapped.pose);
       replaceGroup(moved2);
       const movedIds = new Set(moved2.map((p) => p.id));
-      drag.targets ??= F4.connections(
+      drag.targets ??= F5.connections(
         items2.filter((p) => !movedIds.has(p.id)),
         defs2
       ).open;
-      renderDragFrame(snapped?.guide, [...drag.targets, ...F4.connections(moved2, defs2).open]);
+      renderDragFrame(snapped?.guide, [...drag.targets, ...F5.connections(moved2, defs2).open]);
       $5("status").textContent = snapped ? snapped.kind === "side" ? "Road sides aligned \xB7 release to place" : "Connector aligned \xB7 release to place" : "Moving selection \xB7 hold Shift to disable snapping";
     }
     function finishDrag(cancel2 = false) {
@@ -22134,11 +23342,11 @@ STL files in millimetres, full size.\r
         return "Change";
       }
       const was = new Map(x.items.map((p) => [p.id, p])), now = new Set(y.items.map((p) => p.id));
-      const pieces = (k) => `${k} ${k === 1 ? "piece" : "pieces"}`;
+      const pieces2 = (k) => `${k} ${k === 1 ? "piece" : "pieces"}`;
       const added = y.items.filter((p) => !was.has(p.id)).length, removed = x.items.filter((p) => !now.has(p.id)).length;
-      if (added && removed) return `Replaced ${pieces(removed)}`;
-      if (added) return `Added ${pieces(added)}`;
-      if (removed) return `Removed ${pieces(removed)}`;
+      if (added && removed) return `Replaced ${pieces2(removed)}`;
+      if (added) return `Added ${pieces2(added)}`;
+      if (removed) return `Removed ${pieces2(removed)}`;
       let mirrored = 0, turned2 = 0, moved2 = 0, changed2 = 0;
       for (const p of y.items) {
         const q = was.get(p.id);
@@ -22147,10 +23355,10 @@ STL files in millimetres, full size.\r
         else if (q.x !== p.x || q.y !== p.y) moved2++;
         else if (JSON.stringify(q) !== JSON.stringify(p)) changed2++;
       }
-      if (mirrored) return `Mirrored ${pieces(mirrored)}`;
-      if (turned2) return `Rotated ${pieces(turned2)}`;
-      if (moved2) return `Moved ${pieces(moved2)}`;
-      if (changed2) return `Changed ${pieces(changed2)}`;
+      if (mirrored) return `Mirrored ${pieces2(mirrored)}`;
+      if (turned2) return `Rotated ${pieces2(turned2)}`;
+      if (moved2) return `Moved ${pieces2(moved2)}`;
+      if (changed2) return `Changed ${pieces2(changed2)}`;
       if (x.title !== y.title) return "Renamed the track";
       return "Changed settings";
     }
@@ -22248,7 +23456,7 @@ STL files in millimetres, full size.\r
       view.y = cy - view.h / 2;
       updateView();
       if (!items2.length) return;
-      const b = F4.bounds(items2, defs2), visible = b[0] + b[2] > view.x && b[0] < view.x + view.w && b[1] + b[3] > view.y && b[1] < view.y + view.h, fits3 = b[0] >= view.x && b[1] >= view.y && b[0] + b[2] <= view.x + view.w && b[1] + b[3] <= view.y + view.h;
+      const b = F5.bounds(items2, defs2), visible = b[0] + b[2] > view.x && b[0] < view.x + view.w && b[1] + b[3] > view.y && b[1] < view.y + view.h, fits3 = b[0] >= view.x && b[1] >= view.y && b[0] + b[2] <= view.x + view.w && b[1] + b[3] <= view.y + view.h;
       if (!visible || firstLayout && !fits3) fit2();
     }).observe($5("canvas"));
     $5("save").onclick = save3;
@@ -22367,7 +23575,7 @@ STL files in millimetres, full size.\r
       "text/csv;charset=utf-8"
     );
     $5("custom").onclick = () => {
-      if ($5("pack").value === F4.Routed.ID || customLibrary.packs.some(
+      if ($5("pack").value === F5.Routed.ID || customLibrary.packs.some(
         (p) => p.id === $5("pack").value && p.pieces.length && p.pieces.every((d) => d.parameters.routed)
       )) {
         $5("routed-new-section").click();
@@ -22504,7 +23712,7 @@ STL files in millimetres, full size.\r
           updateInspector();
           return;
         }
-        modify((p) => p[k] = k === "angle" ? F4.wrap(v) : v);
+        modify((p) => p[k] = k === "angle" ? F5.wrap(v) : v);
       };
     for (const id2 of ["layout", "tune"])
       $5("tab-" + id2).onclick = () => {
@@ -22522,8 +23730,8 @@ STL files in millimetres, full size.\r
       $5("tab-" + id2).focus();
     });
     $5("preset").onchange = () => {
-      if (F4.presets[$5("preset").value]) {
-        profile = { ...F4.presets[$5("preset").value] };
+      if (F5.presets[$5("preset").value]) {
+        profile = { ...F5.presets[$5("preset").value] };
         updateSliders();
         if (playing) rebuildMotion();
         persist();
@@ -22588,13 +23796,13 @@ STL files in millimetres, full size.\r
         } catch {
           librarySource = null;
         }
-        const merged = F4.mergeDefinitions(saved.definitions, saved.pieces, defs2);
+        const merged = F5.mergeDefinitions(saved.definitions, saved.pieces, defs2);
         Object.assign(defs2, merged.definitions);
         items2 = merged.pieces;
-        planning = F4.Planning.validate(saved.workspace?.planning);
-        previewCar = F4.PreviewCar.settings(saved.workspace?.previewCar);
-        power = F4.Power.settings(saved.workspace?.power);
-        routedState = F4.Routed.workspace(saved.workspace?.routed);
+        planning = F5.Planning.validate(saved.workspace?.planning);
+        previewCar = F5.PreviewCar.settings(saved.workspace?.previewCar);
+        power = F5.Power.settings(saved.workspace?.power);
+        routedState = F5.Routed.workspace(saved.workspace?.routed);
         syncRoutedPack();
         spaceGuide = saved.workspace?.spaceGuide || null;
         title = saved.title;
@@ -22639,10 +23847,10 @@ STL files in millimetres, full size.\r
             }
             librarySource = null;
             integrationState = I.newState();
-            planning = F4.Planning.validate();
-            power = F4.Power.empty();
+            planning = F5.Planning.validate();
+            power = F5.Power.empty();
             spaceGuide = null;
-            routedState = F4.Routed.workspace();
+            routedState = F5.Routed.workspace();
             syncRoutedPack();
             items2 = [];
             setSelection([]);
@@ -22683,12 +23891,12 @@ STL files in millimetres, full size.\r
     let borderPlan = null;
     function previewBorders() {
       const roads = selection().filter((p) => ["straight", "curve"].includes(defOf(p).parameters.type)), side = $5("border-sides").value;
-      borderPlan = F4.planBorders(roads, items2, defs2, side === "both" ? ["inner", "outer"] : [side]);
-      const { clear, blocked: blocked2 } = F4.Overlaps.clearOf(items2, borderPlan.added, defs2, F4);
+      borderPlan = F5.planBorders(roads, items2, defs2, side === "both" ? ["inner", "outer"] : [side]);
+      const { clear, blocked: blocked2 } = F5.Overlaps.clearOf(items2, borderPlan.added, defs2, F5);
       borderPlan.added = clear;
       $5("borders-selection").textContent = roads.length + " selected road pieces";
       $5("border-side-help").textContent = borderPlan.sideMode === "circuit" ? "Inside and outside follow the connected circuit, including straights, bends and mirrored pieces." : "Open or unsupported circuits have no unique inside. Sides follow a connected bend; isolated straights use local right as inside and local left as outside. Use Both sides when unsure.";
-      $5("borders-summary").textContent = borderPlan.overflow ? `These borders would take the track past ${F4.MAX_PIECES} pieces. Select fewer road pieces.` : borderPlan.added.length + " border pieces will be added." + (borderPlan.duplicates ? " " + borderPlan.duplicates + " already placed sections skipped." : "") + (blocked2 ? ` ${blocked2} left out: there is other track in the way.` : "");
+      $5("borders-summary").textContent = borderPlan.overflow ? `These borders would take the track past ${F5.MAX_PIECES} pieces. Select fewer road pieces.` : borderPlan.added.length + " border pieces will be added." + (borderPlan.duplicates ? " " + borderPlan.duplicates + " already placed sections skipped." : "") + (blocked2 ? ` ${blocked2} left out: there is other track in the way.` : "");
       $5("borders-missing").replaceChildren();
       for (const missing2 of borderPlan.missing.slice(0, 10)) {
         const li = document.createElement("li");
@@ -22763,7 +23971,7 @@ STL files in millimetres, full size.\r
     function wbMark(p) {
       const mark2 = wbEl("span", "wb-mark");
       if (wbOwn(p)) mark2.textContent = "\u270E";
-      else if (p.id === F4.Routed.ID) mark2.textContent = "RW";
+      else if (p.id === F5.Routed.ID) mark2.textContent = "RW";
       else
         mark2.textContent = (p.name.replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/)[0] || "?").slice(0, 3).toUpperCase();
       let hash2 = 0;
@@ -22833,13 +24041,13 @@ STL files in millimetres, full size.\r
       host.replaceChildren(...packs2.map(tab), ...own.length ? [wbEl("span", "wb-pack-gap")] : [], ...own.map(tab));
       const on = host.querySelector('[aria-selected="true"]');
       if (on) {
-        const left = on.offsetLeft - host.offsetLeft, right = left + on.offsetWidth;
+        const left = on.offsetLeft - host.offsetLeft, right2 = left + on.offsetWidth;
         if (left < host.scrollLeft) host.scrollLeft = left - 8;
-        else if (right > host.scrollLeft + host.clientWidth) host.scrollLeft = right - host.clientWidth + 8;
+        else if (right2 > host.scrollLeft + host.clientWidth) host.scrollLeft = right2 - host.clientWidth + 8;
       }
     }
     function renderWbPackBar(p) {
-      const bar = $5("wb-pack-bar"), own = wbOwn(p), routed = p.id === F4.Routed.ID, shareable = p.pieces.some((d) => d.parameters), left = wbEl("div", "wb-pack-title"), actions = wbEl("div", "wb-pack-actions");
+      const bar = $5("wb-pack-bar"), own = wbOwn(p), routed = p.id === F5.Routed.ID, shareable = p.pieces.some((d) => d.parameters), left = wbEl("div", "wb-pack-title"), actions = wbEl("div", "wb-pack-actions");
       if (own) {
         const name2 = wbEl("input", "wb-pack-rename");
         name2.id = "wb-pack-name";
@@ -22988,7 +24196,7 @@ STL files in millimetres, full size.\r
         if (!own && target) customLibrary.activePackId = target.id;
         openCustom(d);
       });
-      const add4 = button("Add to the track", "btn primary wb-add", () => {
+      const add5 = button("Add to the track", "btn primary wb-add", () => {
         location.hash = "builder";
         routeSection();
         updateView();
@@ -23010,7 +24218,7 @@ STL files in millimetres, full size.\r
         });
         tools.append(remove5);
       }
-      ins.replaceChildren(head, facts2, stock2, note, tools, add4);
+      ins.replaceChildren(head, facts2, stock2, note, tools, add5);
     }
     function renderWorkbench() {
       if (wbEditing()) return;
@@ -23047,10 +24255,10 @@ STL files in millimetres, full size.\r
       if (document.body.dataset.section === "packs") renderWorkbench();
     }
     function askDeletePackPieces(ids2) {
-      const pack3 = activePack(), chosen = new Set(ids2), pieces = pack3.pieces.filter((d) => chosen.has(d.id));
-      if (!pieces.length || deletePackBusy) return;
-      deletePackPieces = { packId: pack3.id, ids: pieces.map((d) => d.id) };
-      $5("delete-pack-pieces-summary").textContent = pieces.length === 1 ? "Delete \u201C" + pieces[0].name + "\u201D from \u201C" + pack3.name + "\u201D?" : "Delete " + pieces.length + " pieces from \u201C" + pack3.name + "\u201D?";
+      const pack3 = activePack(), chosen = new Set(ids2), pieces2 = pack3.pieces.filter((d) => chosen.has(d.id));
+      if (!pieces2.length || deletePackBusy) return;
+      deletePackPieces = { packId: pack3.id, ids: pieces2.map((d) => d.id) };
+      $5("delete-pack-pieces-summary").textContent = pieces2.length === 1 ? "Delete \u201C" + pieces2[0].name + "\u201D from \u201C" + pack3.name + "\u201D?" : "Delete " + pieces2.length + " pieces from \u201C" + pack3.name + "\u201D?";
       $5("delete-pack-pieces-error").textContent = "";
       $5("delete-pack-pieces-dialog").showModal();
     }
@@ -23927,7 +25135,7 @@ STL files in millimetres, full size.\r
     }
     const shopMetres = (mm2) => (mm2 / 1e3).toFixed(2) + " m";
     function shopPdfPage(model) {
-      const wrap3 = shopEl("div", "shop-paper-wrap"), page3 = shopEl("div", "shop-paper " + shopView.orientation);
+      const wrap4 = shopEl("div", "shop-paper-wrap"), page3 = shopEl("div", "shop-paper " + shopView.orientation);
       page3.dataset.units = "raw";
       page3.append(
         shopEl("h3", "", model.title),
@@ -23957,9 +25165,9 @@ STL files in millimetres, full size.\r
       const foot = shopEl("div", "shop-paper-foot");
       foot.append(shopEl("span", "", "SlotForge Circuit"), shopEl("span", "", (/* @__PURE__ */ new Date()).toLocaleDateString()));
       page3.append(foot);
-      wrap3.append(page3, shopEl("p", "shop-caption", "Preview of the first page. The PDF has the same content."));
+      wrap4.append(page3, shopEl("p", "shop-caption", "Preview of the first page. The PDF has the same content."));
       $5("shop-meta").textContent = "A4 " + shopView.orientation + " \xB7 " + model.inventory.length + " kinds of parts";
-      return wrap3;
+      return wrap4;
     }
     function shopPicture(model) {
       const picture2 = I.picture(model.layout, {
@@ -23980,8 +25188,8 @@ STL files in millimetres, full size.\r
         shopTable(
           ["Piece", "Product code", "Pack", "Qty", "mm per piece"],
           model.inventory.map(({ d, count }) => {
-            const length2 = XM.pieceLength(d);
-            return [d.name, d.sku || "", d.pack, count, length2 == null ? "" : Number(length2).toFixed(1)];
+            const length3 = XM.pieceLength(d);
+            return [d.name, d.sku || "", d.pack, count, length3 == null ? "" : Number(length3).toFixed(1)];
           })
         )
       );
@@ -24033,16 +25241,16 @@ STL files in millimetres, full size.\r
     function shopPackPreview() {
       const p = shopPack();
       if (!p) return shopMessage("This pack is no longer available. Choose another on the left.");
-      const pieces = p.pieces.filter((d) => d.parameters), box2 = shopEl("div", "shop-sheet");
+      const pieces2 = p.pieces.filter((d) => d.parameters), box2 = shopEl("div", "shop-sheet");
       box2.append(
         shopTable(
           ["Piece", "Product code", "Type"],
-          pieces.map((d) => [d.name, d.sku || "", d.parameters.type])
+          pieces2.map((d) => [d.name, d.sku || "", d.parameters.type])
         )
       );
-      const excluded = p.pieces.length - pieces.length;
-      $5("shop-meta").textContent = pieces.length + (pieces.length === 1 ? " piece" : " pieces") + (excluded ? " \xB7 " + excluded + " items without dimensions are left out" : "");
-      return pieces.length ? box2 : shopMessage("This pack has no pieces to share yet.");
+      const excluded = p.pieces.length - pieces2.length;
+      $5("shop-meta").textContent = pieces2.length + (pieces2.length === 1 ? " piece" : " pieces") + (excluded ? " \xB7 " + excluded + " items without dimensions are left out" : "");
+      return pieces2.length ? box2 : shopMessage("This pack has no pieces to share yet.");
     }
     async function shopBackupPreview(stage) {
       const generation = exportSourceGeneration, box2 = shopEl("div", "shop-file"), list3 = shopEl("ul", "shop-file-list");
@@ -24075,7 +25283,7 @@ STL files in millimetres, full size.\r
       $5("shop-meta").textContent = "";
       stage.replaceChildren(box2);
     }
-    const solidsUI = init12({
+    const solidsUI = init13({
       message: say2,
       download: download2,
       redraw: () => {
@@ -24672,7 +25880,7 @@ STL files in millimetres, full size.\r
       try {
         if (customLibrary.packs.length >= 100) throw Error("The custom library supports up to 100 packs.");
         const p = {
-          id: "custom-pack-" + F4.uid(),
+          id: "custom-pack-" + F5.uid(),
           name: CP.name($5("new-pack-name").value),
           inLibrary: false,
           pieces: []
@@ -24907,15 +26115,15 @@ STL files in millimetres, full size.\r
       }
     };
     function syncRoutedPack() {
-      Object.assign(routedPack, F4.Routed.pack(routedState.settings));
+      Object.assign(routedPack, F5.Routed.pack(routedState.settings));
       populatePacks();
       catalogue();
     }
     if (items2.length && items2.every((p) => defOf(p).parameters.routed)) {
-      $5("pack").value = F4.Routed.ID;
+      $5("pack").value = F5.Routed.ID;
       catalogue();
     }
-    routedUI = init5({
+    routedUI = init6({
       get: () => ({
         items: items2,
         defs: defs2,
@@ -24929,7 +26137,7 @@ STL files in millimetres, full size.\r
       }),
       focus: focusIssue,
       message: say2,
-      choosePack: (id2 = F4.Routed.ID) => {
+      choosePack: (id2 = F5.Routed.ID) => {
         $5("pack").value = id2;
         $5("search").value = "";
         catalogue();
@@ -24951,14 +26159,14 @@ STL files in millimetres, full size.\r
         $5("guide-kind").value = "table";
       },
       add: (d, flip) => {
-        if (items2.length >= F4.MAX_PIECES) return false;
+        if (items2.length >= F5.MAX_PIECES) return false;
         defs2[d.id] = d;
-        return add3(d, flip);
+        return add4(d, flip);
       },
       commit: (next) => {
-        const ni = next.items || items2, nd = next.definitions || defs2, nr = F4.Routed.workspace(next.routed || routedState);
+        const ni = next.items || items2, nd = next.definitions || defs2, nr = F5.Routed.workspace(next.routed || routedState);
         assertLockedUnchanged(ni, nd);
-        F4.validateLayout({
+        F5.validateLayout({
           format: "slotforge.layout",
           version: 1,
           title,
@@ -24985,41 +26193,41 @@ STL files in millimetres, full size.\r
           librarySource = null;
           integrationState = I.newState();
           routedState = config;
-          planning = F4.Planning.validate();
-          power = F4.Power.empty();
+          planning = F5.Planning.validate();
+          power = F5.Power.empty();
           items2 = [];
           setSelection([]);
           syncRoutedPack();
           if (exampleTrack) {
-            const straight = F4.validateDefinition(
-              F4.Routed.definition(
+            const straight = F5.validateDefinition(
+              F5.Routed.definition(
                 config.settings,
-                exampleTrack === "flowing" ? { type: "routed-spline", controlPointsMm: F4.Routed.Spline.preset("s-bend", config.settings) } : { type: "straight", lengthMm: 1e3 },
-                "routed:" + F4.uid()
+                exampleTrack === "flowing" ? { type: "routed-spline", controlPointsMm: F5.Routed.Spline.preset("s-bend", config.settings) } : { type: "straight", lengthMm: 1e3 },
+                "routed:" + F5.uid()
               )
-            ), corner = F4.validateDefinition(
-              F4.Routed.definition(
+            ), corner = F5.validateDefinition(
+              F5.Routed.definition(
                 config.settings,
                 { type: "curve", slotRadiusMm: Math.max(300, config.settings.innerClearanceMm + 50), angleDeg: 90 },
-                "routed:" + F4.uid()
+                "routed:" + F5.uid()
               )
             );
             defs2[straight.id] = straight;
             defs2[corner.id] = corner;
             let last2;
             for (const d of [straight, corner, corner, straight, corner, corner]) {
-              let p = F4.pose(d);
-              if (last2) p = F4.join(p, d, 0, F4.ports(last2, defs2)[1]);
+              let p = F5.pose(d);
+              if (last2) p = F5.join(p, d, 0, F5.ports(last2, defs2)[1]);
               items2.push(p);
               last2 = p;
             }
           }
-          const b = F4.bounds(items2, defs2), lengthMm = exampleTrack ? Math.ceil(b[2] + 400 - 1e-6) : 3e3, widthMm = exampleTrack ? Math.ceil(b[3] + 400 - 1e-6) : 1600;
+          const b = F5.bounds(items2, defs2), lengthMm = exampleTrack ? Math.ceil(b[2] + 400 - 1e-6) : 3e3, widthMm = exampleTrack ? Math.ceil(b[3] + 400 - 1e-6) : 1600;
           spaceGuide = { x: 0, y: 0, lengthMm, widthMm, kind: "table", locked: true };
           if (exampleTrack) items2 = items2.map((p) => ({ ...p, x: p.x + 200 - b[0], y: p.y + 200 - b[1] }));
           title = exampleTrack === "flowing" ? "Flowing routed example" : exampleTrack ? "Routed wood example" : "My routed track";
           $5("track-name").value = title;
-          $5("pack").value = F4.Routed.ID;
+          $5("pack").value = F5.Routed.ID;
           catalogue();
           routedUI.fill();
           refresh();
@@ -25032,7 +26240,7 @@ STL files in millimetres, full size.\r
         });
       }
     });
-    freeformUI = init3({
+    freeformUI = init4({
       get: () => ({
         items: items2,
         defs: defs2,
@@ -25047,9 +26255,9 @@ STL files in millimetres, full size.\r
       start: (fn) => confirmReplace(fn),
       reference: (access) => designToolsUI.referenceFor(access),
       // made later in start-up, before any reference is asked for
-      apply: (model, settings7, table2, name2, source2, mark2, offset2 = [0, 0], newPlanning = planning) => {
+      apply: (model, settings7, table2, name2, source2, mark2, offset3 = [0, 0], newPlanning = planning) => {
         if (source2?.locked) throw Error("Unlock this circuit before applying edits.");
-        const d = F4.validateDefinition(F4.FreeForm.definition(model, settings7, "freeform:" + F4.uid(), name2)), p = source2 ? { ...source2, definitionId: d.id, x: offset2[0], y: offset2[1], angle: 0, flip: false } : { ...F4.pose(d), x: offset2[0], y: offset2[1] };
+        const d = F5.validateDefinition(F5.FreeForm.definition(model, settings7, "freeform:" + F5.uid(), name2)), p = source2 ? { ...source2, definitionId: d.id, x: offset3[0], y: offset3[1], angle: 0, flip: false } : { ...F5.pose(d), x: offset3[0], y: offset3[1] };
         checkpoint();
         stop();
         if (!source2) {
@@ -25058,19 +26266,19 @@ STL files in millimetres, full size.\r
         }
         defs2[d.id] = d;
         items2 = [p];
-        planning = F4.Planning.validate(newPlanning);
-        power = F4.Power.empty();
-        spaceGuide = F4.validateSpaceGuide(table2);
-        routedState = F4.Routed.workspace({ settings: d.parameters.routed });
+        planning = F5.Planning.validate(newPlanning);
+        power = F5.Power.empty();
+        spaceGuide = F5.validateSpaceGuide(table2);
+        routedState = F5.Routed.workspace({ settings: d.parameters.routed });
         title = name2;
         $5("track-name").value = title;
         setSelection([p.id]);
         if (mark2) {
-          const fraction2 = F4.FreeForm.fraction(d, mark2);
+          const fraction2 = F5.FreeForm.fraction(d, mark2);
           integrationState.startFinish = fraction2 === null ? null : { pieceId: p.id, fraction: fraction2 };
         } else if (source2 && integrationState.startFinish) integrationState.startFinish = null;
         syncRoutedPack();
-        $5("pack").value = F4.Routed.ID;
+        $5("pack").value = F5.Routed.ID;
         catalogue();
         refresh();
         location.hash = "builder";
@@ -25082,7 +26290,7 @@ STL files in millimetres, full size.\r
       }
     });
     if (location.hash === "#freeform") freeformUI.enter();
-    elevationUI = init8({
+    elevationUI = init9({
       get: () => ({ pieces: items2, defs: defs2, selected: selectedIds }),
       focus: focusIssue,
       apply: (e) => {
@@ -25108,10 +26316,10 @@ STL files in millimetres, full size.\r
       title2.textContent = "Convert routed sections to FreeForm";
       const note = document.createElement("p");
       note.textContent = converted.model.nodes.length + " editable anchors. Sampled fit deviation up to " + converted.maxErrorMm.toFixed(3) + " mm. Circular slots become cubic approximations. This replaces the sections with one tabletop drawing; Undo restores them. Set the timing line again after conversion.";
-      const picture2 = document.createElementNS(NS3, "svg"), b = converted.definition.geometry.boundsMm;
+      const picture2 = document.createElementNS(NS4, "svg"), b = converted.definition.geometry.boundsMm;
       picture2.classList.add("tool-preview");
       picture2.setAttribute("viewBox", [b[0] - 50, b[1] - 50, b[2] + 100, b[3] + 100].join(" "));
-      picture2.innerHTML = F4.FreeForm.draw(converted.definition);
+      picture2.innerHTML = F5.FreeForm.draw(converted.definition);
       const checks3 = document.createElement("p");
       checks3.textContent = converted.definition.geometry.issues.map((i) => i.message).join(" ");
       const cancel2 = document.createElement("button");
@@ -25127,12 +26335,12 @@ STL files in millimetres, full size.\r
           if (toolsToken() !== token) throw Error("The layout changed. Preview again.");
           checkpoint();
           stop();
-          const d = F4.validateDefinition({ ...converted.definition, id: "freeform:" + F4.uid(), name: titleText() });
+          const d = F5.validateDefinition({ ...converted.definition, id: "freeform:" + F5.uid(), name: titleText() });
           defs2[d.id] = d;
-          items2 = [F4.pose(d)];
+          items2 = [F5.pose(d)];
           integrationState.startFinish = null;
           integrationState.requiresLaneRemap = true;
-          routedState = F4.Routed.workspace({ settings: converted.profile });
+          routedState = F5.Routed.workspace({ settings: converted.profile });
           syncRoutedPack();
           setSelection([items2[0].id]);
           refresh();
@@ -25163,7 +26371,7 @@ STL files in millimetres, full size.\r
     function focusIssue(issue) {
       const chosen = items2.filter((p) => (issue.pieceIds || []).includes(p.id));
       if (chosen.length) setSelection(chosen.map((p) => p.id));
-      const b = chosen.length ? F4.bounds(chosen, defs2) : null;
+      const b = chosen.length ? F5.bounds(chosen, defs2) : null;
       if (issue.point) {
         view.w = 800;
         view.x = issue.point[0] - 400;
@@ -25179,7 +26387,7 @@ STL files in millimetres, full size.\r
     }
     function markPower(id2, role2) {
       checkpoint();
-      power = F4.Power.mark(power, id2, role2);
+      power = F5.Power.mark(power, id2, role2);
       refresh();
       say2(role2 === "base" ? "Power base set." : role2 === "tap" ? "Power tap added." : "Power mark removed.");
     }
@@ -25188,14 +26396,14 @@ STL files in millimetres, full size.\r
       download2(XM.filename(result.title) + ".pdf", result.bytes, "application/pdf");
       say2("PDF saved with the power test sheet: " + result.title);
     }
-    powerUI = init11({
+    powerUI = init12({
       power: () => power,
-      analysis: () => powerCheck || F4.Power.analyse(network2, items2, defs2, power),
+      analysis: () => powerCheck || F5.Power.analyse(network2, items2, defs2, power),
       selected: () => selectedIds.size === 1 ? current2()?.id || null : null,
       // Readings (quiet) don't change the check: save them and redraw only the panel.
       update: (next, message, quiet = false) => {
         checkpoint();
-        power = F4.Power.settings(next);
+        power = F5.Power.settings(next);
         if (quiet) {
           persist();
           setTimeout(() => powerUI.render());
@@ -25207,7 +26415,7 @@ STL files in millimetres, full size.\r
     });
     powerUI.render();
     renderPower();
-    designToolsUI = init10({
+    designToolsUI = init11({
       // get(true) is for drawing only: it skips the change token, which hashes the whole design.
       get: (drawing = false) => ({
         items: items2,
@@ -25231,7 +26439,7 @@ STL files in millimetres, full size.\r
         if (token && token !== toolsToken()) throw Error("The layout changed. Reopen this tool and preview again.");
         const ni = next.items || items2, nd = next.definitions || defs2;
         if (!next.allowLocks) assertLockedUnchanged(ni, nd);
-        const checked = F4.validateLayout({
+        const checked = F5.validateLayout({
           format: "slotforge.layout",
           version: 1,
           title,
@@ -25248,7 +26456,7 @@ STL files in millimetres, full size.\r
       }
     });
     designToolsUI.render();
-    cadUI = init7({ message: say2, download: download2 });
+    cadUI = init8({ message: say2, download: download2 });
     if (DS.error) say2(DS.error + " Existing files were retained.", true);
     else if (DS.disk && (localStorage.getItem(STORAGE2) || localStorage.getItem(CP.STORAGE)))
       say2("Previous browser saves are available. Open Storage to copy them to disk.");
@@ -25419,7 +26627,7 @@ STL files in millimetres, full size.\r
         binned = DL.hasBin() ? (await DL.bin()).length : 0;
       } catch {
       }
-      const own = ownPacks().length, pieces = customLibrary.packs.reduce((n3, p) => n3 + p.pieces.length, 0);
+      const own = ownPacks().length, pieces2 = customLibrary.packs.reduce((n3, p) => n3 + p.pieces.length, 0);
       let last2 = null;
       try {
         last2 = localStorage.getItem(LAST_BACKUP);
@@ -25430,7 +26638,7 @@ STL files in millimetres, full size.\r
       for (const [n3, word] of [
         [tracks, tracks === 1 ? "track" : "tracks"],
         [own, own === 1 ? "pack" : "packs"],
-        [pieces, pieces === 1 ? "own piece" : "own pieces"]
+        [pieces2, pieces2 === 1 ? "own piece" : "own pieces"]
       ]) {
         const part = sdEl("span", "sd-stat");
         part.append(sdEl("b", "", String(n3)), sdEl("span", "", word));
@@ -25592,7 +26800,7 @@ STL files in millimetres, full size.\r
       script2.onload = async () => {
         try {
           const engine3 = globalThis.SlotForgeGeometry;
-          F4.Overlaps.use(await engine3);
+          F5.Overlaps.use(await engine3);
           if (items2.length) refresh(false);
         } catch (e) {
           console.warn("Exact overlap checks are off:", e);
