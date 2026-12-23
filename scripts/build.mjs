@@ -26,12 +26,16 @@ const {apps, galleries, featureGroups, appDetails} = data;
 // ── Structure ────────────────────────────────────────────────────────────────
 // One order and one grouping everywhere (menu, homepage, footer): the groups the user chose for the menu.
 const GROUPS = [
- {id: 'race', label: 'Race & garage', line: 'Run race night and keep every car.', apps: ['Timing', 'Grid', 'Paddock']},
- {id: 'track', label: 'Track', line: 'Design the layout before you build it.', apps: ['Circuit']},
- {id: 'print', label: '3D printing', line: 'Print the track, the bodies and the chassis.', apps: ['Foundry', 'Anvil', 'Frame']},
- {id: 'analysis', label: 'Analysis', line: 'Learn what makes a car faster.', apps: ['Telemetry']},
- {id: 'paint', label: 'Paint & print', line: 'Give every car its look.', apps: ['Livery', 'Decals']}
+ {id: 'race', label: 'Race', line: 'What do you race? Pick the app for your track.', apps: ['Timing', 'Grid'], soon: ['Stage', 'Rally']},
+ {id: 'build', label: 'Build', line: 'Design the track and the cars, then print them.', apps: ['Circuit', 'Foundry', 'Anvil', 'Frame']},
+ {id: 'cars', label: 'Your cars', line: 'Keep them, tune them and give them their look.', apps: ['Paddock', 'Telemetry', 'Livery', 'Decals']}
 ];
+// PREVIEW: apps without a page yet. They show in the homepage row and the Apps menu, without a link.
+const SOON = {
+ Stage: {icon: 'icon.png', short: 'Run your drag strip, from the tree to the time slip.'},
+ Rally: {icon: 'icon.svg', short: 'Time every rally stage and follow the standings.'}
+};
+const RACE_TAGS = {Timing: 'Analogue', Grid: 'Digital', Stage: 'Drag', Rally: 'Rally'};
 const ORDER = GROUPS.flatMap(g => g.apps);
 // Search titles: what each app is, in the words people search with ("slot car", two words).
 const SEARCH_TITLE = {Timing: 'Free slot car lap timing & race software', Grid: 'Free race manager for digital slot cars', Paddock: 'Free slot car collection & garage app', Circuit: 'Free slot car track planner', Telemetry: 'Free slot car gearing & setup calculator', Livery: 'Free slot car livery & paint scheme designer', Decals: 'Free slot car decal sheet maker', Foundry: 'Design & 3D print slot car track', Anvil: 'Turn 3D models into printable slot car bodies', Frame: 'Design a 3D-printable slot car chassis'};
@@ -48,14 +52,6 @@ const appData = n => {const r = releases.apps[n];
 const HOME_DESCRIPTION = 'Ten free apps for slotcar racers and builders: lap timing and race management for analogue and digital tracks, track design, 3D-printed track, bodies and chassis, collections, setup analysis, liveries and decals.';
 const groupOf = name => GROUPS.find(g => g.apps.includes(name));
 // The homepage index puts Timing and Grid in the spotlight, two cards wide, and gives Paddock its own Garage label so every row of four is full.
-const ANALOGUE_GAUGE = '<svg class="tag-gauge" viewBox="0 0 40 24" width="40" height="24" aria-hidden="true"><path d="M4 22a16 16 0 0 1 32 0" fill="none"/><g class="tag-ticks"><line x1="4.0" y1="22.0" x2="7.5" y2="22.0"/><line x1="6.1" y1="14.0" x2="9.2" y2="15.8"/><line x1="12.0" y1="8.1" x2="13.8" y2="11.2"/><line x1="20.0" y1="6.0" x2="20.0" y2="9.5"/><line x1="28.0" y1="8.1" x2="26.2" y2="11.2"/><line x1="33.9" y1="14.0" x2="30.8" y2="15.8"/><line x1="36.0" y1="22.0" x2="32.5" y2="22.0"/></g><line class="tag-needle" x1="20" y1="22" x2="8.5" y2="13"/><circle cx="20" cy="22" r="2.4"/></svg>';
-const VS_BADGE = '<span class="vs" aria-hidden="true"><span class="vs-core"><svg class="vs-bolt" viewBox="0 0 22 24" width="64" height="70"><path d="M13.5 1 3 13.5h6.5L7.5 23 19 9.5h-6.5L13.5 1z"/></svg><b>VS</b></span></span>';
-const HOME_BLOCKS = [
- {id: 'race', label: 'Race night', line: 'Analogue or digital? Pick the app for your track.', apps: ['Timing', 'Grid'], wide: true, cover: {Grid: 'Start a race'}, tag: {Timing: ['Analogue', 'Every lane, every lap'], Grid: ['Digital', 'A full grid under control']}},
- {id: 'garage', label: 'Garage', line: 'Keep every car.', apps: ['Paddock']},
- ...['track', 'paint', 'print', 'analysis'].map(id => GROUPS.find(g => g.id === id))
-];
-if (HOME_BLOCKS.flatMap(b => b.apps).sort().join() !== [...ORDER].sort().join()) throw new Error('HOME_BLOCKS must list every app once');
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 const SITE = 'https://slotforge.github.io/';
@@ -91,7 +87,7 @@ const LOGO = p => `<span class="logo"><img class="theme-light" src="${p}assets/b
 let V = '';
 // ── Page shell: header with a grouped Apps menu, footer in the same order ──────
 function shell({name = 'home', p = './', page = '', title, description, content, image, headerCta, markdown, jsonld}) {
- const appsMenu = `<div class="apps-menu" id="apps-menu"><div class="apps-menu-inner">${GROUPS.map(g => `<div class="am-group"><p class="am-label">${esc(g.label)}</p><ul>${g.apps.map(n => `<li><a class="am-app" href="${p}${slug(n)}/"${name === n ? ' aria-current="page"' : ''}><img src="${icon(n, p)}" alt="" width="36" height="36"><span><strong>${n}</strong><small>${esc(apps[n].short)}</small></span></a></li>`).join('')}</ul></div>`).join('')}</div><div class="apps-menu-foot"><span>All ten apps are free, with every feature. Windows, macOS and Linux.</span><a href="${p}#apps">See them side by side ${svg(I.right, 16)}</a></div></div>`;
+ const appsMenu = `<div class="apps-menu" id="apps-menu"><div class="apps-menu-inner">${GROUPS.map(g => `<div class="am-group"><p class="am-label">${esc(g.label)}</p><ul>${g.apps.map(n => `<li><a class="am-app" href="${p}${slug(n)}/"${name === n ? ' aria-current="page"' : ''}><img src="${icon(n, p)}" alt="" width="36" height="36"><span><strong>${n}</strong><small>${esc(apps[n].short)}</small></span></a></li>`).join('')}${(g.soon || []).map(n => `<li><span class="am-app"><img src="${p}assets/apps/${slug(n)}/${SOON[n].icon}" alt="" width="36" height="36"><span><strong>${n}</strong><small>${esc(SOON[n].short)}</small></span></span></li>`).join('')}</ul></div>`).join('')}</div><div class="apps-menu-foot"><span>All twelve apps are free, with every feature. Windows, macOS and Linux.</span><a href="${p}#apps">See them side by side ${svg(I.right, 16)}</a></div></div>`;
  const cta = headerCta || `<a class="btn btn-outline btn-sm hide-phone" href="${p}circuit/online/app/index.html">Try Circuit! ${svg(I.out, 15)}</a>`;
  const isApp = ORDER.includes(name);
  const header = `<header class="site-header sf-header"><div class="wrap header-row"><a class="brand" href="${p}" aria-label="SlotForge home">${MARK}<span class="brand-rule" aria-hidden="true"></span>${LOGO(p)}</a>
@@ -111,8 +107,12 @@ function homepage() {
  const p = './';
  const hero = `<section class="hero"><img class="hero-photo" src="assets/restyle/${webp('src/restyle-assets', 'hero-track.jpg')}" alt="Two slotcars side by side through a curve on a home track" width="2000" height="1500" fetchpriority="high"><div class="hero-shade"></div><div class="wrap hero-body"><p class="kicker kicker-light">Free apps for slotcar racers &amp; builders</p><h1 class="display hero-title">${MARK.replace('class="t-mark"','class="t-mark hero-mark"').replace('viewBox="207.5 9 87.5 90" width="30" height="31"','viewBox="220.2 10.63 62.08 86.87" width="62" height="87"')}More from <em>every lap.</em></h1><p class="hero-lede">Lap timing and race management for your analogue or digital track, plus tools to design and 3D print the track, the bodies and the chassis, and to give every car its look.</p><div class="actions"><a class="btn btn-primary btn-lg" href="#apps">Find your app ${svg(I.down, 18)}</a><a class="btn btn-ghost btn-lg" href="circuit/online/app/index.html">Try Circuit in your browser ${svg(I.out, 18)}</a></div><ul class="hero-facts" aria-label="At a glance"><li>${svg(I.check, 18)}Free, every feature</li><li>${svg(I.user, 18)}No account needed</li><li>${svg(I.screen, 18)}Windows, macOS &amp; Linux</li></ul></div></section>`;
 
- const card = (n, cover, tag) => `<a class="app-card" href="${slug(n)}/"><span class="app-card-shot">${picture(n, galleries[n].find(x => x.label === cover) || galleries[n][0], p)}${tag ? `<span class="app-card-tag tag-${tag[0].toLowerCase()}"><span class="tag-word">${esc(tag[0])}</span><span class="tag-line">${tag[0] === 'Analogue' ? ANALOGUE_GAUGE : ''}${esc(tag[1])}</span></span>` : ''}</span><span class="app-card-body"><img class="app-icon" src="${icon(n, p)}" alt="" width="44" height="44"><span class="app-card-text"><span class="app-card-name">${n}</span><span class="app-card-short">${esc(apps[n].short)}</span></span><span class="app-card-go">${svg(I.right, 18)}</span></span></a>`;
- const index = `<section class="section" id="apps" aria-labelledby="apps-title"><div class="wrap"><div class="section-head"><p class="kicker">The apps</p><h2 class="display h2" id="apps-title">Ten apps. One workshop.</h2><p class="section-lede">Pick the one for the job you have in mind. They’re all free, and they work even better together.</p></div><div class="groups">${HOME_BLOCKS.map(g => `<div class="group group-${g.wide ? 'wide' : g.apps.length}" id="group-${g.id}"><div class="group-label"><h3>${esc(g.label)}</h3><p>${esc(g.line)}</p></div><div class="group-cards">${g.apps.map(n => card(n, g.cover?.[n], g.tag?.[n])).join('')}${g.wide ? VS_BADGE : ''}</div></div>`).join('')}</div></div></section>`;
+ const card = n => {
+  const soon = SOON[n], el = soon ? 'span' : 'a', tag = RACE_TAGS[n], src = soon ? `${p}assets/apps/${slug(n)}/${soon.icon}` : icon(n, p);
+  const shot = t => `<img class="theme-${t}" src="${p}assets/cards/${slug(n)}-${t}.webp" alt="" width="800" height="500" loading="lazy" decoding="async">`;
+  return `<${el} class="app-card"${soon ? '' : ` href="${slug(n)}/"`}><span class="app-card-shot">${shot('light')}${shot('dark')}${tag ? `<span class="app-card-tag tag-${tag.toLowerCase()}"><span class="tag-word">${tag}</span></span>` : ''}</span><span class="app-card-body"><img class="app-icon" src="${src}" alt="" width="44" height="44"><span class="app-card-text"><span class="app-card-name">${n}</span><span class="app-card-short">${esc((soon || apps[n]).short)}</span></span></span></${el}>`;
+ };
+ const index = `<section class="section" id="apps" aria-labelledby="apps-title"><div class="wrap"><div class="section-head"><p class="kicker">The apps</p><h2 class="display h2" id="apps-title">Twelve apps. One workshop.</h2><p class="section-lede">Pick the one for the job you have in mind. They’re all free, and they work even better together.</p></div><div class="groups">${GROUPS.map(g => `<div class="group" id="group-${g.id}"><div class="group-label"><h3>${esc(g.label)}</h3><p>${esc(g.line)}</p></div><div class="group-cards">${[...g.apps, ...(g.soon || [])].map(card).join('')}</div></div>`).join('')}</div></div></section>`;
 
  const spot = (n, pic, flip) => {
   const s = data.showcase.find(x => x.app === n);
