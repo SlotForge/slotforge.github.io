@@ -161,17 +161,39 @@ button{font:inherit;color:inherit}
 .app-card-shot{position:relative}
 .app-card-tag{position:absolute;inset:auto 0 0 0;display:flex;align-items:center;padding:40px 16px 10px;color:#fff;overflow:hidden}
 .tag-word{line-height:1;font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:1.875rem;letter-spacing:.01em;padding-right:.08em}
-.tag-analogue{background:linear-gradient(to bottom,transparent,rgb(58 16 8 / .7) 45%,rgb(40 10 4 / .95))}
-.tag-analogue .tag-word{background:linear-gradient(180deg,#fff 10%,#ffe0b0 55%,#e8913f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.tag-digital{background:repeating-linear-gradient(0deg,rgb(80 230 255 / .07) 0 1px,transparent 1px 3px),linear-gradient(to bottom,transparent,rgb(4 34 46 / .7) 45%,rgb(2 22 32 / .96))}
-.tag-digital .tag-word{font-family:var(--mono);font-style:normal;font-weight:700;font-size:1.5rem;line-height:1.25;letter-spacing:.12em;color:#8ff7ff;text-shadow:0 0 6px rgb(0 229 255 / .8),0 0 18px rgb(0 200 255 / .5)}
-/* drag: the last lights of the tree, amber amber green */
-.tag-drag{justify-content:space-between;background:linear-gradient(to bottom,transparent,rgb(10 12 16 / .75) 45%,rgb(6 8 11 / .97))}
+/* analogue: warm light, film grain and a needle that swings up when you point at the card */
+.tag-analogue{justify-content:space-between;padding-top:52px;background:linear-gradient(to bottom,transparent,rgb(74 22 8 / .68) 42%,rgb(40 10 4 / .96))}
+.tag-analogue::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");mix-blend-mode:overlay;opacity:.35;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 50%);mask-image:linear-gradient(to bottom,transparent,#000 50%);pointer-events:none}
+.tag-analogue>*{position:relative}
+.tag-gauge{flex:none;overflow:visible;color:#f3b06a}
+.tag-gauge path{stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tag-gauge .tag-ticks line{stroke:currentColor;stroke-width:1.5;stroke-linecap:round;opacity:.75}
+.tag-gauge .tag-needle{stroke:#fff;stroke-width:2.2;stroke-linecap:round;transform-origin:20px 22px;transition:transform .7s cubic-bezier(.3,1.6,.5,1)}
+.tag-gauge circle{fill:#fff}
+.app-card:hover .tag-gauge .tag-needle{transform:rotate(96deg)}
+.tag-analogue .tag-word{font-size:2rem;background:linear-gradient(180deg,#fff 10%,#ffe0b0 55%,#e8913f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px rgb(0 0 0 / .6))}
+/* digital: scanlines, a blinking cursor and an LED bar that fills */
+.tag-digital{justify-content:space-between;padding-top:52px;background:repeating-linear-gradient(0deg,rgb(80 230 255 / .1) 0 1px,transparent 1px 3px),linear-gradient(to bottom,transparent,rgb(4 34 46 / .7) 42%,rgb(2 22 32 / .97))}
+.tag-digital .tag-word{font-family:var(--mono);font-style:normal;font-weight:700;font-size:1.4rem;line-height:1.4;letter-spacing:.09em;color:#8ff7ff;text-shadow:0 0 6px rgb(0 229 255 / .95),0 0 22px rgb(0 200 255 / .65)}
+.tag-digital .tag-word::after{content:'_';animation:sf-blink 1s steps(1) infinite}
+.tag-digital::after{content:'';flex:none;width:44px;height:10px;background:repeating-linear-gradient(90deg,#33e6ff 0 5px,transparent 5px 8px) left/64% 100% no-repeat,repeating-linear-gradient(90deg,rgb(51 230 255 / .25) 0 5px,transparent 5px 8px);box-shadow:0 0 10px rgb(0 229 255 / .5);transition:background-size .35s ease-out}
+.app-card:hover .tag-digital::after{background-size:100% 100%,auto}
+.app-card:hover .tag-digital .tag-word{animation:sf-glitch .45s steps(2) 1}
+@keyframes sf-blink{50%{opacity:0}}
+@keyframes sf-glitch{0%{text-shadow:-3px 0 rgb(255 60 90 / .8),3px 0 rgb(0 229 255 / .9);transform:translateX(2px)}50%{text-shadow:3px 0 rgb(255 60 90 / .8),-3px 0 rgb(0 229 255 / .9);transform:translateX(-2px)}100%{transform:none}}
+/* drag: two strips of burnt rubber, and the last lights of the tree */
+.tag-drag{justify-content:space-between;padding-top:52px;background:url(cards/track-drag.svg) center bottom/cover no-repeat}
 .tag-drag::after{content:'';width:58px;height:14px;flex:none;background:radial-gradient(circle at 7px 7px,#ffb224 6px,transparent 7px),radial-gradient(circle at 29px 7px,#ffb224 6px,transparent 7px),radial-gradient(circle at 51px 7px,#30e070 6px,transparent 7px);filter:drop-shadow(0 0 5px rgb(48 224 112 / .6))}
-/* rally: road-book chevrons on dust */
-.tag-rally{justify-content:space-between;background:linear-gradient(to bottom,transparent,rgb(66 42 16 / .72) 45%,rgb(44 27 9 / .96))}
+/* rally: knobbly tyres through the dirt, and road-book chevrons */
+.tag-rally{justify-content:space-between;padding-top:52px;background:url(cards/track-rally.svg) center bottom/cover no-repeat,linear-gradient(to bottom,transparent,rgb(44 26 11 / .6) 45%,rgb(34 19 8 / .94))}
+.tag-drag .tag-word,.tag-rally .tag-word{text-shadow:0 2px 5px rgb(0 0 0 / .75)}
 .tag-rally .tag-word{color:#ffd84d}
 .tag-rally::after{content:'';width:54px;height:18px;flex:none;background:repeating-linear-gradient(90deg,#ffd84d 0 18px);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cpath d='M2 0h6l8 9-8 9H2l8-9z'/%3E%3C/svg%3E") repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cpath d='M2 0h6l8 9-8 9H2l8-9z'/%3E%3C/svg%3E") repeat-x}
+.app-card:hover .tag-rally::after{animation:sf-route .5s linear 2}
+@keyframes sf-route{to{-webkit-mask-position:18px 0;mask-position:18px 0}}
+.app-card:hover .tag-drag::after{animation:sf-tree 1s steps(1) 1}
+@keyframes sf-tree{0%{clip-path:inset(-8px 100% -8px -8px)}25%{clip-path:inset(-8px 40px -8px -8px)}50%{clip-path:inset(-8px 18px -8px -8px)}75%{clip-path:inset(-8px)}}
+@media (prefers-reduced-motion:reduce){.tag-digital .tag-word::after,.app-card:hover .tag-digital .tag-word,.app-card:hover .tag-rally::after,.app-card:hover .tag-drag::after{animation:none}.tag-gauge .tag-needle{transition:none}}
 .group-label{display:flex;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .group-label h3{font-family:var(--display);font-style:italic;font-weight:700;text-transform:uppercase;font-size:1.375rem;line-height:1;letter-spacing:-.005em;flex:none}
 .group-label p{color:var(--ink-3);font-size:.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

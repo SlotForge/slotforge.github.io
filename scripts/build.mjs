@@ -35,6 +35,7 @@ const SOON = {
  Stage: {icon: 'icon.png', short: 'Run your drag strip, from the tree to the time slip.'},
  Rally: {icon: 'icon.svg', short: 'Time every rally stage and follow the standings.'}
 };
+const ANALOGUE_GAUGE = '<svg class="tag-gauge" viewBox="0 0 40 24" width="40" height="24" aria-hidden="true"><path d="M4 22a16 16 0 0 1 32 0" fill="none"/><g class="tag-ticks"><line x1="4.0" y1="22.0" x2="7.5" y2="22.0"/><line x1="6.1" y1="14.0" x2="9.2" y2="15.8"/><line x1="12.0" y1="8.1" x2="13.8" y2="11.2"/><line x1="20.0" y1="6.0" x2="20.0" y2="9.5"/><line x1="28.0" y1="8.1" x2="26.2" y2="11.2"/><line x1="33.9" y1="14.0" x2="30.8" y2="15.8"/><line x1="36.0" y1="22.0" x2="32.5" y2="22.0"/></g><line class="tag-needle" x1="20" y1="22" x2="8.5" y2="13"/><circle cx="20" cy="22" r="2.4"/></svg>';
 const RACE_TAGS = {Timing: 'Analogue', Grid: 'Digital', Stage: 'Drag', Rally: 'Rally'};
 const ORDER = GROUPS.flatMap(g => g.apps);
 // Search titles: what each app is, in the words people search with ("slot car", two words).
@@ -110,7 +111,7 @@ function homepage() {
  const card = n => {
   const soon = SOON[n], el = soon ? 'span' : 'a', tag = RACE_TAGS[n], src = soon ? `${p}assets/apps/${slug(n)}/${soon.icon}` : icon(n, p);
   const shot = t => `<img class="theme-${t}" src="${p}assets/cards/${slug(n)}-${t}.webp" alt="" width="800" height="500" loading="lazy" decoding="async">`;
-  return `<${el} class="app-card"${soon ? '' : ` href="${slug(n)}/"`}><span class="app-card-shot">${shot('light')}${shot('dark')}${tag ? `<span class="app-card-tag tag-${tag.toLowerCase()}"><span class="tag-word">${tag}</span></span>` : ''}</span><span class="app-card-body"><img class="app-icon" src="${src}" alt="" width="44" height="44"><span class="app-card-text"><span class="app-card-name">${n}</span><span class="app-card-short">${esc((soon || apps[n]).short)}</span></span></span></${el}>`;
+  return `<${el} class="app-card"${soon ? '' : ` href="${slug(n)}/"`}><span class="app-card-shot">${shot('light')}${shot('dark')}${tag ? `<span class="app-card-tag tag-${tag.toLowerCase()}"><span class="tag-word">${tag}</span>${tag === 'Analogue' ? ANALOGUE_GAUGE : ''}</span>` : ''}</span><span class="app-card-body"><img class="app-icon" src="${src}" alt="" width="44" height="44"><span class="app-card-text"><span class="app-card-name">${n}</span><span class="app-card-short">${esc((soon || apps[n]).short)}</span></span></span></${el}>`;
  };
  const index = `<section class="section" id="apps" aria-labelledby="apps-title"><div class="wrap"><div class="section-head"><p class="kicker">The apps</p><h2 class="display h2" id="apps-title">Twelve apps. One workshop.</h2><p class="section-lede">Pick the one for the job you have in mind. They’re all free, and they work even better together.</p></div><div class="groups">${GROUPS.map(g => `<div class="group" id="group-${g.id}"><div class="group-label"><h3>${esc(g.label)}</h3><p>${esc(g.line)}</p></div><div class="group-cards">${[...g.apps, ...(g.soon || [])].map(card).join('')}</div></div>`).join('')}</div></div></section>`;
 
