@@ -23,6 +23,15 @@
     "Weather": "Plan when the rain comes and goes, see the forecast at a glance, and set what the wrong tyres cost.",
     "Widget Builder": "Build your own race-screen widgets from text, values and pictures, with a live preview of the race screen."
   },
+  "Stage": {
+    "The race": "The first quarter-final has just finished: the ladder and both ETs on the race screen, and the full time slip beside it.",
+    "Home": "Home before the next session: the next pair with their cars and best times, the record to beat, the pairs on deck and the dial-in board.",
+    "Ladder": "The eliminations of a club night, from the quarter-finals to the final, with every ET and margin of victory.",
+    "Time slips": "Every run of the event. Click one for its time slip; this pair ended in a holeshot win: the slower car won with the better light.",
+    "Results": "The event is over: the winner, the runner-up and the semi-finalists, with the new strip record, top speed and best reaction.",
+    "Statistics": "Reaction times, red lights and holeshots of every racer, car or strip.",
+    "Layout Editor": "Design your own race screen from 26 drag widgets. Try it plays a sample run on your layout."
+  },
   "Paddock": {
     "Showroom": "Your favourite cars, presented the way they deserve.",
     "Car collection": "Every car in one place, with photos, specifications and quick filters.",

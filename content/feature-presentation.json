@@ -147,6 +147,38 @@
       "intro": "Your club’s drivers, cars and races, kept together."
     }
   ],
+  "Stage": [
+    {
+      "label": "Tree & staging",
+      "icon": "timer",
+      "intro": "From prestage to green, the way your club starts a race."
+    },
+    {
+      "label": "Times & slips",
+      "icon": "gauge",
+      "intro": "Every split of every pass, on a slip to take home."
+    },
+    {
+      "label": "Formats & events",
+      "icon": "chart",
+      "intro": "From a few passes at home to a full club event."
+    },
+    {
+      "label": "Rules & logbook",
+      "icon": "layers",
+      "intro": "Your rules, and what every car did on your strip."
+    },
+    {
+      "label": "Screens & sound",
+      "icon": "screen",
+      "intro": "A race day that looks and sounds like one."
+    },
+    {
+      "label": "Hardware & extras",
+      "icon": "tools",
+      "intro": "Your own timing board, or none at all."
+    }
+  ],
   "Telemetry": [
     {
       "label": "Handling & balance",

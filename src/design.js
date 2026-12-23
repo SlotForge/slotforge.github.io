@@ -24,5 +24,6 @@
  }
  // Latest releases: four rows, the rest on request.
  const more = document.querySelector('.releases-more'), list = document.querySelector('.releases');
- if (more && list) more.addEventListener('click', () => {const open = list.classList.toggle('is-open'); more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'Show fewer' : 'Show all ten';});
+ const all = more && more.textContent;
+ if (more && list) more.addEventListener('click', () => {const open = list.classList.toggle('is-open'); more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'Show fewer' : all;});
 })();

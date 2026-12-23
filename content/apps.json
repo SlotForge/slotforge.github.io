@@ -70,6 +70,39 @@
       "light": "2026-12-14/live-race-light.png",
       "dark": "2026-12-14/live-race-dark.png"
     },
+    "Stage": {
+      "category": "DRAG RACE MANAGEMENT",
+      "summary": "Drag racing for slotcars: the Christmas tree, reaction times, ET and speed, time slips, and race days from the first test pass to the final.",
+      "short": "Run your drag strip, from the tree to the time slip.",
+      "sha": "c2ceea2f6ffdc2d887ba51d9be4ebbff6acc37b2",
+      "icon": "build/icon.png",
+      "features": [
+        [
+          "The tree and the time slip",
+          "Stage both cars, run a Pro or Full tree and get the reaction time, splits, ET and speed of every pass."
+        ],
+        [
+          "Race days, start to final",
+          "Qualifying, ladders of up to 32 cars, bracket and index races, match races and King of the Hill."
+        ],
+        [
+          "Your strip, your rules",
+          "What clubs disagree about is a setting. Start from one of seven rule profiles and change what your club does differently."
+        ]
+      ],
+      "highlightIcons": [
+        "timer",
+        "chart",
+        "tools"
+      ],
+      "highlightLabels": [
+        "TREE & TIMES",
+        "RACE DAYS",
+        "YOUR RULES"
+      ],
+      "light": "2026-12-23/race-light.png",
+      "dark": "2026-12-23/race-dark.png"
+    },
     "Paddock": {
       "category": "COLLECTION & WORKSHOP",
       "summary": "A home for your slotcar collection, photographs, parts, setups and maintenance.",
@@ -1016,6 +1049,57 @@
         "capturedAt": "2026-12-14",
         "light": "2026-12-14/widget-builder-light.png",
         "dark": "2026-12-14/widget-builder-dark.png"
+      }
+    ],
+    "Stage": [
+      {
+        "label": "The race",
+        "source": "provided",
+        "capturedAt": "2026-12-23",
+        "light": "2026-12-23/race-light.png",
+        "dark": "2026-12-23/race-dark.png"
+      },
+      {
+        "label": "Home",
+        "source": "provided",
+        "capturedAt": "2026-12-23",
+        "light": "2026-12-23/home-light.png",
+        "dark": "2026-12-23/home-dark.png"
+      },
+      {
+        "label": "Ladder",
+        "source": "provided",
+        "capturedAt": "2026-12-23",
+        "light": "2026-12-23/ladder-light.png",
+        "dark": "2026-12-23/ladder-dark.png"
+      },
+      {
+        "label": "Time slips",
+        "source": "provided",
+        "capturedAt": "2026-12-23",
+        "light": "2026-12-23/time-slips-light.png",
+        "dark": "2026-12-23/time-slips-dark.png"
+      },
+      {
+        "label": "Results",
+        "source": "provided",
+        "capturedAt": "2026-12-23",
+        "light": "2026-12-23/results-light.png",
+        "dark": "2026-12-23/results-dark.png"
+      },
+      {
+        "label": "Statistics",
+        "source": "provided",
+        "capturedAt": "2026-12-23",
+        "light": "2026-12-23/statistics-light.png",
+        "dark": "2026-12-23/statistics-dark.png"
+      },
+      {
+        "label": "Layout Editor",
+        "source": "provided",
+        "capturedAt": "2026-12-23",
+        "light": "2026-12-23/layout-editor-light.png",
+        "dark": "2026-12-23/layout-editor-dark.png"
       }
     ]
   },
@@ -2890,6 +2974,158 @@
           ]
         ]
       ]
+    ],
+    "Stage": [
+      [
+        "The tree and staging",
+        [
+          [
+            "Pro and Full tree",
+            "Set your own amber times, with prestage and stage lights, deep staging and a shot clock."
+          ],
+          [
+            "Start it your way",
+            "The race director starts the tree, or it starts by itself or after a countdown."
+          ],
+          [
+            "Handicap starts",
+            "For bracket and index racing: the slower car gets its green first."
+          ],
+          [
+            "Fouls by your rules",
+            "Red lights, overshooting and a car that isn’t ready follow your rule profile."
+          ]
+        ]
+      ],
+      [
+        "Times and time slips",
+        [
+          [
+            "Every split",
+            "Reaction time, 60 ft, 330 ft, 1/8 mile, 1000 ft, ET and speed, as far as your strip has the beams."
+          ],
+          [
+            "Real and scale speed",
+            "See both, with the margin of victory, the package and holeshot wins."
+          ],
+          [
+            "Print or keep the slip",
+            "Print a time slip, or save it as a PDF or a picture."
+          ],
+          [
+            "Every scale",
+            "Give the scale and distance of your strip, and Stage says where the beams go. Beam Check tells you which one doesn’t answer."
+          ]
+        ]
+      ],
+      [
+        "Race formats and events",
+        [
+          [
+            "Test & Tune",
+            "Free passes, for one car or two."
+          ],
+          [
+            "Qualifying & eliminations",
+            "Sessions set the order for a ladder of up to 32 cars, with byes and lane choice."
+          ],
+          [
+            "Bracket & index",
+            "Race against your own dial-in, or in classes against a fixed time."
+          ],
+          [
+            "Match race & King of the Hill",
+            "Two racers over a number of rounds, or the winner stays on the strip."
+          ],
+          [
+            "Events & series",
+            "Entries, check-in, qualifying, eliminations and results in one event. Join events into a series with points."
+          ],
+          [
+            "Record Book",
+            "Records per strip and class, with a backup rule."
+          ]
+        ]
+      ],
+      [
+        "Rules, logbook and advice",
+        [
+          [
+            "Seven rule profiles",
+            "A profile keeps a set of rules together: when the ET starts, red lights, breakouts, deslots, byes, lane choice and ties."
+          ],
+          [
+            "Every pass of every car",
+            "Consistency, lane advantage and head to head."
+          ],
+          [
+            "Tyres & conditions",
+            "Note tyre sets, tyre preparation, track and weather with each pass. They never change a time."
+          ],
+          [
+            "Dial-in advice",
+            "A suggestion for the next dial-in, from the car’s own passes."
+          ]
+        ]
+      ],
+      [
+        "Race screens and sound",
+        [
+          [
+            "Six ready-made race screens",
+            "Use them as they are, or copy one and make it yours."
+          ],
+          [
+            "Layout Editor",
+            "Place, move, resize and layer widgets for the main screen and a second display. Try it plays a sample run on your design."
+          ],
+          [
+            "Widget Builder",
+            "Build your own widgets for the race screens."
+          ],
+          [
+            "A voice for race day",
+            "It calls the pairs, red lights, winners and new records. Make audio sets with your own sounds and texts."
+          ],
+          [
+            "Phones, tablets & TV",
+            "Racers follow the race, look up their slips and send their dial-in by phone on your own network."
+          ],
+          [
+            "Race director’s tablet",
+            "Run the evening from a tablet, behind a password."
+          ]
+        ]
+      ],
+      [
+        "Timing hardware and extras",
+        [
+          [
+            "Build your own timing board",
+            "Stage comes with the sketch for an Arduino with beams, and every pin can be changed in the app."
+          ],
+          [
+            "Buttons at the strip",
+            "A stop button that cuts the lane power, a call button for each lane, next pair and swap lanes."
+          ],
+          [
+            "Race without hardware",
+            "Use the tree on the screen with two keys, type the times in, or let a judge call the finish."
+          ],
+          [
+            "Virtual strip",
+            "Two simulated cars, so you can try everything without a strip."
+          ],
+          [
+            "Content Packs & plugins",
+            "Share layouts, widgets, audio and picture sets, and add widgets, pages, tools or a timing driver."
+          ],
+          [
+            "Safety net",
+            "After a crash or a power cut, Home offers to continue the race."
+          ]
+        ]
+      ]
     ]
   },
   "appDetails": {
@@ -2915,6 +3151,12 @@
       "first": "Add drivers, cars and a track, pair the controllers, then choose a race setup. The virtual oXigen dongle or Control Unit lets you try it all without a track.",
       "storage": "Keep the app’s race data and settings backed up with its backup and export tools. Share layouts and sets on their own without exchanging the whole database.",
       "featureNote": "Car control (slowing the car itself) works with oXigen; on Carrera, Grid programs speed, brake and tank and drives the pace car. Grid has been tested with its virtual dongle and Control Unit and with recorded device data."
+    },
+    "Stage": {
+      "title": "Every thousandth counts.",
+      "first": "The setup guide on Home helps you add your strip, two racers, their cars and the timing. No strip yet? Choose the Virtual strip and race two simulated cars.",
+      "storage": "Everything stays on your computer. Make a complete backup under App Settings → Backups and storage before you update or move to another computer. Automatic backups go to Documents/SlotForge Stage backups.",
+      "featureNote": "Version 0.10 is a test version. It has been tested with simulated hardware; the timing board hasn’t been tried on a real strip yet. Test your wiring, and above all the stop button and the lane power, before you race with it."
     },
     "Telemetry": {
       "title": "Understand your next change.",
@@ -2962,6 +3204,11 @@
       "app": "Grid",
       "title": "Full grid. Full control.",
       "text": "Race management for digital tracks: Grid starts, slows and stops the cars, follows the pit lane and every deslot, with up to 20 cars on an oXigen track."
+    },
+    {
+      "app": "Stage",
+      "title": "Every thousandth counts.",
+      "text": "Drag racing for slotcars: run the tree, time every pass, print the slips and take your club from qualifying to the final."
     },
     {
       "app": "Paddock",
@@ -3052,6 +3299,30 @@
         ]
       ],
       "note": "Use individual exports for sharing designs. A complete backup is for moving or restoring an installation and includes its database and settings."
+    },
+    "Stage": {
+      "title": "Race screens worth passing on.",
+      "text": "Share your race screens, widgets, sounds and pictures with another racer or club.",
+      "formats": [
+        "Layouts & widgets",
+        "Audio & picture sets",
+        "Content Packs"
+      ],
+      "steps": [
+        [
+          "Choose your creations",
+          "In App Settings → Backups and storage, choose the designs you want to share."
+        ],
+        [
+          "Export and send",
+          "Export them, or make a Content Pack, and send the file to another Stage user."
+        ],
+        [
+          "Make it their own",
+          "They import the file and change it to suit their own strip."
+        ]
+      ],
+      "note": "A complete backup is for moving or restoring an installation: it includes your database and settings."
     },
     "Paddock": {
       "title": "A great car deserves to be shared.",

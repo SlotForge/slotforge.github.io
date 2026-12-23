@@ -20,5 +20,5 @@ for app, box in CROPS.items():
 if len(sys.argv) > 1:
     d = Path(sys.argv[1])
     for theme in ('light', 'dark'):
-        crop(d / 'stage-dark.png', (40, 312, 808), f'stage-{theme}.webp')  # Stage has no light screenshots yet
+        crop(d / 'stage-dark.png', (88, 625, 1290), f'stage-{theme}.webp')  # dark in both themes: Stage 0.10.0's Match race screen is hard to read in light
         crop(d / f'rally-{theme}.png', (655, 786, 670), f'rally-{theme}.webp')

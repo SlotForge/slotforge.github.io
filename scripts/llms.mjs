@@ -73,8 +73,8 @@ export function llmsFiles(s) {
  const intro = [
   '# SlotForge', '',
   `> ${s.description}`, '',
-  'SlotForge is a collection of ten free desktop apps for the slotcar hobby, made by a slotcar racer. Every app is free with every feature: no account, no sign-up and no ads. They run on Windows, macOS and Linux, and their source code is on GitHub. Downloads come straight from each app\'s official GitHub release.', '',
-  'Timing races analogue tracks and Grid races digital ones; both share one car library with Paddock, the collection manager. The other apps design the track, 3D print track, bodies and chassis, analyse setups and paint the cars. Each app page below has the full feature list, getting started, downloads and help.', ''
+  `SlotForge is a collection of ${s.count} free desktop apps for the slotcar hobby, made by a slotcar racer. Every app is free with every feature: no account, no sign-up and no ads. They run on Windows, macOS and Linux, and their source code is on GitHub. Downloads come straight from each app's official GitHub release.`, '',
+  'Timing races analogue tracks, Grid races digital ones and Stage runs drag strips; Timing and Grid share one car library with Paddock, the collection manager. The other apps design the track, 3D print track, bodies and chassis, analyse setups and paint the cars. Each app page below has the full feature list, getting started, downloads and help.', ''
  ];
  const appLinks = GROUPS.flatMap(g => [`### ${g.label}`, '', `${g.line}`, '', ...g.apps.map(n => `- [SlotForge ${n}](${md(n)}): ${apps[n].summary} Web page: ${page(n)}`), '']);
  const tools = [
