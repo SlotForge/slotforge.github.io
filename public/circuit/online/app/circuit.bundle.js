@@ -1139,6 +1139,16 @@
     const v = Math.max(0, Math.min(1, u));
     return [v ** 3 * (10 - 15 * v + 6 * v * v), 30 * v * v * (1 - v) ** 2, 60 * v * (1 - v) * (1 - 2 * v)];
   }
+  function steadyEase(u, r2) {
+    const v = Math.max(0, Math.min(1, u)), top = 1 / (1 - r2);
+    if (v > 0.5) {
+      const [e, e1, e2] = steadyEase(1 - v, r2);
+      return [1 - e, e1, -e2];
+    }
+    if (v >= r2) return [top * (v - r2 / 2), top, 0];
+    const w = v / r2;
+    return [top * r2 * (w ** 3 - w ** 4 / 2), top * w * w * (3 - 2 * w), top * 6 * w * (1 - w) / r2];
+  }
   function lengthOf(parts3) {
     return parts3.reduce((s, q) => s + (q.length === 1 ? q[0] : Math.abs(q[0] * rad2(q[1]))), 0);
   }
@@ -1163,7 +1173,7 @@
   function offsetAt(knots, t) {
     for (let i = 1; i < knots.length; i++)
       if (t <= knots[i][0] || i === knots.length - 1) {
-        const [t0, o0] = knots[i - 1], [t1, o1] = knots[i], span3 = t1 - t0, [e, e1, e2] = ease((t - t0) / span3);
+        const [t0, o0] = knots[i - 1], [t1, o1, steady] = knots[i], span3 = t1 - t0, [e, e1, e2] = steady ? steadyEase((t - t0) / span3, steady) : ease((t - t0) / span3);
         return [o0 + (o1 - o0) * e, (o1 - o0) * e1 / span3, (o1 - o0) * e2 / (span3 * span3)];
       }
     return [knots[0][1], 0, 0];
@@ -1297,6 +1307,34 @@
     const xs = points.map((q) => q[0]), ys = points.map((q) => q[1]), x = Math.min(...xs), y = Math.min(...ys);
     return [n(x), n(y), n(Math.max(...xs) - x), n(Math.max(...ys) - y)];
   }
+  function centreDashes(road) {
+    const total = lengthOf(road.parts), middle = (road.laneOffsetsMm[0] + road.laneOffsetsMm[1]) / 2, dash = 26, pitch = 46, count = Math.floor(total / pitch), first = (total - count * pitch + pitch - dash) / 2;
+    let d = "";
+    for (let i = 0; i < count; i++) {
+      const points = [];
+      let clear = true;
+      for (let j = 0; j <= 6; j++) {
+        const t = (first + i * pitch + dash * j / 6) / total;
+        points.push(
+          laneSample(
+            road,
+            [
+              [0, middle],
+              [1, middle]
+            ],
+            total,
+            t
+          ).point
+        );
+        for (const [from, to, t0, t1, steady] of road.changes) {
+          const o0 = road.laneOffsetsMm[from], o1 = road.laneOffsetsMm[to], u = (t - t0) / (t1 - t0);
+          if (Math.abs(o0 + (o1 - o0) * (steady ? steadyEase(u, steady) : ease(u))[0] - middle) < 10) clear = false;
+        }
+      }
+      if (clear) d += (d ? " " : "") + polyline2(points);
+    }
+    return d;
+  }
   function track(p) {
     const roads = p.roads, lanePaths = [], connectors = [], through = [];
     let outline3 = p.outline?.map((q) => q.slice());
@@ -1340,13 +1378,8 @@
       return { id: "branch-" + (i + 1), d: polyline2(path5.points), lengthMm: path5.lengthMm, laneIndex: spur.lane };
     });
     const alternates = roads.flatMap(
-      (road, r2) => (road.changes || []).map(([from, to, t0, t1]) => {
-        const o0 = road.laneOffsetsMm[from], o1 = road.laneOffsetsMm[to], segment = sampleLane(road, [
-          [0, o0],
-          [t0, o0],
-          [t1, o1],
-          [1, o1]
-        ]), first = roads.slice(0, r2).reduce((s, q) => s + q.laneOffsetsMm.length, 0), switching = segment.points.filter(
+      (road, r2) => (road.changes || []).map(([from, to, t0, t1, steady]) => {
+        const o0 = road.laneOffsetsMm[from], o1 = road.laneOffsetsMm[to], segment = sampleLane(road, [[0, o0], [t0, o0], steady ? [t1, o1, steady] : [t1, o1], [1, o1]]), first = roads.slice(0, r2).reduce((s, q) => s + q.laneOffsetsMm.length, 0), switching = segment.points.filter(
           (_, i) => segment.referenceFractions[i] >= t0 && segment.referenceFractions[i] <= t1
         );
         return {
@@ -1386,7 +1419,8 @@
       centrelineLengthMm: n(centreline),
       ...through.length > 1 ? { through } : {},
       ...branches?.length ? { branches } : {},
-      ...alternates.length ? { alternateLanePaths: alternates, previewRouting: "straight-through-only" } : {}
+      ...alternates.length ? { alternateLanePaths: alternates, previewRouting: "straight-through-only" } : {},
+      ...roads.length === 1 && roads[0].changes?.length && roads[0].laneOffsetsMm.length === 2 ? { centreDashSvgPath: centreDashes(roads[0]) } : {}
     };
   }
   function scenery(p) {
@@ -1678,7 +1712,7 @@
         }
         lanes(road.laneOffsetsMm, road.widthMm, road.laneRoutes, road.slotless === true);
         for (const c of road.changes || [])
-          if (!Array.isArray(c) || c.length !== 4 || ![c[0], c[1]].every((i) => Number.isInteger(i) && i >= 0 && i < road.laneOffsetsMm.length) || c[0] === c[1] || !(c[2] >= 0 && c[3] <= 1 && c[3] - c[2] > 0.01))
+          if (!Array.isArray(c) || c.length !== 4 && !(c.length === 5 && c[4] >= 0.05 && c[4] <= 0.5) || ![c[0], c[1]].every((i) => Number.isInteger(i) && i >= 0 && i < road.laneOffsetsMm.length) || c[0] === c[1] || !(c[2] >= 0 && c[3] <= 1 && c[3] - c[2] > 0.01))
             throw Error("Invalid lane change on a road");
       }
       for (const spur of p.spurs || [])
@@ -1874,6 +1908,8 @@
         const d = p.type === "straight" ? `M 0 ${y} H ${p.lengthMm}` : `M 0 ${-(p.innerRadiusMm + y)} A ${p.innerRadiusMm + y} ${p.innerRadiusMm + y} 0 0 1 ${pt(p.innerRadiusMm + y, p.angleDeg * Math.PI / 180)}`;
         body += path3(d, "none", "#e8e6e1", 2.5, 'stroke-dasharray="26 20"');
       }
+      if (g.centreDashSvgPath && !slotless && style.dashes !== false)
+        body += path3(g.centreDashSvgPath, "none", "#e8e6e1", 2.5);
     } else if (style.kerb !== false) {
       const k = Math.min(23, p.widthMm);
       if (p.type === "straight-border") {
@@ -4027,6 +4063,7 @@
   // app/plastic-lanes.ts
   var plastic_lanes_exports = {};
   __export(plastic_lanes_exports, {
+    NARROW_RAILS: () => NARROW_RAILS,
     geometry: () => geometry4,
     info: () => info,
     railWidth: () => railWidth,
@@ -4037,8 +4074,23 @@
     return !!p && ["straight", "curve"].includes(p.type) && !p.routed && !p.laneChange && !p.laneRoutes && !p.slotless && !p.endFamily && // No lane count at all compares false.
     (p.laneOffsetsMm?.length ?? p.laneCount) >= 2;
   }
+  var NARROW_RAILS = new Set(
+    [
+      "afx-racing",
+      "auto-world",
+      "aurora-afx",
+      "aurora-model-motoring",
+      "tyco-ho",
+      "life-like",
+      "marchon",
+      "micro-scalextric-classic",
+      "micro-scalextric-9v",
+      "faller-ams",
+      "carrera-160"
+    ].map((id2) => "slotforge." + id2)
+  );
   function railWidth(family) {
-    return family === "slotforge.afx-racing" ? 4 : family === "slotforge.carrera-go" ? 7 : family === "slotforge.fleischmann-auto-rallye" ? 11 : 8;
+    return NARROW_RAILS.has(family) ? 4 : family === "slotforge.carrera-go" ? 7 : family === "slotforge.fleischmann-auto-rallye" ? 11 : 8;
   }
   function info(p) {
     const offsets2 = resolve(p).laneOffsetsMm;
@@ -4580,8 +4632,11 @@
       heightMm: at3(settings2(p.elevation, d.parameters.routed?.boardThicknessMm || 10), c.along ?? i % 2)
     }));
   }
+  var SAME_CONNECTOR = { "slotforge.auto-world": "slotforge.afx-racing" };
+  var connectorOf = (family) => SAME_CONNECTOR[family || ""] || family;
   function compatible(a, b) {
-    if (a.family !== b.family || !(a.routed && b.routed) && Math.abs(a.width - b.width) >= 0.1) return false;
+    if (connectorOf(a.family) !== connectorOf(b.family) || !(a.routed && b.routed) && Math.abs(a.width - b.width) >= 0.1)
+      return false;
     if (a.lanes.length !== b.lanes.length) return false;
     const offsets2 = (p) => p.lanes.map((l) => dist2(l, p.position)).sort((x, y) => x - y), aa = offsets2(a), bb = offsets2(b);
     return aa.every((d, i) => Math.abs(d - bb[i]) < 0.1);
@@ -5747,7 +5802,9 @@
       const r2 = p.innerRadiusMm + p.widthMm / 2, line2 = p.type === "straight" ? `M 0 ${p.widthMm / 2} H ${p.lengthMm}` : `M 0 ${-r2} A ${r2} ${r2} 0 0 1 ${pt(r2, rad3(p.angleDeg))}`;
       body += path3(line2, "none", print ? "#888" : "#dadbd3", 2, 'stroke-dasharray="20 18"');
     }
-    const afx = d.family === "slotforge.afx-racing", go = d.family === "slotforge.carrera-go", fleischmann = d.family === "slotforge.fleischmann-auto-rallye";
+    if (g.centreDashSvgPath && d.family.includes("carrera"))
+      body += path3(g.centreDashSvgPath, "none", print ? "#888" : "#dadbd3", 2);
+    const afx = NARROW_RAILS.has(d.family), go = d.family === "slotforge.carrera-go", fleischmann = d.family === "slotforge.fleischmann-auto-rallye";
     for (const l of [
       ...g.lanePaths,
       ...(g.alternateLanePaths || []).map((route) => ({ d: route.switchSvgPath })),
@@ -5853,11 +5910,13 @@
     inventory: () => inventory,
     inventoryKey: () => inventoryKey,
     issues: () => issues5,
+    markOwned: () => markOwned,
     overlay: () => overlay,
     ramp: () => ramp,
     replace: () => replace,
     sample: () => sample,
-    shoppingCSV: () => shoppingCSV
+    shoppingCSV: () => shoppingCSV,
+    toBuy: () => toBuy
   });
 
   // app/car-envelope.ts
@@ -6825,6 +6884,24 @@
     });
   }
   var inventoryKey = (d) => d.sku ? d.family + "|sku:" + d.sku : d.id;
+  function toBuy(items2, defs2, owned = {}) {
+    return new Set(
+      inventory(
+        items2.filter((p) => !defs2[p.definitionId].parameters.routed),
+        defs2,
+        owned
+      ).flatMap((r2) => r2.pieceIds.slice(r2.owned))
+    );
+  }
+  function markOwned(group3, defs2, owned = {}) {
+    return Object.fromEntries(
+      inventory(
+        group3.filter((p) => !defs2[p.definitionId].parameters.routed),
+        defs2,
+        owned
+      ).filter((r2) => r2.missing).map((r2) => [r2.key, r2.used])
+    );
+  }
   function inventory(items2, defs2, owned = {}) {
     const map = /* @__PURE__ */ new Map();
     for (const p of items2) {
@@ -12114,7 +12191,7 @@
     reconcile: () => reconcile,
     travelPlan: () => travelPlan
   });
-  var VERSION = "0.12.0";
+  var VERSION = "0.13.1";
   var CONTRACT = "1.0.0-draft.2";
   var ROUTED_CONTRACT = "1.0.0-draft.3";
   var FLOWING_CONTRACT = "1.0.0-draft.4";
@@ -19194,6 +19271,8 @@ STL files in millimetres, full size.\r
       body: `<ul class="hg-list">
       <li>The <b>Parts</b> tab of the Track sheet compares what the track needs with what you own.</li>
       <li>Type a number under <b>Own</b>. It counts for every track.</li>
+      <li><b>I own these</b>, in the edit bar, counts the selected pieces as yours. It raises your numbers where needed and never lowers them.</li>
+      <li><b>Show to buy</b>, above the track, colours the pieces you still have to buy. Click it again to turn it off.</li>
       <li><b>Copy shopping list</b> or <b>Save as CSV</b> gives you the list to take along.</li>
       <li>In the <b>Parts list</b> panel, click a line to find those pieces on the track.</li>
     </ul>`
@@ -19408,6 +19487,7 @@ STL files in millimetres, full size.\r
       <li>Do the same for the other pieces you have.</li>
     </ol>
     <p>The piece list in the builder then shows how many you have left, and the <b>Parts</b> tab what you still need to buy.</p>
+    <p>Quicker: lay the track you have, select it all and choose <b>I own these</b> in the edit bar. Then <b>Show to buy</b>, above the track, colours every piece you add beyond them.</p>
     <p class="hg-tip"><b>Tip:</b> you do not have to copy a piece, or make a pack, to count it. Use the built-in pack as your inventory.</p>`
     },
     {
@@ -20477,7 +20557,7 @@ STL files in millimetres, full size.\r
       return all.find((x) => x.sku === d.sku && x.name === d.name) || all.find((x) => x.name === d.name) || null;
     });
     const TAB_NAMES = { "Digital pieces": "Digital" };
-    let laneColours = read4(storedJSON("slotforge.lane-colours.v1")), showLanes = localStorage.getItem("slotforge.show-lanes.v1") === "true", laneLayerKey = [];
+    let laneColours = read4(storedJSON("slotforge.lane-colours.v1")), showLanes = localStorage.getItem("slotforge.show-lanes.v1") === "true", showToBuy = localStorage.getItem("slotforge.show-to-buy.v1") === "true", laneLayerKey = [];
     let trackSheetTab = "overview", trackSheetDirty = true, catalogueTab = "Straights";
     let catalogueAll = false;
     try {
@@ -21164,6 +21244,33 @@ STL files in millimetres, full size.\r
         (r2, i) => `<path d="${path4(r2, (d) => F5.at(r2, d))}" fill="none" stroke="${of(laneColours, i)}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9" vector-effect="non-scaling-stroke"/>`
       ).join("") : "";
     }
+    function renderBuyLayer() {
+      const ids2 = showToBuy ? toBuy(items2, defs2, ownedPieces()) : /* @__PURE__ */ new Set(), button = $5("show-to-buy");
+      button.hidden = !items2.length;
+      button.setAttribute("aria-pressed", String(showToBuy));
+      button.textContent = showToBuy ? "To buy: " + ids2.size : "Show to buy";
+      $5("buy-layer").innerHTML = items2.filter((p) => ids2.has(p.id)).map(
+        (p) => `<path d="${defOf(p).geometry.outlineSvgPath}" transform="${transform2(p)}" class="to-buy${selectedIds.has(p.id) ? " selected" : ""}" vector-effect="non-scaling-stroke"/>`
+      ).join("");
+    }
+    function setShowToBuy(on) {
+      showToBuy = on;
+      try {
+        localStorage.setItem("slotforge.show-to-buy.v1", String(on));
+      } catch {
+      }
+      renderBuyLayer();
+    }
+    function ownSelection() {
+      const group3 = selection();
+      if (!group3.length) return;
+      const raise = Object.entries(markOwned(group3, defs2, ownedPieces()));
+      if (raise.length) setOwned(Object.fromEntries(raise));
+      setShowToBuy(true);
+      say2(
+        raise.length ? "Counted as yours. Pieces you still have to buy are coloured; change the numbers in Track sheet, Parts." : "You already own these."
+      );
+    }
     function setLaneColour(i, colour) {
       laneColours = set(laneColours, i, colour);
       try {
@@ -21179,6 +21286,7 @@ STL files in millimetres, full size.\r
     }
     function renderCanvas(guide = null) {
       updatePieceColours();
+      renderBuyLayer();
       renderLaneLayer();
       updatePiecesLeft();
       renderSnapGuide(guide);
@@ -21397,7 +21505,7 @@ STL files in millimetres, full size.\r
       $5("layer-order").disabled = !group3.length || group3.length === items2.length;
       $5("selection-empty").hidden = !!p;
       $5("selection").hidden = !p;
-      for (const id2 of ["rotate", "mirror", "duplicate", "delete"]) $5(id2).disabled = !p;
+      for (const id2 of ["rotate", "mirror", "duplicate", "own-selection", "delete"]) $5(id2).disabled = !p;
       if (p) {
         const d = defOf(p);
         $5("selection-name").textContent = d.name;
@@ -21638,7 +21746,7 @@ STL files in millimetres, full size.\r
           own.value = String(row2.owned);
           own.className = "ts-own";
           own.setAttribute("aria-label", "How many " + row2.name + " you own");
-          own.onchange = () => setOwned(row2.key, Number(own.value));
+          own.onchange = () => setOwned({ [row2.key]: Number(own.value) });
           state2.className = row2.missing ? "ts-buy" : "ts-have";
           state2.textContent = row2.missing ? "buy " + row2.missing : "\u2713";
           line2.append(name2, need, own, state2);
@@ -21656,16 +21764,18 @@ STL files in millimetres, full size.\r
     function ownedPieces() {
       return { ...planning.owned || {}, ...customLibrary.stock || {} };
     }
-    function setOwned(key, count) {
-      customLibrary = CP.setStock(customLibrary, key, count);
-      if (planning.owned && key in planning.owned) {
+    function setOwned(counts) {
+      const keys2 = Object.keys(counts);
+      for (const key of keys2) customLibrary = CP.setStock(customLibrary, key, counts[key]);
+      if (planning.owned && keys2.some((key) => key in planning.owned)) {
         const owned = { ...planning.owned };
-        delete owned[key];
+        for (const key of keys2) delete owned[key];
         planning = F5.Planning.validate({ ...planning, owned });
         persist();
       }
       persistCustom();
       renderTrackSheet();
+      renderBuyLayer();
     }
     function renderPackCard() {
       const p = allPacks().find((x) => x.id === $5("pack").value) || packs2[0];
@@ -21684,9 +21794,13 @@ STL files in millimetres, full size.\r
       $5("pack-card").setAttribute("aria-label", "Track pack: " + p.name + ". Choose another pack");
       const menu = $5("pack-menu");
       menu.replaceChildren();
+      const scaleOf = (q) => q.trackSystem === "routed" ? "Routed" : /1:(24|32)/.test(q.modelScale || "1:32") ? "1:32 and 1:24" : /1:(4\d|50)/.test(q.modelScale) ? "1:40 to 1:50" : "1:60 and smaller";
       for (const [label, list3] of [
-        ["Built-in", packs2],
-        ["Your packs", ownPacks()]
+        ["Your packs", ownPacks()],
+        ...["Routed", "1:32 and 1:24", "1:40 to 1:50", "1:60 and smaller"].map((group3) => [
+          group3,
+          packs2.filter((q) => scaleOf(q) === group3)
+        ])
       ]) {
         if (!list3.length) continue;
         const heading = document.createElement("p");
@@ -21836,7 +21950,7 @@ STL files in millimetres, full size.\r
       const text2 = [
         p.modelScale ? "Model scale " + p.modelScale : "",
         p.trackSystem === "slotless" ? "Slotless \xB7 cars follow the middle of the road" : nominal ? "Physical sizes in mm \xB7 nominal geometry" : "",
-        p.id === "slotforge.fleischmann-auto-rallye" ? "90 mm slot spacing assumed" : p.id === "slotforge.polistil" ? "Curve radii and 87.5 mm slot spacing estimated" : p.id === "slotforge.afx-racing" ? "Modern Tomy connectors" : ""
+        p.remark || ""
       ].filter(Boolean).join(" \xB7 ");
       $5("pack-info").textContent = text2;
       $5("pack-info").title = p.planningNote || "";
@@ -23427,6 +23541,8 @@ STL files in millimetres, full size.\r
     $5("rotate").onclick = (e) => rotate(e.shiftKey ? -1 : 1);
     $5("mirror").onclick = mirror;
     $5("duplicate").onclick = duplicate;
+    $5("own-selection").onclick = ownSelection;
+    $5("show-to-buy").onclick = () => setShowToBuy(!showToBuy);
     $5("delete").onclick = remove4;
     $5("snap").onclick = () => {
       snapEnabled = !snapEnabled;
@@ -23973,7 +24089,7 @@ STL files in millimetres, full size.\r
       if (wbOwn(p)) mark2.textContent = "\u270E";
       else if (p.id === F5.Routed.ID) mark2.textContent = "RW";
       else
-        mark2.textContent = (p.name.replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/)[0] || "?").slice(0, 3).toUpperCase();
+        mark2.textContent = (p.name.normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/)[0] || "?").slice(0, 3).toUpperCase();
       let hash2 = 0;
       for (const c of p.id) hash2 = hash2 * 31 + c.charCodeAt(0) >>> 0;
       mark2.style.setProperty("--wb-hue", String(hash2 % 360));
@@ -24175,7 +24291,7 @@ STL files in millimetres, full size.\r
       count.value = String(ownedPieces()[stockKey] || 0);
       count.setAttribute("aria-label", "How many " + d.name + " you own");
       count.onchange = () => {
-        setOwned(stockKey, Number(count.value));
+        setOwned({ [stockKey]: Number(count.value) });
         document.getElementById("wb-stock-count")?.focus({ preventScroll: true });
       };
       stock2.append(wbEl("span", "", "You own"), count, wbEl("small", "", "Every track\u2019s parts list counts these."));
@@ -26429,7 +26545,7 @@ STL files in millimetres, full size.\r
       }),
       world,
       owned: ownedPieces,
-      setOwned,
+      setOwned: (key, count) => setOwned({ [key]: count }),
       focus: focusIssue,
       message: say2,
       render: renderCanvas,
