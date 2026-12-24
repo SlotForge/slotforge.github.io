@@ -179,6 +179,38 @@
       "intro": "Your own timing board, or none at all."
     }
   ],
+  "Rally": [
+    {
+      "label": "Stages",
+      "icon": "timer",
+      "intro": "Time every stage of the hall from one screen."
+    },
+    {
+      "label": "Rally planning",
+      "icon": "layers",
+      "intro": "Who drives where and when, ready before the first start."
+    },
+    {
+      "label": "Results",
+      "icon": "chart",
+      "intro": "Standings during the rally, records and championships after it."
+    },
+    {
+      "label": "Rules & game",
+      "icon": "gauge",
+      "intro": "The way your club does it, with strategy if you want it."
+    },
+    {
+      "label": "Practice & screens",
+      "icon": "screen",
+      "intro": "Run on your own, or show the rally to the whole hall."
+    },
+    {
+      "label": "Hardware & extras",
+      "icon": "tools",
+      "intro": "Your own timing board, or none at all."
+    }
+  ],
   "Telemetry": [
     {
       "label": "Handling & balance",

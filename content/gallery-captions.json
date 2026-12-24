@@ -32,6 +32,15 @@
     "Statistics": "Reaction times, red lights and holeshots of every racer, car or strip.",
     "Layout Editor": "Design your own race screen from 26 drag widgets. Try it plays a sample run on your layout."
   },
+  "Rally": {
+    "Hall Control": "Slot 4 of a club night: one car is on its third lap, the lights count down for the next, and every group knows its stage.",
+    "Home": "Home during the rally: every stage with its driver, the time so far, the record and who is next.",
+    "Standings": "The standings after three stages, overall, per class or per group. The lowest total wins.",
+    "Stage matrix": "Every car on every stage, with the fastest times marked and the runs that are still going on.",
+    "Championship": "Round 3 of a winter series: the best four of five rounds count, with bonus points for the power stage.",
+    "Record Book": "The fastest time of every class on every stage, with who drove it, in which car and when.",
+    "Layout Editor": "Design your own hall screen from 48 rally widgets. Try it plays a sample rally on your layout."
+  },
   "Paddock": {
     "Showroom": "Your favourite cars, presented the way they deserve.",
     "Car collection": "Every car in one place, with photos, specifications and quick filters.",

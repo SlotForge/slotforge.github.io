@@ -103,6 +103,39 @@
       "light": "2026-12-23/race-light.png",
       "dark": "2026-12-23/race-dark.png"
     },
+    "Rally": {
+      "category": "RALLY MANAGEMENT",
+      "summary": "Slotcar rally against the clock: time up to five stages at once, and run a rally from check-in to prize giving.",
+      "short": "Time your rally stages and run the whole club night.",
+      "sha": "759faed9e76bdb7f90310c86babc7f819dfa4c77",
+      "icon": "build/icon.png",
+      "features": [
+        [
+          "Every stage on one screen",
+          "Hall Control shows up to five stages side by side. Call a car, let the lights start it and accept its time."
+        ],
+        [
+          "From entry list to prize giving",
+          "Check-in, classes, groups that rotate around the stages, live standings, side awards and championships."
+        ],
+        [
+          "Your rally, your rules",
+          "Jump starts, max times, re-runs, late cars and points: a rulebook keeps the way your club does it."
+        ]
+      ],
+      "highlightIcons": [
+        "timer",
+        "chart",
+        "tools"
+      ],
+      "highlightLabels": [
+        "HALL CONTROL",
+        "RALLY NIGHTS",
+        "YOUR RULES"
+      ],
+      "light": "2026-12-24/hall-light.png",
+      "dark": "2026-12-24/hall-dark.png"
+    },
     "Paddock": {
       "category": "COLLECTION & WORKSHOP",
       "summary": "A home for your slotcar collection, photographs, parts, setups and maintenance.",
@@ -1100,6 +1133,57 @@
         "capturedAt": "2026-12-23",
         "light": "2026-12-23/layout-editor-light.png",
         "dark": "2026-12-23/layout-editor-dark.png"
+      }
+    ],
+    "Rally": [
+      {
+        "label": "Hall Control",
+        "source": "provided",
+        "capturedAt": "2026-12-24",
+        "light": "2026-12-24/hall-light.png",
+        "dark": "2026-12-24/hall-dark.png"
+      },
+      {
+        "label": "Home",
+        "source": "provided",
+        "capturedAt": "2026-12-24",
+        "light": "2026-12-24/home-light.png",
+        "dark": "2026-12-24/home-dark.png"
+      },
+      {
+        "label": "Standings",
+        "source": "provided",
+        "capturedAt": "2026-12-24",
+        "light": "2026-12-24/standings-light.png",
+        "dark": "2026-12-24/standings-dark.png"
+      },
+      {
+        "label": "Stage matrix",
+        "source": "provided",
+        "capturedAt": "2026-12-24",
+        "light": "2026-12-24/matrix-light.png",
+        "dark": "2026-12-24/matrix-dark.png"
+      },
+      {
+        "label": "Championship",
+        "source": "provided",
+        "capturedAt": "2026-12-24",
+        "light": "2026-12-24/championship-light.png",
+        "dark": "2026-12-24/championship-dark.png"
+      },
+      {
+        "label": "Record Book",
+        "source": "provided",
+        "capturedAt": "2026-12-24",
+        "light": "2026-12-24/records-light.png",
+        "dark": "2026-12-24/records-dark.png"
+      },
+      {
+        "label": "Layout Editor",
+        "source": "provided",
+        "capturedAt": "2026-12-24",
+        "light": "2026-12-24/layout-editor-light.png",
+        "dark": "2026-12-24/layout-editor-dark.png"
       }
     ]
   },
@@ -3126,6 +3210,146 @@
           ]
         ]
       ]
+    ],
+    "Rally": [
+      [
+        "The stages",
+        [
+          [
+            "Up to five stages at once",
+            "Every stage has its own keys, start lights, power and state, side by side in Hall Control."
+          ],
+          [
+            "Every kind of stage",
+            "Lap loops, point-to-point stages such as a hillclimb, two-lane crossovers and long loops."
+          ],
+          [
+            "Splits, starts and max time",
+            "Give each stage its own splits, standing or flying start, surface and max time."
+          ],
+          [
+            "Hall stop",
+            "One shortcut stops the whole hall and switches every stage off."
+          ]
+        ]
+      ],
+      [
+        "Plan a rally",
+        [
+          [
+            "Entries and classes",
+            "One driver can enter several cars. Classes follow your own limits, such as year or axle width."
+          ],
+          [
+            "Check-in and scrutineering",
+            "See who is there and which cars have passed, before the first start."
+          ],
+          [
+            "Groups that rotate",
+            "Every group gets a time slot on each stage, with marshals. Rally makes the rotation."
+          ],
+          [
+            "Papers for the wall",
+            "Print the plan for the wall, the marshals and every stage."
+          ]
+        ]
+      ],
+      [
+        "Results and championships",
+        [
+          [
+            "Live standings",
+            "Overall, per class and per group, with a stage matrix and the gap to the car in front."
+          ],
+          [
+            "Corrections with a reason",
+            "Every correction stays visible, and a final check comes before the results are official."
+          ],
+          [
+            "Championships",
+            "Join rallies into a season, with your own points and a power stage."
+          ],
+          [
+            "Record Book",
+            "The best time per stage and class, with the driver, the car and the date."
+          ],
+          [
+            "Share the result",
+            "Save a PDF report, a web page in one file, tables and pictures."
+          ]
+        ]
+      ],
+      [
+        "Rules and game systems",
+        [
+          [
+            "Rulebooks",
+            "A rulebook keeps a set of rules together. Copy one and change what your club does differently."
+          ],
+          [
+            "Side awards",
+            "Best junior, most stage wins or your own award."
+          ],
+          [
+            "Fuel, tyres and weather",
+            "Add strategy when you want it, with damage and service too. They’re off until you switch them on."
+          ],
+          [
+            "Service by phone",
+            "Racers can choose their service on their own phone."
+          ]
+        ]
+      ],
+      [
+        "Practice and screens",
+        [
+          [
+            "Practice",
+            "Drive against your own best time, or against a stage file from somebody else."
+          ],
+          [
+            "Nine ready-made layouts",
+            "For the race director, the hall TV, the stage clock, the standings and the podium."
+          ],
+          [
+            "Layout Editor & Widget Builder",
+            "Place, move and layer the widgets, or build your own. Try it plays a sample rally on your design."
+          ],
+          [
+            "A voice for the rally",
+            "It calls the cars to the line, the times, the leaders and the winners. Switch, rewrite or record all 79 calls."
+          ],
+          [
+            "Phones, tablets & TV",
+            "Racers follow the rally by phone on your own network, and the race director can work from a tablet."
+          ]
+        ]
+      ],
+      [
+        "Timing hardware and extras",
+        [
+          [
+            "Build your own timing board",
+            "Rally comes with the sketch for an Arduino: beams, splits, start lights, stage power and a marshal button."
+          ],
+          [
+            "Time it with the keyboard",
+            "Every kind of stage works by hand, and the keys are the backup when a sensor fails."
+          ],
+          [
+            "Virtual hall",
+            "Simulated cars drive the demo rally, so you can try a whole evening without a track."
+          ],
+          [
+            "Content Packs & plugins",
+            "Share layouts, widgets, audio and picture sets, and add widgets, pages, tools or rules."
+          ],
+          [
+            "Safety net",
+            "After a crash or a power cut, Home offers to resume the rally."
+          ]
+        ]
+      ]
     ]
   },
   "appDetails": {
@@ -3157,6 +3381,12 @@
       "first": "The setup guide on Home helps you add your strip, two racers, their cars and the timing. No strip yet? Choose the Virtual strip and race two simulated cars.",
       "storage": "Everything stays on your computer. Make a complete backup under App Settings → Backups and storage before you update or move to another computer. Automatic backups go to Documents/SlotForge Stage backups.",
       "featureNote": "Version 0.10 is a test version. It has been tested with simulated hardware; the timing board hasn’t been tried on a real strip yet. Test your wiring, and above all the stop button and the lane power, before you race with it."
+    },
+    "Rally": {
+      "title": "Every stage counts.",
+      "first": "The setup guide helps you add your stages, drivers, cars and timing. Want to look around first? Start the Demo rally: a whole club night, without any hardware.",
+      "storage": "Everything stays on your computer. Make a complete backup under App Settings → Backups and storage before you update or move to another computer. Automatic backups go to Documents/SlotForge Rally backups.",
+      "featureNote": "Version 0.1 is the first public version. It has been tested with simulated cars and hardware; no real timing board has been connected to it yet. Test your wiring, and above all the hall stop and the stage power, before you drive a rally with it."
     },
     "Telemetry": {
       "title": "Understand your next change.",
@@ -3209,6 +3439,11 @@
       "app": "Stage",
       "title": "Every thousandth counts.",
       "text": "Drag racing for slotcars: run the tree, time every pass, print the slips and take your club from qualifying to the final."
+    },
+    {
+      "app": "Rally",
+      "title": "Every stage counts.",
+      "text": "Slotcar rally against the clock: run several stages at once and take your club from check-in to prize giving."
     },
     {
       "app": "Paddock",
@@ -3320,6 +3555,30 @@
         [
           "Make it their own",
           "They import the file and change it to suit their own strip."
+        ]
+      ],
+      "note": "A complete backup is for moving or restoring an installation: it includes your database and settings."
+    },
+    "Rally": {
+      "title": "Rally screens worth passing on.",
+      "text": "Share your rally screens, widgets, sounds and pictures with another racer or club.",
+      "formats": [
+        "Layouts & widgets",
+        "Audio & picture sets",
+        "Content Packs"
+      ],
+      "steps": [
+        [
+          "Choose your creations",
+          "In App Settings → Backups and storage, choose the designs you want to share."
+        ],
+        [
+          "Export and send",
+          "Export them, or make a Content Pack, and send the file to another Rally user."
+        ],
+        [
+          "Make it their own",
+          "They import the file and change it to suit their own rally."
         ]
       ],
       "note": "A complete backup is for moving or restoring an installation: it includes your database and settings."

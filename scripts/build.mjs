@@ -26,32 +26,30 @@ const {apps, galleries, featureGroups, appDetails} = data;
 // ── Structure ────────────────────────────────────────────────────────────────
 // One order and one grouping everywhere (menu, homepage, footer): the groups the user chose for the menu.
 const GROUPS = [
- {id: 'race', label: 'Race', line: 'What do you race? Pick the app for your track.', apps: ['Timing', 'Grid', 'Stage'], soon: ['Rally']},
+ {id: 'race', label: 'Race', line: 'What do you race? Pick the app for your track.', apps: ['Timing', 'Grid', 'Stage', 'Rally']},
  {id: 'build', label: 'Build', line: 'Design the track and the cars, then print them.', apps: ['Circuit', 'Foundry', 'Anvil', 'Frame']},
  {id: 'cars', label: 'Your cars', line: 'Keep them, tune them and give them their look.', apps: ['Paddock', 'Telemetry', 'Livery', 'Decals']}
 ];
-// Apps without a page yet: they show in the homepage row and the Apps menu as coming soon, without a link.
-const SOON = {
- Rally: {icon: 'icon.svg', short: 'Time every rally stage and follow the standings.'}
-};
+// Apps without a page yet (a group's `soon` list): they show in the homepage row and the Apps menu as coming soon, without a link.
+const SOON = {};
 const ANALOGUE_GAUGE = '<svg class="tag-gauge" viewBox="0 0 40 24" width="40" height="24" aria-hidden="true"><path d="M4 22a16 16 0 0 1 32 0" fill="none"/><g class="tag-ticks"><line x1="4.0" y1="22.0" x2="7.5" y2="22.0"/><line x1="6.1" y1="14.0" x2="9.2" y2="15.8"/><line x1="12.0" y1="8.1" x2="13.8" y2="11.2"/><line x1="20.0" y1="6.0" x2="20.0" y2="9.5"/><line x1="28.0" y1="8.1" x2="26.2" y2="11.2"/><line x1="33.9" y1="14.0" x2="30.8" y2="15.8"/><line x1="36.0" y1="22.0" x2="32.5" y2="22.0"/></g><line class="tag-needle" x1="20" y1="22" x2="8.5" y2="13"/><circle cx="20" cy="22" r="2.4"/></svg>';
 const RACE_TAGS = {Timing: 'Analogue', Grid: 'Digital', Stage: 'Drag', Rally: 'Rally'};
 const ORDER = GROUPS.flatMap(g => g.apps);
 // How many apps, in words: every text that counts them uses this.
 const COUNT = ['ten', 'eleven', 'twelve', 'thirteen', 'fourteen'][ORDER.length - 10], COUNT_CAP = COUNT[0].toUpperCase() + COUNT.slice(1);
 // Search titles: what each app is, in the words people search with ("slot car", two words).
-const SEARCH_TITLE = {Timing: 'Free slot car lap timing & race software', Grid: 'Free race manager for digital slot cars', Stage: 'Free slot car drag racing timing software', Paddock: 'Free slot car collection & garage app', Circuit: 'Free slot car track planner', Telemetry: 'Free slot car gearing & setup calculator', Livery: 'Free slot car livery & paint scheme designer', Decals: 'Free slot car decal sheet maker', Foundry: 'Design & 3D print slot car track', Anvil: 'Turn 3D models into printable slot car bodies', Frame: 'Design a 3D-printable slot car chassis'};
+const SEARCH_TITLE = {Timing: 'Free slot car lap timing & race software', Grid: 'Free race manager for digital slot cars', Stage: 'Free slot car drag racing timing software', Rally: 'Free slot car rally timing software', Paddock: 'Free slot car collection & garage app', Circuit: 'Free slot car track planner', Telemetry: 'Free slot car gearing & setup calculator', Livery: 'Free slot car livery & paint scheme designer', Decals: 'Free slot car decal sheet maker', Foundry: 'Design & 3D print slot car track', Anvil: 'Turn 3D models into printable slot car bodies', Frame: 'Design a 3D-printable slot car chassis'};
 const searchText = t => t.replace(/slotcars?/g, m => m === 'slotcars' ? 'slot cars' : 'slot car');
 const appDescription = n => {const d = searchText(apps[n].summary); return d.length <= 125 ? `${d} Free for Windows, macOS & Linux.` : d;};
 // Structured data (schema.org) for search engines: the site, and each app as a free SoftwareApplication with its breadcrumbs.
-const APP_CATEGORY = {Timing: 'SportsApplication', Grid: 'SportsApplication', Stage: 'SportsApplication', Paddock: 'LifestyleApplication', Telemetry: 'UtilitiesApplication'};
+const APP_CATEGORY = {Timing: 'SportsApplication', Grid: 'SportsApplication', Stage: 'SportsApplication', Rally: 'SportsApplication', Paddock: 'LifestyleApplication', Telemetry: 'UtilitiesApplication'};
 const PUBLISHER = {'@type': 'Organization', name: 'SlotForge', url: 'https://slotforge.github.io/'};
 const appData = n => {const r = releases.apps[n];
  return [{'@context': 'https://schema.org', '@type': 'SoftwareApplication', name: `SlotForge ${n}`, url: `${SITE}${slug(n)}/`, description: searchText(apps[n].summary), applicationCategory: APP_CATEGORY[n] ?? 'DesignApplication', operatingSystem: 'Windows, macOS, Linux', isAccessibleForFree: true,
    offers: {'@type': 'Offer', price: '0', priceCurrency: 'EUR'}, image: `${SITE}assets/apps/${slug(n)}/icon${path.extname(apps[n].icon)}`, screenshot: galleries[n].slice(0, 4).map(g => `${SITE}assets/apps/${slug(n)}/${g.dark || g.file}`),
    ...(r.pending ? {} : {softwareVersion: r.tag.replace(/^v/, ''), datePublished: r.publishedAt.slice(0, 10), downloadUrl: r.url, releaseNotes: r.url}), author: PUBLISHER, publisher: PUBLISHER, sameAs: repo(n)},
   {'@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Apps', SITE], [groupOf(n).label, `${SITE}#group-${groupOf(n).id}`], [n, `${SITE}${slug(n)}/`]].map(([name, item], i) => ({'@type': 'ListItem', position: i + 1, name, item}))}];};
-const HOME_DESCRIPTION = `${COUNT_CAP} free apps for slotcar racers and builders: lap timing and race management for analogue and digital tracks, drag racing, track design, 3D-printed track, bodies and chassis, collections, setup analysis, liveries and decals.`;
+const HOME_DESCRIPTION = `${COUNT_CAP} free apps for slotcar racers and builders: lap timing and race management for analogue and digital tracks, drag racing and rally, track design, 3D-printed track, bodies and chassis, collections, setup analysis, liveries and decals.`;
 const groupOf = name => GROUPS.find(g => g.apps.includes(name));
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -106,7 +104,7 @@ function shell({name = 'home', p = './', page = '', title, description, content,
 // ── Homepage ─────────────────────────────────────────────────────────────────
 function homepage() {
  const p = './';
- const hero = `<section class="hero"><img class="hero-photo" src="assets/restyle/${webp('src/restyle-assets', 'hero-track.jpg')}" alt="Two slotcars side by side through a curve on a home track" width="2000" height="1500" fetchpriority="high"><div class="hero-shade"></div><div class="wrap hero-body"><p class="kicker kicker-light">Free apps for slotcar racers &amp; builders</p><h1 class="display hero-title">${MARK.replace('class="t-mark"','class="t-mark hero-mark"').replace('viewBox="207.5 9 87.5 90" width="30" height="31"','viewBox="220.2 10.63 62.08 86.87" width="62" height="87"')}More from <em>every lap.</em></h1><p class="hero-lede">Lap timing and race management for your analogue or digital track, drag racing, plus tools to design and 3D print the track, the bodies and the chassis, and to give every car its look.</p><div class="actions"><a class="btn btn-primary btn-lg" href="#apps">Find your app ${svg(I.down, 18)}</a><a class="btn btn-ghost btn-lg" href="circuit/online/app/index.html">Try Circuit in your browser ${svg(I.out, 18)}</a></div><ul class="hero-facts" aria-label="At a glance"><li>${svg(I.check, 18)}Free, every feature</li><li>${svg(I.user, 18)}No account needed</li><li>${svg(I.screen, 18)}Windows, macOS &amp; Linux</li></ul></div></section>`;
+ const hero = `<section class="hero"><img class="hero-photo" src="assets/restyle/${webp('src/restyle-assets', 'hero-track.jpg')}" alt="Two slotcars side by side through a curve on a home track" width="2000" height="1500" fetchpriority="high"><div class="hero-shade"></div><div class="wrap hero-body"><p class="kicker kicker-light">Free apps for slotcar racers &amp; builders</p><h1 class="display hero-title">${MARK.replace('class="t-mark"','class="t-mark hero-mark"').replace('viewBox="207.5 9 87.5 90" width="30" height="31"','viewBox="220.2 10.63 62.08 86.87" width="62" height="87"')}More from <em>every lap.</em></h1><p class="hero-lede">Lap timing and race management for your analogue or digital track, drag racing and rally, plus tools to design and 3D print the track, the bodies and the chassis, and to give every car its look.</p><div class="actions"><a class="btn btn-primary btn-lg" href="#apps">Find your app ${svg(I.down, 18)}</a><a class="btn btn-ghost btn-lg" href="circuit/online/app/index.html">Try Circuit in your browser ${svg(I.out, 18)}</a></div><ul class="hero-facts" aria-label="At a glance"><li>${svg(I.check, 18)}Free, every feature</li><li>${svg(I.user, 18)}No account needed</li><li>${svg(I.screen, 18)}Windows, macOS &amp; Linux</li></ul></div></section>`;
 
  const card = n => {
   const soon = SOON[n], el = soon ? 'span' : 'a', tag = RACE_TAGS[n], src = soon ? `${p}assets/apps/${slug(n)}/${soon.icon}` : icon(n, p);
